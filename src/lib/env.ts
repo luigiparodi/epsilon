@@ -1,0 +1,77 @@
+import { z } from 'zod';
+
+const emptyToUndefined = (value: unknown) =>
+  typeof value === 'string' && value.trim() === '' ? undefined : value;
+
+const baseSchema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  APP_ENV: z.enum(['development', 'test', 'preview', 'production']).default('development'),
+  SITE_URL: z.string().url().default('http://localhost:3000'),
+  SITE_TIMEZONE: z.string().min(1).default('UTC'),
+  MONGODB_URI: z
+    .string()
+    .optional()
+    .transform((value) => {
+      const trimmed = value?.trim();
+      return trimmed ? trimmed : undefined;
+    }),
+  MONGODB_DB: z.string().min(1).default('epsilon_dev'),
+  // Sin valores por defecto: la identidad del administrador solo vive en el entorno.
+  ADMIN_EMAIL: z.preprocess(emptyToUndefined, z.string().email().optional()),
+  ADMIN_PASSWORD: z.preprocess(emptyToUndefined, z.string().optional()),
+});
+
+export const envSchema = baseSchema.superRefine((value, ctx) => {
+  if (value.APP_ENV !== 'production') {
+    return;
+  }
+
+  if (!value.MONGODB_URI) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['MONGODB_URI'],
+      message: 'MONGODB_URI es obligatoria en producción',
+    });
+  }
+
+  if (!value.ADMIN_PASSWORD) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['ADMIN_PASSWORD'],
+      message: 'ADMIN_PASSWORD es obligatoria en producción',
+    });
+    return;
+  }
+
+  // La contraseña de prueba histórica tiene 9 caracteres, así que esta regla la
+  // rechaza sin necesidad de nombrarla en el código.
+  if (value.ADMIN_PASSWORD.length < 12) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['ADMIN_PASSWORD'],
+      message: 'La contraseña de producción debe tener al menos 12 caracteres',
+    });
+  }
+});
+
+export type Env = z.infer<typeof envSchema>;
+
+export function parseEnv(source: Record<string, string | undefined> = process.env): Env {
+  const result = envSchema.safeParse(source);
+
+  if (!result.success) {
+    const details = result.error.issues
+      .map((issue) => `${issue.path.join('.') || 'entorno'}: ${issue.message}`)
+      .join('; ');
+    throw new Error(`Configuración de entorno inválida: ${details}`);
+  }
+
+  return result.data;
+}
+
+let cached: Env | undefined;
+
+export function getEnv(): Env {
+  cached ??= parseEnv();
+  return cached;
+}

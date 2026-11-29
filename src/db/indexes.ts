@@ -1,0 +1,91 @@
+import type { CreateIndexesOptions, Db, IndexSpecification } from 'mongodb';
+import { COLLECTIONS } from './collections.ts';
+
+export interface IndexSpec {
+  collection: string;
+  keys: IndexSpecification;
+  options: CreateIndexesOptions & { name: string };
+}
+
+/**
+ * Fuente única de los índices. Los nombres son explícitos para que una migración
+ * pueda verificar su existencia sin depender del nombre autogenerado por MongoDB.
+ */
+export const INDEX_SPECS: readonly IndexSpec[] = [
+  {
+    collection: COLLECTIONS.accounts,
+    keys: { emailKey: 1 },
+    options: {
+      name: 'accounts_emailKey_unique',
+      unique: true,
+      // La eliminación debe hacer `$unset` de `emailKey`, no asignar `null`:
+      // un `null` explícito sigue entrando en el índice parcial y colisiona.
+      partialFilterExpression: { emailKey: { $exists: true } },
+    },
+  },
+  {
+    collection: COLLECTIONS.accounts,
+    keys: { role: 1 },
+    options: {
+      name: 'accounts_single_admin',
+      unique: true,
+      partialFilterExpression: { role: 'admin' },
+    },
+  },
+  {
+    collection: COLLECTIONS.sessions,
+    keys: { tokenHash: 1 },
+    options: { name: 'sessions_tokenHash_unique', unique: true },
+  },
+  {
+    collection: COLLECTIONS.sessions,
+    keys: { accountId: 1 },
+    options: { name: 'sessions_accountId' },
+  },
+  {
+    collection: COLLECTIONS.sessions,
+    keys: { expiresAt: 1 },
+    options: { name: 'sessions_expiresAt_ttl', expireAfterSeconds: 0 },
+  },
+  {
+    collection: COLLECTIONS.posts,
+    keys: { currentSlug: 1 },
+    options: { name: 'posts_currentSlug_unique', unique: true },
+  },
+  {
+    collection: COLLECTIONS.posts,
+    keys: { status: 1, publishedAt: -1 },
+    options: { name: 'posts_status_publishedAt' },
+  },
+  {
+    collection: COLLECTIONS.posts,
+    keys: { postType: 1, publishedAt: -1 },
+    options: { name: 'posts_postType_publishedAt' },
+  },
+  {
+    collection: COLLECTIONS.slugs,
+    keys: { slug: 1 },
+    options: { name: 'slugs_slug_unique', unique: true },
+  },
+  {
+    collection: COLLECTIONS.slugs,
+    keys: { postId: 1 },
+    options: { name: 'slugs_postId' },
+  },
+  {
+    collection: COLLECTIONS.loginAttempts,
+    keys: { key: 1, windowStart: 1 },
+    options: { name: 'loginAttempts_key_windowStart_unique', unique: true },
+  },
+  {
+    collection: COLLECTIONS.loginAttempts,
+    keys: { expiresAt: 1 },
+    options: { name: 'loginAttempts_expiresAt_ttl', expireAfterSeconds: 0 },
+  },
+];
+
+export async function ensureIndexes(db: Db): Promise<void> {
+  for (const spec of INDEX_SPECS) {
+    await db.collection(spec.collection).createIndex(spec.keys, spec.options);
+  }
+}
