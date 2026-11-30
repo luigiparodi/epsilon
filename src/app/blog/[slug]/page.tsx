@@ -1,0 +1,84 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound, redirect } from 'next/navigation';
+import { Container } from '@/components/container';
+import { ContentBlocks } from '@/components/content-blocks';
+import { getDb } from '@/db/client';
+import { getEnv } from '@/lib/env';
+import { formatDate } from '@/lib/format';
+import { POST_TYPE_LABELS } from '@/modules/content/labels';
+import { findVisiblePostBySlug } from '@/modules/content/repository';
+
+type PageProps = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const db = await getDb();
+  const result = await findVisiblePostBySlug(db, slug);
+
+  if (!result) {
+    return { title: 'Entrada no encontrada' };
+  }
+
+  return {
+    title: result.post.title,
+    description: result.post.excerpt,
+  };
+}
+
+export default async function PostPage({ params }: PageProps) {
+  const { slug } = await params;
+  const db = await getDb();
+  const result = await findVisiblePostBySlug(db, slug);
+
+  if (!result) {
+    notFound();
+  }
+
+  if (result.historical) {
+    redirect(`/blog/${result.post.slug}`);
+  }
+
+  const { post } = result;
+  const { SITE_TIMEZONE } = getEnv();
+
+  return (
+    <main id="main">
+      <Container className="max-w-3xl">
+        <article className="pt-12 pb-4 sm:pt-16">
+          <Link
+            href="/#escritos"
+            className="group inline-flex items-center gap-2 font-mono text-xs tracking-widest text-muted uppercase transition-colors hover:text-accent"
+          >
+            <span aria-hidden className="transition-transform group-hover:-translate-x-0.5">
+              ←
+            </span>
+            Escritos
+          </Link>
+
+          <div className="mt-10 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs tracking-widest uppercase">
+            <span className="text-accent">{POST_TYPE_LABELS[post.postType]}</span>
+            {post.publishedAt ? (
+              <>
+                <span aria-hidden className="text-line-strong">
+                  /
+                </span>
+                <time dateTime={post.publishedAt.toISOString()} className="text-muted">
+                  {formatDate(post.publishedAt, SITE_TIMEZONE)}
+                </time>
+              </>
+            ) : null}
+          </div>
+
+          <h1 className="mt-4 font-serif text-headline text-balance">{post.title}</h1>
+
+          <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">{post.excerpt}</p>
+
+          <div className="mt-10 flex flex-col gap-6 border-t border-line pt-10">
+            <ContentBlocks blocks={post.content} />
+          </div>
+        </article>
+      </Container>
+    </main>
+  );
+}
