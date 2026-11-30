@@ -16,7 +16,7 @@ export default async function LoginPage() {
   const session = await getCurrentSession().catch(() => null);
 
   if (session) {
-    redirect('/admin');
+    redirect(session.account.role === 'admin' ? '/admin' : '/');
   }
 
   return (
@@ -27,7 +27,7 @@ export default async function LoginPage() {
           <p className="font-mono text-xs tracking-[0.25em] text-accent uppercase">Acceso</p>
           <h1 className="mt-4 font-serif text-4xl tracking-tight">Entrar</h1>
           <p className="mt-3 text-sm leading-relaxed text-muted">
-            Acceso reservado para la cuenta administradora.
+            Entrá para comentar y gestionar tu cuenta.
           </p>
 
           <div className="mt-8">
@@ -35,7 +35,11 @@ export default async function LoginPage() {
           </div>
 
           <p className="mt-8 text-xs text-muted">
-            Volver a{' '}
+            ¿No tenés cuenta?{' '}
+            <Link href="/registro" className="underline underline-offset-4 hover:text-ink">
+              Crear una
+            </Link>
+            . También podés volver a{' '}
             <Link href="/" className="underline underline-offset-4 hover:text-ink">
               la portada
             </Link>

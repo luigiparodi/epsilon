@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useActionState, useState } from 'react';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -8,6 +8,9 @@ import { login } from './actions';
 
 export function LoginForm() {
   const [state, action, pending] = useActionState(login, undefined);
+  // React reinicia el formulario al terminar la acción; el correo se controla
+  // para que un error no obligue a escribirlo de nuevo.
+  const [email, setEmail] = useState('');
 
   return (
     <form action={action} className="flex flex-col gap-5" noValidate>
@@ -23,6 +26,8 @@ export function LoginForm() {
           type="email"
           autoComplete="email"
           required
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
           aria-invalid={state?.fieldErrors?.email ? true : undefined}
           aria-describedby={state?.fieldErrors?.email ? 'email-error' : undefined}
         />

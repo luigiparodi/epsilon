@@ -1,5 +1,6 @@
 import type { Db } from 'mongodb';
 import { getCollections, type AccountDoc } from '@/db/collections';
+import { normalizeEmail } from './email';
 import { verifyPassword } from './password';
 
 export const LOGIN_WINDOW_MS = 15 * 60 * 1_000;
@@ -8,10 +9,6 @@ export const MAX_LOGIN_ATTEMPTS = 10;
 export type LoginResult =
   | { ok: true; account: AccountDoc }
   | { ok: false; reason: 'invalid' | 'rate_limited' };
-
-export function normalizeEmail(email: string): string {
-  return email.trim().toLowerCase();
-}
 
 /** Inicio de la ventana fija de conteo, en múltiplos de `windowMs`. */
 export function windowStartFor(now: Date, windowMs: number = LOGIN_WINDOW_MS): Date {

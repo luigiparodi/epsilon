@@ -1,17 +1,9 @@
-import { createHash, randomBytes } from 'node:crypto';
 import { ObjectId, type Db } from 'mongodb';
 import { getCollections, type AccountDoc, type SessionDoc } from '@/db/collections';
+import { createToken, hashToken } from './tokens';
 
 const SESSION_DURATION_MS = 30 * 24 * 60 * 60 * 1_000;
 const USER_AGENT_MAX_LENGTH = 300;
-
-export function createSessionToken(): string {
-  return randomBytes(32).toString('base64url');
-}
-
-export function hashSessionToken(token: string): string {
-  return createHash('sha256').update(token).digest('hex');
-}
 
 export interface CreatedSession {
   token: string;
@@ -24,13 +16,13 @@ export async function createSession(
   options: { userAgent?: string; now?: Date } = {},
 ): Promise<CreatedSession> {
   const now = options.now ?? new Date();
-  const token = createSessionToken();
+  const token = createToken();
   const expiresAt = new Date(now.getTime() + SESSION_DURATION_MS);
 
   await getCollections(db).sessions.insertOne({
     _id: new ObjectId(),
     accountId,
-    tokenHash: hashSessionToken(token),
+    tokenHash: hashToken(token),
     expiresAt,
     createdAt: now,
     lastUsedAt: now,
@@ -53,7 +45,7 @@ export async function findSessionByToken(
 ): Promise<SessionWithAccount | null> {
   const { sessions, accounts } = getCollections(db);
   const session = await sessions.findOne({
-    tokenHash: hashSessionToken(token),
+    tokenHash: hashToken(token),
     revokedAt: { $exists: false },
     expiresAt: { $gt: now },
   });
@@ -73,7 +65,7 @@ export async function findSessionByToken(
 
 export async function revokeSession(db: Db, token: string): Promise<void> {
   await getCollections(db).sessions.updateOne(
-    { tokenHash: hashSessionToken(token), revokedAt: { $exists: false } },
+    { tokenHash: hashToken(token), revokedAt: { $exists: false } },
     { $set: { revokedAt: new Date() } },
   );
 }

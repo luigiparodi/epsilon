@@ -65,5 +65,9 @@ export async function login(
   const session = await createSession(db, result.account._id, { userAgent });
   await writeSessionCookie(session.token, session.expiresAt);
 
+  if (result.account.role !== 'admin') {
+    redirect('/');
+  }
+
   redirect(result.account.mustChangePassword ? '/admin/cuenta' : '/admin');
 }

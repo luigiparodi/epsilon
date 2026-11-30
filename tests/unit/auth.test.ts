@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { LOGIN_WINDOW_MS, windowStartFor } from '@/modules/auth/login';
 import { hashPassword, verifyPassword } from '@/modules/auth/password';
 import { isStrongPassword } from '@/modules/auth/policy';
-import { createSessionToken, hashSessionToken } from '@/modules/auth/session';
+import { createToken as createSessionToken, hashToken as hashSessionToken } from '@/modules/auth/tokens';
 
 describe('política de contraseñas', () => {
   it('exige al menos 12 caracteres', () => {
