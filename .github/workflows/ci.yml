@@ -19,18 +19,6 @@ jobs:
       APP_ENV: test
       SITE_URL: https://epsilon.test
       MONGODB_TEST_URI: mongodb://127.0.0.1:27017/?replicaSet=rs0
-    services:
-      mongo:
-        image: mongo:8
-        ports:
-          - 27017:27017
-        options: >-
-          --replSet rs0
-          --bind_ip_all
-          --health-cmd "mongosh --quiet --eval 'db.runCommand({ ping: 1 })'"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 10
     steps:
       - uses: actions/checkout@v4
 
@@ -42,15 +30,29 @@ jobs:
       - name: Instalar dependencias
         run: npm ci
 
-      - name: Iniciar replica set
-        run: >-
-          docker exec ${{ job.services.mongo.id }} mongosh --quiet --eval
-          "rs.initiate({_id:'rs0',members:[{_id:0,host:'127.0.0.1:27017'}]})"
+      - name: Iniciar MongoDB con replica set
+        run: |
+          docker run -d --name mongo -p 27017:27017 mongo:8 --replSet rs0 --bind_ip_all
+          ready=0
+          for i in $(seq 1 30); do
+            if docker exec mongo mongosh --quiet --eval 'db.runCommand({ ping: 1 }).ok' | grep -q 1; then
+              ready=1
+              break
+            fi
+            sleep 1
+          done
+          if [ "$ready" = "0" ]; then
+            echo "MongoDB no respondió a tiempo"
+            docker logs mongo
+            exit 1
+          fi
+          docker exec mongo mongosh --quiet --eval \
+            "rs.initiate({_id:'rs0',members:[{_id:0,host:'127.0.0.1:27017'}]})"
 
       - name: Esperar al primario
         run: |
           for i in $(seq 1 30); do
-            if docker exec ${{ job.services.mongo.id }} mongosh --quiet --eval "db.hello().isWritablePrimary" | grep -q true; then
+            if docker exec mongo mongosh --quiet --eval 'db.hello().isWritablePrimary' | grep -q true; then
               exit 0
             fi
             sleep 1
