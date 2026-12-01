@@ -106,5 +106,5 @@ export async function register(
   const session = await createSession(db, result.account._id, { userAgent });
   await writeSessionCookie(session.token, session.expiresAt);
 
-  redirect('/registro/gracias');
+  redirect('/register/success');
 }

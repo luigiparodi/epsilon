@@ -43,13 +43,31 @@ en caso contrario se omiten.
 
 ## Estructura
 
+El código, las carpetas y las rutas usan inglés. Los textos visibles para las
+personas siguen en español.
+
 ```
-src/app/          Rutas y layouts (App Router)
-src/db/           Cliente de MongoDB, colecciones, índices y semilla
-src/modules/      Dominio: contenido, autenticación, entradas
-src/lib/          Entorno y utilidades compartidas
-tests/            Pruebas unitarias, de integración y de navegador
+src/app/                       Rutas y layouts (App Router)
+  admin/
+    (auth)/login/              Acceso público; el grupo no añade segmento de URL
+    (protected)/               Exige administrador; sin sesión responde 404
+      change-password/         Cambio obligatorio de la contraseña inicial
+      (dashboard)/             Panel editorial en /admin
+  register/                    Registro de miembros y confirmación
+  blog/                        Listado y detalle público
+  api/session/                 Estado de sesión para la navegación
+src/components/                UI compartida y componentes de presentación
+src/db/                        Cliente de MongoDB, colecciones, índices y semilla
+src/modules/                   Dominio: autenticación y contenido
+src/lib/                       Entorno y utilidades compartidas
+tests/                         Pruebas unitarias, de integración y de navegador
 ```
+
+Los grupos de rutas `(auth)`, `(protected)` y `(dashboard)` no cambian la URL:
+organizan layouts y permisos. Toda ruta interna nueva va bajo `admin/(protected)`;
+solo las que deben seguir accesibles antes de cambiar la contraseña quedan fuera
+de `(dashboard)`. La lógica de dominio vive en `src/modules` y las rutas solo
+orquestan.
 
 ## Variables de entorno
 

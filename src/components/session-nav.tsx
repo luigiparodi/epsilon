@@ -64,7 +64,7 @@ export function SessionNav() {
   if (state.status === 'anonymous') {
     return (
       <li>
-        <Link href="/login" className={LINK_CLASS}>
+        <Link href="/admin/login" className={LINK_CLASS}>
           Entrar
         </Link>
       </li>
@@ -84,7 +84,7 @@ export function SessionNav() {
             </Link>
           </li>
           <li className="hidden sm:block">
-            <Link href="/admin/cuenta" className={LINK_CLASS}>
+            <Link href="/admin/change-password" className={LINK_CLASS}>
               Cuenta
             </Link>
           </li>

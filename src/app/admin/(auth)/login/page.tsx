@@ -19,7 +19,7 @@ export default async function LoginPage() {
     redirect(
       session.account.role === 'admin'
         ? session.account.mustChangePassword
-          ? '/admin/cuenta'
+          ? '/admin/change-password'
           : '/admin'
         : '/',
     );
@@ -42,7 +42,7 @@ export default async function LoginPage() {
 
           <p className="mt-8 text-xs text-muted">
             ¿No tienes cuenta?{' '}
-            <Link href="/registro" className="underline underline-offset-4 hover:text-ink">
+            <Link href="/register" className="underline underline-offset-4 hover:text-ink">
               Crea una
             </Link>
             . También puedes volver a{' '}

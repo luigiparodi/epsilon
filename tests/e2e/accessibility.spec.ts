@@ -5,7 +5,7 @@ const PAGES = [
   { name: 'portada', path: '/' },
   { name: 'listado', path: '/blog' },
   { name: 'detalle', path: '/blog/bienvenida-a-epsilon' },
-  { name: 'login', path: '/login' },
+  { name: 'login', path: '/admin/login' },
 ] as const;
 
 for (const target of PAGES) {

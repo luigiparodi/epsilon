@@ -17,7 +17,7 @@ test('el área interna responde 404 sin sesión', async ({ page }) => {
 });
 
 test('las credenciales incorrectas no revelan si la cuenta existe', async ({ page }) => {
-  await page.goto('/login');
+  await page.goto('/admin/login');
   await fillLogin(page, 'clave-que-no-es');
   await expect(page.getByText('Correo o contraseña incorrectos.', { exact: true })).toBeVisible();
 
@@ -30,10 +30,10 @@ test('las credenciales incorrectas no revelan si la cuenta existe', async ({ pag
 test('el primer acceso obliga a cambiar la contraseña y luego habilita el panel', async ({
   page,
 }) => {
-  await page.goto('/login');
+  await page.goto('/admin/login');
   await fillLogin(page, E2E_ADMIN_PASSWORD);
 
-  await expect(page).toHaveURL(/\/admin\/cuenta$/);
+  await expect(page).toHaveURL(/\/admin\/change-password$/);
   await expect(page.getByText('Estás usando la contraseña inicial.')).toBeVisible();
 
   const cookie = (await page.context().cookies()).find((item) => item.name === 'epsilon_session');
@@ -50,7 +50,7 @@ test('el primer acceso obliga a cambiar la contraseña y luego habilita el panel
 
   // El panel sigue bloqueado hasta completar el cambio.
   await page.goto('/admin');
-  await expect(page).toHaveURL(/\/admin\/cuenta$/);
+  await expect(page).toHaveURL(/\/admin\/change-password$/);
 
   await page.getByLabel('Contraseña actual', { exact: true }).fill(E2E_ADMIN_PASSWORD);
   await page.getByLabel('Contraseña nueva', { exact: true }).fill(E2E_NEW_PASSWORD);
@@ -69,7 +69,7 @@ test('el primer acceso obliga a cambiar la contraseña y luego habilita el panel
   expect(afterLogout?.status()).toBe(404);
 
   // La contraseña nueva es la que ahora funciona.
-  await page.goto('/login');
+  await page.goto('/admin/login');
   await fillLogin(page, E2E_NEW_PASSWORD);
   await expect(page).toHaveURL(/\/admin$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Hola, Luigi.' })).toBeVisible();

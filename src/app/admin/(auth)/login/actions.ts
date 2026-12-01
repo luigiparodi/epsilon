@@ -72,5 +72,5 @@ export async function login(
     redirect('/');
   }
 
-  redirect(result.account.mustChangePassword ? '/admin/cuenta' : '/admin');
+  redirect(result.account.mustChangePassword ? '/admin/change-password' : '/admin');
 }
