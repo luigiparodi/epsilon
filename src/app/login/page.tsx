@@ -16,7 +16,13 @@ export default async function LoginPage() {
   const session = await getCurrentSession().catch(() => null);
 
   if (session) {
-    redirect(session.account.role === 'admin' ? '/admin' : '/');
+    redirect(
+      session.account.role === 'admin'
+        ? session.account.mustChangePassword
+          ? '/admin/cuenta'
+          : '/admin'
+        : '/',
+    );
   }
 
   return (

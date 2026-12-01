@@ -2,6 +2,7 @@ import { hash, verify } from '@node-rs/argon2';
 
 export { MIN_PASSWORD_LENGTH, isStrongPassword } from './policy';
 
+/** @node-rs/argon2 usa Argon2id por defecto; la prueba unitaria verifica el prefijo. */
 export const PASSWORD_HASH_OPTIONS = {
   memoryCost: 19_456,
   timeCost: 2,

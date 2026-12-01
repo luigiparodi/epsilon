@@ -4,6 +4,8 @@ import { createToken, hashToken } from './tokens';
 
 const SESSION_DURATION_MS = 30 * 24 * 60 * 60 * 1_000;
 const USER_AGENT_MAX_LENGTH = 300;
+/** El plan pide no escribir `lastUsedAt` en cada lectura. */
+export const LAST_USED_UPDATE_MS = 5 * 60 * 1_000;
 
 export interface CreatedSession {
   token: string;
@@ -58,6 +60,15 @@ export async function findSessionByToken(
 
   if (!account) {
     return null;
+  }
+
+  if (now.getTime() - session.lastUsedAt.getTime() >= LAST_USED_UPDATE_MS) {
+    // Actualización condicional: si otra petición ya movió la marca, no se pisa.
+    await sessions.updateOne(
+      { _id: session._id, lastUsedAt: session.lastUsedAt },
+      { $set: { lastUsedAt: now } },
+    );
+    session.lastUsedAt = now;
   }
 
   return { session, account };

@@ -49,6 +49,17 @@ test.describe('listado', () => {
   });
 });
 
+test.describe('entornos no productivos', () => {
+  test('bloquean la indexación por cabecera y por robots.txt', async ({ request }) => {
+    const home = await request.get('/');
+
+    expect(home.headers()['x-robots-tag']).toBe('noindex, nofollow');
+
+    const robots = await request.get('/robots.txt');
+    expect(await robots.text()).toContain('Disallow: /');
+  });
+});
+
 test.describe('detalle', () => {
   test('renderiza bloques, código, imagen y datos estructurados', async ({ page }) => {
     const response = await page.goto(WELCOME_PATH);

@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { getDb } from '@/db/client';
 import { writeSessionCookie } from '@/modules/auth/cookie';
-import { attemptLogin } from '@/modules/auth/login';
+import { attemptLogin, requestOrigin } from '@/modules/auth/login';
 import { createSession } from '@/modules/auth/session';
 
 const loginSchema = z.object({
@@ -50,7 +50,10 @@ export async function login(
     return { error: 'No pudimos conectar con el servicio. Intenta de nuevo en unos segundos.' };
   }
 
-  const result = await attemptLogin(db, parsed.data.email, parsed.data.password);
+  const requestHeaders = await headers();
+  const result = await attemptLogin(db, parsed.data.email, parsed.data.password, {
+    origin: requestOrigin(requestHeaders),
+  });
 
   if (!result.ok) {
     return {
@@ -61,7 +64,7 @@ export async function login(
     };
   }
 
-  const userAgent = (await headers()).get('user-agent') ?? undefined;
+  const userAgent = requestHeaders.get('user-agent') ?? undefined;
   const session = await createSession(db, result.account._id, { userAgent });
   await writeSessionCookie(session.token, session.expiresAt);
 

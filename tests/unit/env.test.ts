@@ -36,16 +36,26 @@ describe('parseEnv', () => {
     ).toThrow(/MONGODB_URI/);
   });
 
-  it('rechaza en producción contraseñas de menos de 12 caracteres', () => {
-    // La contraseña de prueba histórica tenía 9 caracteres: cae en esta regla.
+  it('rechaza en producción la contraseña de prueba', () => {
+    // "dev-pass" es la credencial histórica de desarrollo: 8 caracteres.
     expect(() =>
       parseEnv({
         ...base,
         APP_ENV: 'production',
         MONGODB_URI: 'mongodb://example',
-        ADMIN_PASSWORD: 'prueba123',
+        ADMIN_PASSWORD: 'dev-pass',
       }),
     ).toThrow(/12 caracteres/);
+  });
+
+  it('exige ADMIN_PASSWORD en producción', () => {
+    expect(() =>
+      parseEnv({
+        ...base,
+        APP_ENV: 'production',
+        MONGODB_URI: 'mongodb://example',
+      }),
+    ).toThrow(/ADMIN_PASSWORD/);
   });
 
   it('acepta una configuración de producción válida', () => {

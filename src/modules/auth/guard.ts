@@ -1,5 +1,5 @@
 import { cache } from 'react';
-import { redirect } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { getDb } from '@/db/client';
 import { readSessionToken } from './cookie';
 import { findSessionByToken, type SessionWithAccount } from './session';
@@ -15,16 +15,15 @@ export const getCurrentSession = cache(async (): Promise<SessionWithAccount | nu
   return findSessionByToken(await getDb(), token);
 });
 
-/** Exige una sesión de administrador; redirige al acceso en caso contrario. */
+/**
+ * Exige una sesión de administrador. Sin sesión, o con otro rol, responde 404
+ * para no revelar que la ruta interna existe.
+ */
 export async function requireAdmin(): Promise<SessionWithAccount> {
   const session = await getCurrentSession();
 
-  if (!session) {
-    redirect('/login');
-  }
-
-  if (session.account.role !== 'admin') {
-    redirect('/');
+  if (!session || session.account.role !== 'admin') {
+    notFound();
   }
 
   return session;

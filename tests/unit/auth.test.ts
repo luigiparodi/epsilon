@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LOGIN_WINDOW_MS, windowStartFor } from '@/modules/auth/login';
+import { MAX_LOGIN_ATTEMPTS, LOGIN_WINDOW_MS, windowStartFor } from '@/modules/auth/login';
 import { hashPassword, verifyPassword } from '@/modules/auth/password';
 import { isStrongPassword } from '@/modules/auth/policy';
 import { createToken as createSessionToken, hashToken as hashSessionToken } from '@/modules/auth/tokens';
@@ -29,6 +29,10 @@ describe('ventana de intentos de acceso', () => {
 
     expect(start.toISOString()).toBe('2026-11-30T12:00:00.000Z');
     expect(LOGIN_WINDOW_MS).toBe(15 * 60 * 1_000);
+  });
+
+  it('bloquea tras cinco fallos', () => {
+    expect(MAX_LOGIN_ATTEMPTS).toBe(5);
   });
 });
 
