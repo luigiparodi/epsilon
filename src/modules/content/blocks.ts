@@ -1,10 +1,13 @@
 import { z } from 'zod';
+import { isSafeImageSrc } from './url-safety';
 
 /**
- * Versión del esquema de bloques. Se guarda junto a cada entrada para poder
- * evolucionar el formato sin romper el contenido existente.
+ * Versión heredada del esquema de bloques. Se conserva para leer el contenido
+ * creado antes de la llegada del formato enriquecido (v2).
  */
-export const CONTENT_SCHEMA_VERSION = 1;
+export const LEGACY_CONTENT_SCHEMA_VERSION = 1;
+
+export { isSafeImageSrc } from './url-safety';
 
 const MAX_PARAGRAPH_LENGTH = 20_000;
 const MAX_HEADING_LENGTH = 160;
@@ -22,20 +25,6 @@ const requiredText = (max: number, label: string) =>
     .trim()
     .min(1, `${label} no puede estar vacío.`)
     .max(max, `${label} es demasiado largo.`);
-
-/** Rutas locales o URL absolutas http/https; nunca `javascript:` ni `data:`. */
-export function isSafeImageSrc(value: string): boolean {
-  if (value.startsWith('/')) {
-    return !value.startsWith('//');
-  }
-
-  try {
-    const url = new URL(value);
-    return url.protocol === 'http:' || url.protocol === 'https:';
-  } catch {
-    return false;
-  }
-}
 
 export const paragraphBlockSchema = z.object({
   type: z.literal('paragraph'),
