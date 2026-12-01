@@ -1,13 +1,16 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { notFound, redirect } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { Container } from '@/components/container';
 import { ContentBlocks } from '@/components/content-blocks';
+import { JsonLd } from '@/components/json-ld';
 import { getDb } from '@/db/client';
 import { getEnv } from '@/lib/env';
 import { formatDate } from '@/lib/format';
+import { getSiteUrl } from '@/lib/site';
 import { POST_TYPE_LABELS } from '@/modules/content/labels';
 import { findVisiblePostBySlug } from '@/modules/content/repository';
+import { buildArticleJsonLd } from '@/modules/content/seo';
 
 type PageProps = { params: Promise<{ slug: string }> };
 
@@ -17,12 +20,29 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const result = await findVisiblePostBySlug(db, slug);
 
   if (!result) {
-    return { title: 'Entrada no encontrada' };
+    return { title: 'Entrada no encontrada', robots: { index: false, follow: false } };
   }
 
+  const { post } = result;
+  const canonical = `/blog/${post.slug}`;
+
   return {
-    title: result.post.title,
-    description: result.post.excerpt,
+    title: post.title,
+    description: post.excerpt,
+    alternates: { canonical },
+    openGraph: {
+      type: 'article',
+      title: post.title,
+      description: post.excerpt,
+      url: canonical,
+      ...(post.publishedAt ? { publishedTime: post.publishedAt.toISOString() } : {}),
+      modifiedTime: post.updatedAt.toISOString(),
+    },
+    twitter: {
+      card: 'summary',
+      title: post.title,
+      description: post.excerpt,
+    },
   };
 }
 
@@ -36,18 +56,20 @@ export default async function PostPage({ params }: PageProps) {
   }
 
   if (result.historical) {
-    redirect(`/blog/${result.post.slug}`);
+    // 308 conserva el método y el cuerpo, y es permanente para buscadores.
+    permanentRedirect(`/blog/${result.post.slug}`);
   }
 
   const { post } = result;
   const { SITE_TIMEZONE } = getEnv();
+  const jsonLd = buildArticleJsonLd(post, getSiteUrl());
 
   return (
     <main id="main">
       <Container className="max-w-3xl">
         <article className="pt-12 pb-4 sm:pt-16">
           <Link
-            href="/#escritos"
+            href="/blog"
             className="group inline-flex items-center gap-2 font-mono text-xs tracking-widest text-muted uppercase transition-colors hover:text-accent"
           >
             <span aria-hidden className="transition-transform group-hover:-translate-x-0.5">
@@ -78,6 +100,7 @@ export default async function PostPage({ params }: PageProps) {
             <ContentBlocks blocks={post.content} schemaVersion={post.contentSchemaVersion} />
           </div>
         </article>
+        <JsonLd data={jsonLd} />
       </Container>
     </main>
   );

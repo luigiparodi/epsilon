@@ -1,10 +1,23 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
 import { Container } from '@/components/container';
 import { PostList } from '@/components/post-list';
 import { getDb } from '@/db/client';
 import { getEnv } from '@/lib/env';
+import { SITE_DESCRIPTION } from '@/lib/site';
 import { listVisiblePosts, type PaginatedPosts } from '@/modules/content/repository';
 
 export const revalidate = 60;
+
+export const metadata: Metadata = {
+  alternates: { canonical: '/' },
+  openGraph: {
+    type: 'website',
+    url: '/',
+    title: 'Epsilon',
+    description: SITE_DESCRIPTION,
+  },
+};
 
 async function loadPosts(): Promise<PaginatedPosts | null> {
   try {
@@ -56,7 +69,17 @@ export default async function HomePage() {
               Todavía no hay entradas publicadas. La primera está en camino.
             </p>
           ) : (
-            <PostList posts={posts.items} timeZone={SITE_TIMEZONE} />
+            <>
+              <PostList posts={posts.items} timeZone={SITE_TIMEZONE} />
+              <p className="mt-8">
+                <Link
+                  href="/blog"
+                  className="font-mono text-xs tracking-widest text-accent uppercase transition-colors hover:text-accent-strong"
+                >
+                  Ver todas las entradas →
+                </Link>
+              </p>
+            </>
           )}
         </section>
 

@@ -1,0 +1,60 @@
+import { ObjectId } from 'mongodb';
+import { describe, expect, it } from 'vitest';
+import { buildArticleJsonLd } from '@/modules/content/seo';
+import type { PostDetail } from '@/modules/content/repository';
+
+const published = new Date('2026-10-31T12:00:00.000Z');
+const updated = new Date('2026-11-15T09:30:00.000Z');
+
+const post: PostDetail = {
+  id: new ObjectId(),
+  slug: 'bienvenida-a-epsilon',
+  title: 'Bienvenida a Epsilon',
+  excerpt: 'Qué es este sitio y qué vas a encontrar.',
+  postType: 'article',
+  status: 'published',
+  publishedAt: published,
+  updatedAt: updated,
+  content: [],
+  contentSchemaVersion: 2,
+};
+
+describe('JSON-LD de artículo', () => {
+  it('describe la entrada con datos reales y la URL canónica', () => {
+    const jsonLd = buildArticleJsonLd(post, new URL('https://epsilon.test'));
+
+    expect(jsonLd).toMatchObject({
+      '@context': 'https://schema.org',
+      '@type': 'Article',
+      headline: 'Bienvenida a Epsilon',
+      description: 'Qué es este sitio y qué vas a encontrar.',
+      url: 'https://epsilon.test/blog/bienvenida-a-epsilon',
+      mainEntityOfPage: {
+        '@type': 'WebPage',
+        '@id': 'https://epsilon.test/blog/bienvenida-a-epsilon',
+      },
+      inLanguage: 'es',
+      datePublished: published.toISOString(),
+      dateModified: updated.toISOString(),
+      author: { '@type': 'Person', name: 'Luigi Parodi' },
+    });
+  });
+
+  it('omite la fecha de publicación cuando la entrada no la tiene', () => {
+    const jsonLd = buildArticleJsonLd(
+      { ...post, publishedAt: undefined, status: 'draft' },
+      new URL('https://epsilon.test'),
+    );
+
+    expect(jsonLd).not.toHaveProperty('datePublished');
+    expect(jsonLd.dateModified).toBe(updated.toISOString());
+  });
+
+  it('es serializable y no contiene valores indefinidos', () => {
+    const jsonLd = buildArticleJsonLd(post, new URL('https://epsilon.test'));
+    const serialized = JSON.parse(JSON.stringify(jsonLd)) as Record<string, unknown>;
+
+    expect(serialized['@type']).toBe('Article');
+    expect(Object.values(jsonLd).every((value) => value !== undefined)).toBe(true);
+  });
+});

@@ -3,7 +3,17 @@ import { formatDate } from '@/lib/format';
 import { POST_TYPE_LABELS } from '@/modules/content/labels';
 import type { PostSummary } from '@/modules/content/repository';
 
-export function PostList({ posts, timeZone }: { posts: PostSummary[]; timeZone: string }) {
+export function PostList({
+  posts,
+  timeZone,
+  titleLevel = 3,
+}: {
+  posts: PostSummary[];
+  timeZone: string;
+  titleLevel?: 2 | 3;
+}) {
+  const Heading = titleLevel === 2 ? 'h2' : 'h3';
+
   return (
     <ul className="border-t border-line">
       {posts.map((post) => (
@@ -24,9 +34,9 @@ export function PostList({ posts, timeZone }: { posts: PostSummary[]; timeZone: 
             </div>
 
             <div>
-              <h3 className="font-serif text-xl tracking-tight text-balance transition-colors group-hover:text-accent sm:text-2xl">
+              <Heading className="font-serif text-xl tracking-tight text-balance transition-colors group-hover:text-accent sm:text-2xl">
                 {post.title}
-              </h3>
+              </Heading>
               <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-muted">
                 {post.excerpt}
               </p>

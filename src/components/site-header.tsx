@@ -3,7 +3,7 @@ import { Container } from '@/components/container';
 import { SessionNav } from '@/components/session-nav';
 
 const NAV_LINKS = [
-  { href: '/#escritos', label: 'Escritos' },
+  { href: '/blog', label: 'Escritos' },
   { href: '/#sobre', label: 'Sobre' },
 ] as const;
 

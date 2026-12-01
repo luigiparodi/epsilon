@@ -14,6 +14,7 @@ export interface PostSummary {
 export interface PostDetail extends PostSummary {
   content: unknown[];
   contentSchemaVersion: number;
+  updatedAt: Date;
 }
 
 export interface PaginatedPosts {
@@ -74,6 +75,7 @@ function toDetail(post: PostDoc): PostDetail {
     ...toSummary(post),
     content: post.content,
     contentSchemaVersion: post.contentSchemaVersion,
+    updatedAt: post.updatedAt,
   };
 }
 
@@ -101,6 +103,33 @@ export async function listVisiblePosts(db: Db, options: ListOptions = {}): Promi
     total,
     totalPages: Math.ceil(total / pageSize),
   };
+}
+
+export interface SitemapEntry {
+  slug: string;
+  updatedAt: Date;
+  publishedAt?: Date;
+}
+
+/**
+ * Entradas que deben aparecer en el sitemap: las mismas visibles para un
+ * visitante anónimo, sin borradores, archivadas ni programadas futuras.
+ */
+export async function listVisibleSitemapEntries(
+  db: Db,
+  now: Date = new Date(),
+): Promise<SitemapEntry[]> {
+  const { posts } = getCollections(db);
+  const documents = await posts
+    .find(visibleFilter(now), { projection: { currentSlug: 1, updatedAt: 1, publishedAt: 1 } })
+    .sort({ publishedAt: -1 })
+    .toArray();
+
+  return documents.map((post) => ({
+    slug: post.currentSlug,
+    updatedAt: post.updatedAt,
+    publishedAt: post.publishedAt,
+  }));
 }
 
 export async function findVisiblePostBySlug(

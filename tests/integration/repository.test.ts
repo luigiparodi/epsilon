@@ -1,6 +1,6 @@
 import type { Db } from 'mongodb';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { findVisiblePostBySlug, listVisiblePosts } from '@/modules/content/repository';
+import { findVisiblePostBySlug, listVisiblePosts, listVisibleSitemapEntries } from '@/modules/content/repository';
 import { seedDatabase } from '@/db/seed';
 import {
   describeWithDatabase,
@@ -71,6 +71,28 @@ describeWithDatabase('repositorio de contenido', () => {
       expect(result.items).toEqual([]);
       expect(result.page).toBe(9);
       expect(result.total).toBe(1);
+    });
+  });
+
+  describe('listVisibleSitemapEntries', () => {
+    it('solo incluye entradas visibles para un visitante anónimo', async () => {
+      const nowEntries = await listVisibleSitemapEntries(db, now);
+      const laterEntries = await listVisibleSitemapEntries(db, inThreeDays);
+
+      expect(nowEntries.map((entry) => entry.slug)).toEqual(['bienvenida-a-epsilon']);
+      expect(laterEntries.map((entry) => entry.slug)).toEqual([
+        'arquitectura-de-la-plataforma',
+        'bienvenida-a-epsilon',
+      ]);
+      expect(laterEntries[0]?.updatedAt).toBeInstanceOf(Date);
+    });
+
+    it('no incluye borradores ni archivadas', async () => {
+      const entries = await listVisibleSitemapEntries(db, inThreeDays);
+      const slugs = entries.map((entry) => entry.slug);
+
+      expect(slugs).not.toContain('borrador-de-ejemplo');
+      expect(slugs).not.toContain('entrada-archivada');
     });
   });
 

@@ -1,6 +1,7 @@
 import { createHighlighter, type Highlighter } from 'shiki';
 
-const THEME = 'github-light';
+/** Variante de alto contraste: cumple WCAG AA para texto de código sobre blanco. */
+const THEME = 'github-light-high-contrast';
 
 /**
  * Lenguajes precargados. El contenido de un blog personal no necesita todos los
