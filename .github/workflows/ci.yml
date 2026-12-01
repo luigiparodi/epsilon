@@ -13,12 +13,16 @@ jobs:
   quality:
     name: Lint, tipos, pruebas y build
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
       NEXT_TELEMETRY_DISABLED: '1'
       APP_ENV: test
       SITE_URL: https://epsilon.test
       MONGODB_TEST_URI: mongodb://127.0.0.1:27017/?replicaSet=rs0
+      MONGODB_URI: mongodb://127.0.0.1:27017/?replicaSet=rs0
+      MONGODB_DB: epsilon_ci
+      ADMIN_EMAIL: admin@epsilon.test
+      ADMIN_PASSWORD: ci-password-1234
     steps:
       - uses: actions/checkout@v4
 
@@ -68,5 +72,14 @@ jobs:
       - name: Pruebas
         run: npm test
 
+      - name: Sembrar base de datos pública
+        run: npm run db:seed
+
       - name: Build
         run: npm run build
+
+      - name: Instalar navegador de Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Pruebas públicas y accesibilidad
+        run: npm run test:e2e

@@ -1,0 +1,104 @@
+import { expect, test } from '@playwright/test';
+
+const WELCOME_PATH = '/blog/bienvenida-a-epsilon';
+
+test.describe('portada', () => {
+  test('presenta el sitio y enlaza a la entrada publicada', async ({ page }) => {
+    const response = await page.goto('/');
+
+    expect(response?.status()).toBe(200);
+    await expect(
+      page.getByRole('heading', {
+        level: 1,
+        name: 'Software, producto y las decisiones que los sostienen.',
+      }),
+    ).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: 'Últimas entradas' })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Bienvenida a Epsilon/ })).toHaveAttribute(
+      'href',
+      WELCOME_PATH,
+    );
+    await expect(page.getByRole('link', { name: /Ver todas las entradas/ })).toHaveAttribute(
+      'href',
+      '/blog',
+    );
+  });
+});
+
+test.describe('listado', () => {
+  test('muestra las entradas y navega al detalle', async ({ page }) => {
+    const response = await page.goto('/blog');
+
+    expect(response?.status()).toBe(200);
+    await expect(page.getByRole('heading', { level: 1, name: 'Escritos' })).toBeVisible();
+    await page.getByRole('link', { name: /Bienvenida a Epsilon/ }).click();
+
+    await expect(page).toHaveURL(new RegExp(`${WELCOME_PATH}$`));
+    await expect(page.getByRole('heading', { level: 1, name: 'Bienvenida a Epsilon' })).toBeVisible();
+  });
+
+  test('explica cuando una página del archivo está vacía', async ({ page }) => {
+    const response = await page.goto('/blog?page=2');
+
+    expect(response?.status()).toBe(200);
+    await expect(page.getByText('Esta página no tiene entradas.')).toBeVisible();
+    await expect(page.getByRole('link', { name: /Volver al inicio del archivo/ })).toHaveAttribute(
+      'href',
+      '/blog',
+    );
+  });
+});
+
+test.describe('detalle', () => {
+  test('renderiza bloques, código, imagen y datos estructurados', async ({ page }) => {
+    const response = await page.goto(WELCOME_PATH);
+
+    expect(response?.status()).toBe(200);
+    await expect(page.getByRole('heading', { level: 1, name: 'Bienvenida a Epsilon' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: 'Qué vas a encontrar' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 3, name: 'Los bloques también se ven' })).toBeVisible();
+    await expect(page.locator('.shiki-block pre.shiki')).toBeVisible();
+    await expect(page.locator('.shiki-block .highlighted-line')).toHaveCount(2);
+    await expect(page.locator('aside[role="note"]')).toHaveCount(2);
+
+    const image = page.getByRole('img', {
+      name: 'Diagrama de bloques de contenido que se transforman en HTML',
+    });
+    await expect(image).toBeVisible();
+    expect(
+      await image.evaluate((node) => (node as HTMLImageElement).naturalWidth),
+    ).toBeGreaterThan(0);
+
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      'href',
+      new RegExp(`${WELCOME_PATH}$`),
+    );
+
+    const jsonLd = await page.locator('script[type="application/ld+json"]').textContent();
+    expect(jsonLd).toBeTruthy();
+    const data = JSON.parse(jsonLd ?? '{}') as Record<string, unknown>;
+
+    expect(data['@type']).toBe('Article');
+    expect(data.headline).toBe('Bienvenida a Epsilon');
+    expect(data.url).toMatch(new RegExp(`${WELCOME_PATH}$`));
+  });
+
+  test('responde 404 con un mensaje útil para entradas inexistentes', async ({ page }) => {
+    const response = await page.goto('/blog/no-existe');
+
+    expect(response?.status()).toBe(404);
+    await expect(page.getByRole('heading', { level: 1, name: 'Esta página no existe' })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Ver todos los escritos/ })).toHaveAttribute(
+      'href',
+      '/blog',
+    );
+    await expect(page.getByText('No pudimos completar esta página.')).toHaveCount(0);
+  });
+
+  test('responde 404 en rutas que no existen', async ({ page }) => {
+    const response = await page.goto('/esta-ruta-no-existe');
+
+    expect(response?.status()).toBe(404);
+    await expect(page.getByRole('heading', { level: 1, name: 'Esta página no existe' })).toBeVisible();
+  });
+});
