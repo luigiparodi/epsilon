@@ -16,14 +16,14 @@ const registerSchema = z
     displayName: z
       .string()
       .trim()
-      .min(2, 'Usá al menos 2 caracteres.')
-      .max(40, 'Usá como máximo 40 caracteres.'),
-    email: z.string().trim().min(1, 'Ingresá tu correo.').email('Ingresá un correo válido.'),
+      .min(2, 'Usa al menos 2 caracteres.')
+      .max(40, 'Usa como máximo 40 caracteres.'),
+    email: z.string().trim().min(1, 'Ingresa tu correo.').email('Ingresa un correo válido.'),
     password: z
       .string()
-      .min(MIN_PASSWORD_LENGTH, `Usá al menos ${MIN_PASSWORD_LENGTH} caracteres.`)
+      .min(MIN_PASSWORD_LENGTH, `Usa al menos ${MIN_PASSWORD_LENGTH} caracteres.`)
       .max(200, 'La contraseña es demasiado larga.'),
-    confirmPassword: z.string().min(1, 'Repetí la contraseña.'),
+    confirmPassword: z.string().min(1, 'Repite la contraseña.'),
   })
   .refine((values) => values.password === values.confirmPassword, {
     path: ['confirmPassword'],
@@ -74,7 +74,7 @@ export async function register(
   if (!(await domainAcceptsMail(domain))) {
     return {
       fieldErrors: {
-        email: 'Ese dominio no parece recibir correos. Revisá la dirección.',
+        email: 'Ese dominio no parece recibir correos. Revisa la dirección.',
       },
     };
   }
@@ -85,7 +85,7 @@ export async function register(
     db = await getDb();
   } catch (error) {
     console.error('No se pudo conectar con la base al registrar una cuenta.', error);
-    return { error: 'No pudimos conectar con el servicio. Probá de nuevo en unos segundos.' };
+    return { error: 'No pudimos conectar con el servicio. Intenta de nuevo en unos segundos.' };
   }
 
   const result = await createMemberAccount(db, {
@@ -97,7 +97,7 @@ export async function register(
   if (!result.ok) {
     return {
       fieldErrors: {
-        email: 'Ya existe una cuenta con ese correo. Probá iniciando sesión.',
+        email: 'Ya existe una cuenta con ese correo. Inicia sesión con esa dirección.',
       },
     };
   }

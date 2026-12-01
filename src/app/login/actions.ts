@@ -9,8 +9,8 @@ import { attemptLogin } from '@/modules/auth/login';
 import { createSession } from '@/modules/auth/session';
 
 const loginSchema = z.object({
-  email: z.string().trim().min(1, 'Ingresá tu correo.').email('Ingresá un correo válido.'),
-  password: z.string().min(1, 'Ingresá tu contraseña.'),
+  email: z.string().trim().min(1, 'Ingresa tu correo.').email('Ingresa un correo válido.'),
+  password: z.string().min(1, 'Ingresa tu contraseña.'),
 });
 
 export interface LoginState {
@@ -47,7 +47,7 @@ export async function login(
     db = await getDb();
   } catch (error) {
     console.error('No se pudo conectar con la base al iniciar sesión.', error);
-    return { error: 'No pudimos conectar con el servicio. Probá de nuevo en unos segundos.' };
+    return { error: 'No pudimos conectar con el servicio. Intenta de nuevo en unos segundos.' };
   }
 
   const result = await attemptLogin(db, parsed.data.email, parsed.data.password);
@@ -56,7 +56,7 @@ export async function login(
     return {
       error:
         result.reason === 'rate_limited'
-          ? 'Demasiados intentos fallidos. Esperá unos minutos y volvé a probar.'
+          ? 'Demasiados intentos fallidos. Espera unos minutos y vuelve a intentarlo.'
           : 'Correo o contraseña incorrectos.',
     };
   }

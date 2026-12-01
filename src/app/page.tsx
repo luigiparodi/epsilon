@@ -49,7 +49,7 @@ export default async function HomePage() {
 
           {posts === null ? (
             <p className="border-y border-line py-10 text-sm text-muted">
-              Las entradas no están disponibles en este momento. Volvé en unos minutos.
+              Las entradas no están disponibles en este momento. Vuelve en unos minutos.
             </p>
           ) : posts.items.length === 0 ? (
             <p className="border-y border-line py-10 text-sm text-muted">
@@ -64,7 +64,7 @@ export default async function HomePage() {
           <h2 className="font-serif text-2xl tracking-tight">Sobre este sitio</h2>
           <div className="mt-5 flex max-w-2xl flex-col gap-4 text-[0.9375rem] leading-7 text-ink-soft">
             <p>
-              Epsilon es un blog personal sobre ingeniería de software y producto. Acá quedan las
+              Epsilon es un blog personal sobre ingeniería de software y producto. Aquí quedan las
               decisiones de arquitectura, los detalles de implementación y lo que aprendo
               construyendo.
             </p>

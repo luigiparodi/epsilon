@@ -56,7 +56,7 @@ const DISPOSABLE_DOMAINS = new Set([
 const RESERVED_TLDS = new Set(['test', 'invalid', 'example', 'localhost']);
 
 export const DOMAIN_ERROR =
-  'Usá un correo personal: no aceptamos dominios temporales ni de prueba.';
+  'Usa un correo personal: no aceptamos dominios temporales ni de prueba.';
 
 export function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();

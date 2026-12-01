@@ -25,11 +25,11 @@ export default function RegisterPage() {
           </div>
 
           <p className="mt-8 text-xs text-muted">
-            ¿Ya tenés cuenta?{' '}
+            ¿Ya tienes cuenta?{' '}
             <Link href="/login" className="underline underline-offset-4 hover:text-ink">
-              Entrá
+              Entra
             </Link>
-            . También podés volver a{' '}
+            . También puedes volver a{' '}
             <Link href="/" className="underline underline-offset-4 hover:text-ink">
               la portada
             </Link>

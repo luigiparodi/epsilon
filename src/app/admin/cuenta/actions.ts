@@ -13,11 +13,11 @@ import { createSession, revokeAllSessions } from '@/modules/auth/session';
 
 const passwordSchema = z
   .object({
-    currentPassword: z.string().min(1, 'Ingresá tu contraseña actual.'),
+    currentPassword: z.string().min(1, 'Ingresa tu contraseña actual.'),
     newPassword: z
       .string()
-      .min(MIN_PASSWORD_LENGTH, `Usá al menos ${MIN_PASSWORD_LENGTH} caracteres.`),
-    confirmPassword: z.string().min(1, 'Repetí la contraseña nueva.'),
+      .min(MIN_PASSWORD_LENGTH, `Usa al menos ${MIN_PASSWORD_LENGTH} caracteres.`),
+    confirmPassword: z.string().min(1, 'Repite la contraseña nueva.'),
   })
   .refine((values) => values.newPassword === values.confirmPassword, {
     path: ['confirmPassword'],
@@ -68,7 +68,7 @@ export async function changePassword(
 
   if (parsed.data.currentPassword === parsed.data.newPassword) {
     return {
-      fieldErrors: { newPassword: 'Elegí una contraseña distinta de la actual.' },
+      fieldErrors: { newPassword: 'Elige una contraseña distinta de la actual.' },
     };
   }
 

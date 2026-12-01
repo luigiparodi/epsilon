@@ -44,7 +44,7 @@ async function main(): Promise<void> {
       await seed();
       break;
     default:
-      throw new Error(`Comando desconocido: ${command ?? '(vacío)'}. Usá "check" o "seed".`);
+      throw new Error(`Comando desconocido: ${command ?? '(vacío)'}. Usa "check" o "seed".`);
   }
 }
 

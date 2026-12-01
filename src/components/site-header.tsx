@@ -1,10 +1,10 @@
 import Link from 'next/link';
 import { Container } from '@/components/container';
+import { SessionNav } from '@/components/session-nav';
 
 const NAV_LINKS = [
   { href: '/#escritos', label: 'Escritos' },
   { href: '/#sobre', label: 'Sobre' },
-  { href: '/login', label: 'Acceder' },
 ] as const;
 
 export function SiteHeader() {
@@ -19,7 +19,7 @@ export function SiteHeader() {
         </Link>
 
         <nav aria-label="Principal">
-          <ul className="flex items-center gap-6 text-sm sm:gap-8">
+          <ul className="flex items-center gap-4 text-sm sm:gap-7">
             {NAV_LINKS.map((link) => (
               <li key={link.href}>
                 <Link
@@ -30,6 +30,7 @@ export function SiteHeader() {
                 </Link>
               </li>
             ))}
+            <SessionNav />
           </ul>
         </nav>
       </Container>

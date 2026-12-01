@@ -23,7 +23,7 @@ export default async function AccountPage() {
 
         {account.mustChangePassword ? (
           <p className="mt-6 max-w-md rounded-sm border border-accent/25 bg-accent-soft px-3.5 py-2.5 text-sm text-accent-strong">
-            Estás usando la contraseña inicial. Cambiala para entrar al panel.
+            Estás usando la contraseña inicial. Cámbiala para entrar al panel.
           </p>
         ) : null}
 

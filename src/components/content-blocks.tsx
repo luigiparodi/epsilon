@@ -4,7 +4,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 /**
  * Render provisional de los bloques de `001`. La unión discriminada con Zod
- * llega en la fase de dominio de contenido; acá solo se cubren los tipos que
+ * llega en la fase de dominio de contenido; aquí solo se cubren los tipos que
  * ya existen en la semilla.
  */
 export function ContentBlocks({ blocks }: { blocks: unknown[] }) {

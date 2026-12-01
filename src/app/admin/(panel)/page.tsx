@@ -62,7 +62,7 @@ export default async function AdminPage({
 
         <p className="mt-8 max-w-prose text-sm leading-relaxed text-muted">
           El editor de entradas llega en la próxima fase. Por ahora el panel confirma la sesión y
-          el estado del contenido sembrado.
+          el estado del contenido de ejemplo.
         </p>
       </Container>
     </main>

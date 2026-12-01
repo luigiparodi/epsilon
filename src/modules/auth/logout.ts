@@ -1,9 +1,8 @@
 'use server';
 
-import { redirect } from 'next/navigation';
 import { getDb } from '@/db/client';
-import { deleteSessionCookie, readSessionToken } from '@/modules/auth/cookie';
-import { revokeSession } from '@/modules/auth/session';
+import { deleteSessionCookie, readSessionToken } from './cookie';
+import { revokeSession } from './session';
 
 export async function logout(): Promise<void> {
   const token = await readSessionToken();
@@ -17,5 +16,4 @@ export async function logout(): Promise<void> {
   }
 
   await deleteSessionCookie();
-  redirect('/');
 }
