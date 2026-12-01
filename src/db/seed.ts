@@ -67,7 +67,7 @@ const WELCOME_CONTENT = [
       { text: 'Este sitio guarda el contenido como ' },
       { text: 'bloques JSON', marks: ['code'] },
       { text: ', no como HTML, y lo explica con más detalle en ' },
-      { text: 'la arquitectura de la plataforma', href: '/blog/arquitectura-de-la-plataforma' },
+      { text: 'la sección de escritos', href: '/#escritos' },
       { text: '.' },
     ],
   },
