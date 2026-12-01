@@ -2,6 +2,7 @@ import { verify } from '@node-rs/argon2';
 import type { Db } from 'mongodb';
 import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest';
 import { seedDatabase } from '@/db/seed';
+import { parseRichContent } from '@/modules/content/rich-blocks';
 import {
   describeWithDatabase,
   resetTestDatabase,
@@ -68,11 +69,39 @@ describeWithDatabase('seedDatabase', () => {
 
     expect(published?.publishedAt).toBeInstanceOf(Date);
     expect(published?.publishedAt?.getTime()).toBeLessThan(now.getTime());
+    expect(published?.contentSchemaVersion).toBe(2);
     expect(scheduled?.publishedAt?.getTime()).toBeGreaterThan(now.getTime());
+    expect(scheduled?.contentSchemaVersion).toBe(1);
     expect(draft?.publishedAt).toBeUndefined();
 
     const slugs = await db.collection('slugs').find({ kind: 'current' }).toArray();
     expect(slugs).toHaveLength(4);
+  });
+
+  it('la entrada de bienvenida usa contenido enriquecido válido', async () => {
+    await seedDatabase(db, options);
+
+    const post = await db.collection('posts').findOne({ currentSlug: 'bienvenida-a-epsilon' });
+    const parsed = parseRichContent(post?.content);
+
+    expect(post?.contentSchemaVersion).toBe(2);
+    expect(parsed.ok).toBe(true);
+
+    if (parsed.ok) {
+      const types = parsed.blocks.map((block) => block.type);
+
+      expect(types).toEqual(
+        expect.arrayContaining([
+          'paragraph',
+          'heading',
+          'list',
+          'code',
+          'quote',
+          'image',
+          'callout',
+        ]),
+      );
+    }
   });
 
   it('es idempotente y no duplica documentos', async () => {
@@ -92,11 +121,70 @@ describeWithDatabase('seedDatabase', () => {
     await seedDatabase(db, options);
     await db
       .collection('posts')
-      .updateOne({ currentSlug: 'bienvenida-a-epsilon' }, { $set: { title: 'Título editado' } });
+      .updateOne(
+        { currentSlug: 'bienvenida-a-epsilon' },
+        { $set: { title: 'Título editado', content: [{ type: 'paragraph', text: 'Mi edición.' }] } },
+      );
 
     await seedDatabase(db, options);
 
     const post = await db.collection('posts').findOne({ currentSlug: 'bienvenida-a-epsilon' });
     expect(post?.title).toBe('Título editado');
+    expect(post?.content).toEqual([{ type: 'paragraph', text: 'Mi edición.' }]);
+  });
+
+  it('migra la semilla anterior solo si el contenido sigue intacto', async () => {
+    const legacyContent = [
+      { type: 'paragraph', text: 'Epsilon es un blog personal sobre ingeniería de software y producto.' },
+      { type: 'heading', level: 2, text: 'Qué vas a encontrar' },
+      {
+        type: 'paragraph',
+        text: 'Análisis técnico, decisiones de arquitectura y notas de trabajo real.',
+      },
+    ];
+
+    await seedDatabase(db, options);
+    await db.collection('posts').updateOne(
+      { currentSlug: 'bienvenida-a-epsilon' },
+      { $set: { content: legacyContent, contentSchemaVersion: 1 } },
+    );
+
+    await seedDatabase(db, options);
+
+    const migrated = await db
+      .collection('posts')
+      .findOne({ currentSlug: 'bienvenida-a-epsilon' });
+
+    expect(migrated?.contentSchemaVersion).toBe(2);
+    expect(JSON.stringify(migrated?.content)).toContain('ingeniería de software');
+  });
+
+  it('no migra un contenido anterior que fue editado', async () => {
+    const legacyContent = [
+      { type: 'paragraph', text: 'Epsilon es un blog personal sobre ingeniería de software y producto.' },
+      { type: 'heading', level: 2, text: 'Qué vas a encontrar' },
+      {
+        type: 'paragraph',
+        text: 'Análisis técnico, decisiones de arquitectura y notas de trabajo real.',
+      },
+    ];
+
+    await seedDatabase(db, options);
+    await db.collection('posts').updateOne(
+      { currentSlug: 'bienvenida-a-epsilon' },
+      {
+        $set: {
+          content: [...legacyContent, { type: 'paragraph', text: 'Un agregado propio.' }],
+          contentSchemaVersion: 1,
+        },
+      },
+    );
+
+    await seedDatabase(db, options);
+
+    const post = await db.collection('posts').findOne({ currentSlug: 'bienvenida-a-epsilon' });
+
+    expect(post?.contentSchemaVersion).toBe(1);
+    expect(JSON.stringify(post?.content)).toContain('Un agregado propio.');
   });
 });

@@ -62,3 +62,37 @@
     outline-offset: 3px;
   }
 }
+
+@layer components {
+  .shiki-block pre.shiki {
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    background-color: transparent !important;
+    font-family: var(--font-mono);
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  .shiki-block pre.shiki code {
+    display: block;
+    font-family: inherit;
+  }
+
+  .shiki-block .line {
+    display: inline-block;
+    width: 100%;
+  }
+
+  .shiki-block .highlighted-line {
+    background-color: color-mix(in srgb, var(--color-accent) 10%, transparent);
+  }
+
+  .shiki-block pre.shiki-fallback {
+    margin: 0;
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: inherit;
+    line-height: inherit;
+  }
+}

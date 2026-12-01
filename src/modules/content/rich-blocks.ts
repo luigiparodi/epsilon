@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { isSafeImageSrc, isSafeLinkHref } from './url-safety';
+import { isSafeImageSrc, isSafeLinkHref } from './url-safety.ts';
 
 /**
  * Versión enriquecida del contenido: formato en línea, listas, citas y código

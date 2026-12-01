@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720" role="img" aria-labelledby="titulo-descripcion">
+  <title id="titulo">Arquitectura del contenido de Epsilon</title>
+  <desc id="descripcion">Los bloques JSON se validan con Zod y se transforman en HTML estático en el servidor.</desc>
+  <rect width="1200" height="720" fill="#fbfaf8"/>
+  <g font-family="ui-sans-serif, system-ui, sans-serif" fill="#17161a">
+    <text x="72" y="96" font-size="28" font-weight="600">Contenido estructurado</text>
+    <text x="72" y="132" font-size="18" fill="#5f5b66">De la base al HTML, sin guardar marcado generado.</text>
+
+    <g>
+      <rect x="72" y="196" width="300" height="332" rx="8" fill="#ffffff" stroke="#cfc7bb" stroke-width="2"/>
+      <text x="100" y="240" font-size="18" font-weight="600" fill="#2f5d50">POSTS.CONTENT</text>
+      <g font-family="ui-monospace, monospace" font-size="15" fill="#3a3740">
+        <text x="100" y="284">{ "type": "paragraph",</text>
+        <text x="116" y="308">  "spans": [...] }</text>
+        <text x="100" y="348">{ "type": "heading",</text>
+        <text x="116" y="372">  "level": 2 }</text>
+        <text x="100" y="412">{ "type": "list",</text>
+        <text x="116" y="436">  "ordered": false }</text>
+        <text x="100" y="476">{ "type": "code",</text>
+        <text x="116" y="500">  "filename": "..." }</text>
+      </g>
+    </g>
+
+    <g stroke="#2f5d50" stroke-width="3" fill="none">
+      <path d="M392 362 H 508"/>
+      <path d="M492 350 L 508 362 L 492 374"/>
+    </g>
+
+    <g>
+      <rect x="528" y="196" width="260" height="332" rx="8" fill="#e7efeb" stroke="#2f5d50" stroke-width="2"/>
+      <text x="556" y="240" font-size="18" font-weight="600" fill="#24483e">VALIDACIÓN</text>
+      <g font-size="16" fill="#24483e">
+        <text x="556" y="284">Zod · unión discriminada</text>
+        <text x="556" y="316">Tipos desconocidos</text>
+        <text x="556" y="340">se conservan</text>
+        <text x="556" y="388">Slug normalizado</text>
+        <text x="556" y="412">y redirecciones</text>
+        <text x="556" y="460">Versión de esquema</text>
+        <text x="556" y="484">explícita</text>
+      </g>
+    </g>
+
+    <g stroke="#2f5d50" stroke-width="3" fill="none">
+      <path d="M808 362 H 924"/>
+      <path d="M908 350 L 924 362 L 908 374"/>
+    </g>
+
+    <g>
+      <rect x="944" y="196" width="184" height="332" rx="8" fill="#ffffff" stroke="#cfc7bb" stroke-width="2"/>
+      <text x="972" y="240" font-size="18" font-weight="600" fill="#2f5d50">HTML</text>
+      <g font-family="ui-monospace, monospace" font-size="15" fill="#3a3740">
+        <text x="972" y="284">&lt;article&gt;</text>
+        <text x="988" y="308">&lt;h2 id="..."&gt;</text>
+        <text x="988" y="332">&lt;p&gt;...&lt;/p&gt;</text>
+        <text x="988" y="356">&lt;ul&gt;...&lt;/ul&gt;</text>
+        <text x="988" y="380">&lt;pre&gt;...&lt;/pre&gt;</text>
+        <text x="972" y="404">&lt;/article&gt;</text>
+      </g>
+      <text x="972" y="468" font-size="15" fill="#5f5b66">Cero JS de lectura</text>
+    </g>
+
+    <text x="72" y="620" font-size="16" fill="#5f5b66">Epsilon · bloques JSON validados en el servidor</text>
+  </g>
+</svg>

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { isSafeImageSrc } from './url-safety';
+import { isSafeImageSrc } from './url-safety.ts';
 
 /**
  * Versión heredada del esquema de bloques. Se conserva para leer el contenido
@@ -7,7 +7,7 @@ import { isSafeImageSrc } from './url-safety';
  */
 export const LEGACY_CONTENT_SCHEMA_VERSION = 1;
 
-export { isSafeImageSrc } from './url-safety';
+export { isSafeImageSrc } from './url-safety.ts';
 
 const MAX_PARAGRAPH_LENGTH = 20_000;
 const MAX_HEADING_LENGTH = 160;

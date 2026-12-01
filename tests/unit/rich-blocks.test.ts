@@ -167,6 +167,49 @@ describe('esquema de contenido enriquecido v2', () => {
     expect(result.success).toBe(false);
   });
 
+  it('rechaza imágenes sin alt o con dimensiones inválidas', () => {
+    const base = { type: 'image', src: '/images/foto.png', width: 800, height: 600 };
+
+    expect(richContentSchema.safeParse([{ ...base, alt: '   ' }]).success).toBe(false);
+    expect(richContentSchema.safeParse([{ ...base, alt: 'Foto', width: 0 }]).success).toBe(false);
+    expect(richContentSchema.safeParse([{ ...base, alt: 'Foto', height: -1 }]).success).toBe(false);
+    expect(
+      richContentSchema.safeParse([
+        { ...base, src: 'javascript:alert(1)', alt: 'Foto' },
+      ]).success,
+    ).toBe(false);
+  });
+
+  it('rechaza encabezados fuera de los niveles 2 y 3', () => {
+    for (const level of [1, 4, 6]) {
+      expect(
+        richContentSchema.safeParse([
+          { type: 'heading', level, spans: [{ text: 'Título' }] },
+        ]).success,
+      ).toBe(false);
+    }
+  });
+
+  it('rechaza variantes de callout desconocidas', () => {
+    expect(
+      richContentSchema.safeParse([
+        { type: 'callout', variant: 'info', spans: [{ text: 'Texto' }] },
+      ]).success,
+    ).toBe(false);
+  });
+
+  it('rechaza un bloque de código vacío y enlaces demasiado largos', () => {
+    expect(richContentSchema.safeParse([{ type: 'code', code: '' }]).success).toBe(false);
+    expect(
+      richContentSchema.safeParse([
+        {
+          type: 'paragraph',
+          spans: [{ text: 'Enlace', href: `https://example.com/${'a'.repeat(2_100)}` }],
+        },
+      ]).success,
+    ).toBe(false);
+  });
+
   it('acepta enlaces relativos, anclas, correo y teléfono', () => {
     for (const href of ['/blog/entrada', '#seccion', 'mailto:hola@example.com', 'tel:+511234567']) {
       expect(

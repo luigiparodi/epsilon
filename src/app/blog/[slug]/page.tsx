@@ -75,7 +75,7 @@ export default async function PostPage({ params }: PageProps) {
           <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">{post.excerpt}</p>
 
           <div className="mt-10 flex flex-col gap-6 border-t border-line pt-10">
-            <ContentBlocks blocks={post.content} />
+            <ContentBlocks blocks={post.content} schemaVersion={post.contentSchemaVersion} />
           </div>
         </article>
       </Container>

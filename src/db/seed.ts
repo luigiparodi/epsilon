@@ -1,5 +1,9 @@
 import { hash } from '@node-rs/argon2';
 import type { Db, ObjectId } from 'mongodb';
+import {
+  LEGACY_CONTENT_SCHEMA_VERSION,
+} from '../modules/content/blocks.ts';
+import { RICH_CONTENT_SCHEMA_VERSION } from '../modules/content/rich-blocks.ts';
 import { getCollections, type PostStatus, type PostType } from './collections.ts';
 
 export const HASH_OPTIONS = {
@@ -26,11 +30,160 @@ interface SeedPost {
   postType: PostType;
   status: PostStatus;
   publishedAtOffsetDays?: number;
+  contentSchemaVersion?: number;
   content: unknown[];
 }
 
 const paragraph = (text: string) => ({ type: 'paragraph', text });
 const heading = (text: string) => ({ type: 'heading', level: 2, text });
+
+/**
+ * Contenido de la semilla anterior para la entrada de bienvenida. Solo se usa
+ * para actualizar documentos que siguen intactos desde la primera siembra; si
+ * el contenido cambió, la migración no lo toca.
+ */
+const LEGACY_WELCOME_CONTENT = [
+  paragraph('Epsilon es un blog personal sobre ingeniería de software y producto.'),
+  heading('Qué vas a encontrar'),
+  paragraph('Análisis técnico, decisiones de arquitectura y notas de trabajo real.'),
+];
+
+const WELCOME_CONTENT = [
+  {
+    type: 'paragraph',
+    spans: [
+      { text: 'Epsilon es un blog personal sobre ' },
+      { text: 'ingeniería de software', marks: ['bold'] },
+      { text: ' y ' },
+      { text: 'producto', marks: ['italic'] },
+      {
+        text: '. Escribo lo que aprendo construyendo cosas reales, sin humo y sin atajos que después se pagan caros.',
+      },
+    ],
+  },
+  {
+    type: 'paragraph',
+    spans: [
+      { text: 'Este sitio guarda el contenido como ' },
+      { text: 'bloques JSON', marks: ['code'] },
+      { text: ', no como HTML, y lo explica con más detalle en ' },
+      { text: 'la arquitectura de la plataforma', href: '/blog/arquitectura-de-la-plataforma' },
+      { text: '.' },
+    ],
+  },
+  { type: 'heading', level: 2, spans: [{ text: 'Qué vas a encontrar' }] },
+  {
+    type: 'paragraph',
+    spans: [{ text: 'Tres tipos de escritos, todos con el mismo cuidado:' }],
+  },
+  {
+    type: 'list',
+    ordered: false,
+    items: [
+      {
+        spans: [
+          { text: 'Artículos', marks: ['bold'] },
+          { text: ' sobre decisiones técnicas y sus consecuencias.' },
+        ],
+      },
+      {
+        spans: [
+          { text: 'Análisis profundos', marks: ['bold'] },
+          { text: ' de arquitectura, desde el problema hasta el costo.' },
+        ],
+        children: [
+          {
+            type: 'list',
+            ordered: true,
+            items: [
+              { spans: [{ text: 'Contexto y restricciones.' }] },
+              { spans: [{ text: 'Decisión y alternativas descartadas.' }] },
+              { spans: [{ text: 'Qué cambiaría con el tiempo.' }] },
+            ],
+          },
+        ],
+      },
+      {
+        spans: [
+          { text: 'Casos de estudio', marks: ['bold'] },
+          { text: ' con resultados medibles.' },
+        ],
+      },
+    ],
+  },
+  { type: 'heading', level: 2, spans: [{ text: 'Cómo está hecho' }] },
+  {
+    type: 'paragraph',
+    spans: [
+      { text: 'El contenido se valida en el servidor y el código se resalta ' },
+      { text: 'antes de enviar la página', marks: ['bold'] },
+      { text: '. La página pública solo recibe HTML, ' },
+      { text: 'JavaScript del editor', marks: ['strike'] },
+      { text: '.' },
+    ],
+  },
+  {
+    type: 'code',
+    language: 'ts',
+    filename: 'src/modules/content/slug.ts',
+    highlightLines: [2, 3],
+    code: [
+      'export function normalizeSlug(input: string): string {',
+      '  return input',
+      "    .normalize('NFKD')",
+      "    .replace(/[^a-z0-9]+/g, '-')",
+      "    .replace(/^-+|-+$/g, '');",
+      '}',
+    ].join('\n'),
+  },
+  {
+    type: 'quote',
+    spans: [
+      {
+        text: 'La mejor arquitectura es la que permite cambiar de opinión sin reescribirlo todo.',
+      },
+    ],
+    citation: 'Nota de trabajo',
+  },
+  { type: 'heading', level: 3, spans: [{ text: 'Los bloques también se ven' }] },
+  {
+    type: 'image',
+    src: '/images/arquitectura.svg',
+    alt: 'Diagrama de bloques de contenido que se transforman en HTML',
+    width: 1200,
+    height: 720,
+    caption: 'Del JSON validado al HTML estático, sin HTML guardado en la base.',
+  },
+  {
+    type: 'callout',
+    variant: 'warning',
+    title: [{ text: 'Contenido estructurado' }],
+    spans: [
+      {
+        text: 'Nunca se guarda HTML generado por el editor. Si un bloque no se entiende, se conserva y se omite al renderizar.',
+      },
+    ],
+  },
+  {
+    type: 'callout',
+    variant: 'tip',
+    title: [{ text: 'Rendimiento' }],
+    spans: [
+      {
+        text: 'El resaltado de código ocurre en el servidor; la página pública no carga el editor ni su JavaScript.',
+      },
+    ],
+  },
+  {
+    type: 'paragraph',
+    spans: [
+      { text: 'Si quieres ver esto en marcha, vuelve pronto: el siguiente escrito entra en profundidad en los ' },
+      { text: 'slugs', marks: ['bold'] },
+      { text: ' y las redirecciones.' },
+    ],
+  },
+] satisfies unknown[];
+
 
 const SEED_POSTS: readonly SeedPost[] = [
   {
@@ -40,11 +193,8 @@ const SEED_POSTS: readonly SeedPost[] = [
     postType: 'article',
     status: 'published',
     publishedAtOffsetDays: -30,
-    content: [
-      paragraph('Epsilon es un blog personal sobre ingeniería de software y producto.'),
-      heading('Qué vas a encontrar'),
-      paragraph('Análisis técnico, decisiones de arquitectura y notas de trabajo real.'),
-    ],
+    contentSchemaVersion: RICH_CONTENT_SCHEMA_VERSION,
+    content: WELCOME_CONTENT,
   },
   {
     slug: 'arquitectura-de-la-plataforma',
@@ -139,6 +289,7 @@ export async function seedDatabase(db: Db, options: SeedOptions): Promise<SeedRe
       seedPost.publishedAtOffsetDays === undefined
         ? undefined
         : offsetFrom(now, seedPost.publishedAtOffsetDays);
+    const contentSchemaVersion = seedPost.contentSchemaVersion ?? LEGACY_CONTENT_SCHEMA_VERSION;
 
     const document = {
       authorId: admin.id,
@@ -148,7 +299,7 @@ export async function seedDatabase(db: Db, options: SeedOptions): Promise<SeedRe
       postType: seedPost.postType,
       status: seedPost.status,
       content: seedPost.content,
-      contentSchemaVersion: 1,
+      contentSchemaVersion,
       ...(publishedAt ? { publishedAt } : {}),
       createdAt: now,
       updatedAt: now,
@@ -159,6 +310,23 @@ export async function seedDatabase(db: Db, options: SeedOptions): Promise<SeedRe
       { $setOnInsert: document },
       { upsert: true },
     );
+
+    // Migra la semilla anterior solo si el contenido sigue exactamente igual.
+    // Si hubo una edición, el filtro no coincide y no se sobreescribe nada.
+    if (contentSchemaVersion === RICH_CONTENT_SCHEMA_VERSION) {
+      const previousContent = seedPost.slug === 'bienvenida-a-epsilon' ? LEGACY_WELCOME_CONTENT : [];
+
+      if (previousContent.length > 0) {
+        await posts.updateOne(
+          {
+            currentSlug: seedPost.slug,
+            contentSchemaVersion: LEGACY_CONTENT_SCHEMA_VERSION,
+            content: previousContent,
+          },
+          { $set: { content: seedPost.content, contentSchemaVersion, updatedAt: now } },
+        );
+      }
+    }
 
     const post = await posts.findOne({ currentSlug: seedPost.slug });
 
