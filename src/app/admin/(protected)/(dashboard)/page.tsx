@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { Alert } from '@/components/ui/alert';
 import { Container } from '@/components/container';
 import { getCollections } from '@/db/collections';
@@ -19,16 +20,18 @@ export default async function AdminPage({
   const params = await searchParams;
   const { posts } = getCollections(await getDb());
 
-  const [published, scheduled, drafts] = await Promise.all([
+  const [published, scheduled, drafts, archived] = await Promise.all([
     posts.countDocuments({ status: 'published' }),
     posts.countDocuments({ status: 'scheduled' }),
     posts.countDocuments({ status: 'draft' }),
+    posts.countDocuments({ status: 'archived' }),
   ]);
 
   const counts = [
     { label: 'Publicadas', value: published },
     { label: 'Programadas', value: scheduled },
     { label: 'Borradores', value: drafts },
+    { label: 'Archivadas', value: archived },
   ];
 
   const firstName = account.displayName.split(' ')[0] ?? account.displayName;
@@ -49,7 +52,7 @@ export default async function AdminPage({
           </div>
         ) : null}
 
-        <dl className="mt-10 grid gap-px overflow-hidden rounded-md border border-line bg-line sm:grid-cols-3">
+        <dl className="mt-10 grid gap-px overflow-hidden rounded-md border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
           {counts.map((count) => (
             <div key={count.label} className="bg-surface-raised p-6">
               <dt className="font-mono text-xs tracking-widest text-muted uppercase">
@@ -60,10 +63,18 @@ export default async function AdminPage({
           ))}
         </dl>
 
-        <p className="mt-8 max-w-prose text-sm leading-relaxed text-muted">
-          El editor de entradas llega en la próxima fase. Por ahora el panel confirma la sesión y
-          el estado del contenido de ejemplo.
-        </p>
+        <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <Link
+            href="/admin/posts"
+            className="inline-flex items-center gap-2 font-mono text-xs tracking-widest text-accent uppercase transition-colors hover:text-accent-strong"
+          >
+            Gestionar entradas
+            <span aria-hidden>→</span>
+          </Link>
+          <p className="max-w-prose text-sm leading-relaxed text-muted">
+            Revisa el estado del contenido y abre cualquier entrada para consultar sus datos.
+          </p>
+        </div>
       </Container>
     </main>
   );

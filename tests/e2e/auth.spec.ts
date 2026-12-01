@@ -16,6 +16,13 @@ test('el área interna responde 404 sin sesión', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Esta página no existe' })).toBeVisible();
 });
 
+test('el listado editorial también responde 404 sin sesión', async ({ page }) => {
+  const response = await page.goto('/admin/posts');
+
+  expect(response?.status()).toBe(404);
+  await expect(page.getByRole('heading', { level: 1, name: 'Esta página no existe' })).toBeVisible();
+});
+
 test('las credenciales incorrectas no revelan si la cuenta existe', async ({ page }) => {
   await page.goto('/admin/login');
   await fillLogin(page, 'clave-que-no-es');
@@ -61,9 +68,9 @@ test('el primer acceso obliga a cambiar la contraseña y luego habilita el panel
   await expect(page.getByText('Contraseña actualizada.', { exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { level: 1, name: 'Hola, Luigi.' })).toBeVisible();
 
-  // Al cerrar sesión, el panel vuelve a ocultarse.
+  // Al cerrar sesión, el panel vuelve a ocultarse y vuelve al acceso.
   await page.getByRole('button', { name: 'Salir' }).click();
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/admin\/login$/);
 
   const afterLogout = await page.goto('/admin');
   expect(afterLogout?.status()).toBe(404);
@@ -73,4 +80,42 @@ test('el primer acceso obliga a cambiar la contraseña y luego habilita el panel
   await fillLogin(page, E2E_NEW_PASSWORD);
   await expect(page).toHaveURL(/\/admin$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Hola, Luigi.' })).toBeVisible();
+});
+
+test('el listado editorial muestra estados, filtros y la ficha de la entrada', async ({ page }) => {
+  await page.goto('/admin/login');
+  await fillLogin(page, E2E_NEW_PASSWORD);
+  await expect(page).toHaveURL(/\/admin$/);
+
+  await page.getByRole('link', { name: 'Entradas', exact: true }).click();
+  await expect(page).toHaveURL(/\/admin\/posts$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Entradas' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: 'Bienvenida a Epsilon' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: 'Borrador de ejemplo' })).toBeVisible();
+  await expect(page.getByText('Publicada', { exact: true })).toBeVisible();
+
+  const statusFilters = page.getByRole('navigation', { name: 'Filtrar por estado' });
+  const typeFilters = page.getByRole('navigation', { name: 'Filtrar por tipo' });
+
+  await statusFilters.getByRole('link', { name: /^Borrador/ }).click();
+  await expect(page).toHaveURL(/\/admin\/posts\?status=draft$/);
+  await expect(page.getByRole('heading', { level: 2, name: 'Borrador de ejemplo' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: 'Bienvenida a Epsilon' })).toHaveCount(0);
+
+  await statusFilters.getByRole('link', { name: /^Todas/ }).click();
+  await expect(page).toHaveURL(/\/admin\/posts$/);
+  await typeFilters.getByRole('link', { name: 'Análisis', exact: true }).click();
+  await expect(page).toHaveURL(/\/admin\/posts\?type=deep_dive$/);
+  await expect(
+    page.getByRole('heading', { level: 2, name: 'Arquitectura de la plataforma' }),
+  ).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: 'Bienvenida a Epsilon' })).toHaveCount(0);
+
+  await page.getByRole('link', { name: 'Abrir' }).click();
+  await expect(page).toHaveURL(/\/admin\/posts\/[0-9a-f]{24}\/edit$/);
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Arquitectura de la plataforma' }),
+  ).toBeVisible();
+  await expect(page.getByText('Esta es una vista de solo lectura.')).toBeVisible();
+  await expect(page.getByText('Ver JSON de bloques')).toBeVisible();
 });

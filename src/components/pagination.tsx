@@ -13,14 +13,19 @@ export function Pagination({
   page,
   totalPages,
   basePath = '/blog',
+  hrefForPage,
 }: {
   page: number;
   totalPages: number;
   basePath?: string;
+  hrefForPage?: (page: number) => string;
 }) {
   if (totalPages <= 1) {
     return null;
   }
+
+  const resolveHref = (target: number) =>
+    hrefForPage ? hrefForPage(target) : pageHref(basePath, target);
 
   return (
     <nav
@@ -28,7 +33,7 @@ export function Pagination({
       className="mt-10 flex items-center justify-between gap-4 border-t border-line pt-6"
     >
       {page > 1 ? (
-        <Link href={pageHref(basePath, page - 1)} rel="prev" className={linkClassName}>
+        <Link href={resolveHref(page - 1)} rel="prev" className={linkClassName}>
           <span aria-hidden>←</span>
           Anteriores
         </Link>
@@ -44,7 +49,7 @@ export function Pagination({
       </p>
 
       {page < totalPages ? (
-        <Link href={pageHref(basePath, page + 1)} rel="next" className={linkClassName}>
+        <Link href={resolveHref(page + 1)} rel="next" className={linkClassName}>
           Siguientes
           <span aria-hidden>→</span>
         </Link>

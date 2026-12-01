@@ -1,10 +1,18 @@
 import type { ReactNode } from 'react';
+import { AdminNav } from '@/components/admin/admin-nav';
+import { SkipLink } from '@/components/skip-link';
 import { requireAdmin } from '@/modules/auth/guard';
 
 export const dynamic = 'force-dynamic';
 
 export default async function ProtectedAdminLayout({ children }: { children: ReactNode }) {
-  await requireAdmin();
+  const { account } = await requireAdmin();
 
-  return <>{children}</>;
+  return (
+    <>
+      <SkipLink />
+      <AdminNav displayName={account.displayName} email={account.email} />
+      <div className="flex-1">{children}</div>
+    </>
+  );
 }
