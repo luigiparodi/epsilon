@@ -48,7 +48,7 @@ export function PostFilters({ status, postType, counts }: PostFilterTabsProps) {
                   className={cx(tabBase, active ? tabActive : tabIdle)}
                 >
                   {filter.label}
-                  <span className="font-mono text-[0.6875rem] tracking-widest opacity-80">
+                  <span className="text-[0.6875rem] tracking-widest opacity-80">
                     {count}
                   </span>
                 </Link>
@@ -69,7 +69,7 @@ export function PostFilters({ status, postType, counts }: PostFilterTabsProps) {
                   href={adminPostsHref({ status, type: filter.value })}
                   aria-current={active ? 'page' : undefined}
                   className={cx(
-                    'font-mono tracking-widest uppercase transition-colors',
+                    'tracking-widest uppercase transition-colors',
                     active ? 'text-accent-strong' : 'text-muted hover:text-ink',
                   )}
                 >

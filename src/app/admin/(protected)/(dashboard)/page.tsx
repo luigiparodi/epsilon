@@ -40,8 +40,8 @@ export default async function AdminPage({
     <main id="main">
       <Container className="max-w-4xl py-12">
         <div className="mb-7 h-px w-14 bg-accent" aria-hidden />
-        <p className="font-mono text-xs tracking-[0.25em] text-accent uppercase">Panel</p>
-        <h1 className="mt-3 font-serif text-3xl tracking-tight">Hola, {firstName}.</h1>
+        <p className="text-xs tracking-[0.25em] text-accent uppercase">Panel</p>
+        <h1 className="mt-3 text-3xl tracking-tight">Hola, {firstName}.</h1>
         <p className="mt-2 text-sm text-muted">
           Este es el punto de partida del área editorial.
         </p>
@@ -55,10 +55,10 @@ export default async function AdminPage({
         <dl className="mt-10 grid gap-px overflow-hidden rounded-md border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
           {counts.map((count) => (
             <div key={count.label} className="bg-surface-raised p-6">
-              <dt className="font-mono text-xs tracking-widest text-muted uppercase">
+              <dt className="text-xs tracking-widest text-muted uppercase">
                 {count.label}
               </dt>
-              <dd className="mt-2 font-serif text-4xl tracking-tight">{count.value}</dd>
+              <dd className="mt-2 text-4xl font-semibold tracking-tight tabular-nums">{count.value}</dd>
             </div>
           ))}
         </dl>
@@ -66,7 +66,7 @@ export default async function AdminPage({
         <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
           <Link
             href="/admin/posts"
-            className="inline-flex items-center gap-2 font-mono text-xs tracking-widest text-accent uppercase transition-colors hover:text-accent-strong"
+            className="inline-flex items-center gap-2 text-xs tracking-widest text-accent uppercase transition-colors hover:text-accent-strong"
           >
             Gestionar entradas
             <span aria-hidden>→</span>

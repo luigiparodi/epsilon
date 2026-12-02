@@ -13,7 +13,7 @@ export function PostStatusBadge({ status }: { status: PostStatus }) {
   return (
     <span
       className={cx(
-        'inline-flex items-center rounded-full border px-2.5 py-0.5 font-mono text-[0.6875rem] tracking-widest uppercase',
+        'inline-flex items-center rounded-full border px-2.5 py-0.5 text-[0.6875rem] tracking-widest uppercase',
         STATUS_CLASSES[status],
       )}
     >

@@ -13,7 +13,7 @@ export function SiteHeader() {
       <Container className="flex h-16 items-center justify-between gap-6">
         <Link
           href="/"
-          className="font-serif text-xl tracking-tight transition-colors hover:text-accent"
+          className="text-xl font-semibold tracking-tight transition-colors hover:text-accent"
         >
           Epsilon<span className="text-accent">.</span>
         </Link>

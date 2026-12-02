@@ -70,7 +70,7 @@ export default async function PostPage({ params }: PageProps) {
         <article className="pt-12 pb-4 sm:pt-16">
           <Link
             href="/blog"
-            className="group inline-flex items-center gap-2 font-mono text-xs tracking-widest text-muted uppercase transition-colors hover:text-accent"
+            className="group inline-flex items-center gap-2 text-xs tracking-widest text-muted uppercase transition-colors hover:text-accent"
           >
             <span aria-hidden className="transition-transform group-hover:-translate-x-0.5">
               ←
@@ -78,7 +78,7 @@ export default async function PostPage({ params }: PageProps) {
             Escritos
           </Link>
 
-          <div className="mt-10 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs tracking-widest uppercase">
+          <div className="mt-10 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs tracking-widest uppercase">
             <span className="text-accent">{POST_TYPE_LABELS[post.postType]}</span>
             {post.publishedAt ? (
               <>
@@ -92,7 +92,7 @@ export default async function PostPage({ params }: PageProps) {
             ) : null}
           </div>
 
-          <h1 className="mt-4 font-serif text-headline text-balance">{post.title}</h1>
+          <h1 className="mt-4 text-headline text-balance">{post.title}</h1>
 
           <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">{post.excerpt}</p>
 

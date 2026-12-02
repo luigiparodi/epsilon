@@ -55,18 +55,18 @@ export default async function AdminPostsPage({ searchParams }: PageProps) {
     <main id="main">
       <Container className="max-w-5xl py-12">
         <header className="border-b border-line pb-8">
-          <p className="font-mono text-xs tracking-[0.25em] text-accent uppercase">
+          <p className="text-xs tracking-[0.25em] text-accent uppercase">
             Panel editorial
           </p>
           <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h1 className="font-serif text-3xl tracking-tight">Entradas</h1>
+              <h1 className="text-3xl tracking-tight">Entradas</h1>
               <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">
                 Todas las entradas del blog, con su estado y su última actualización.
               </p>
             </div>
             {result ? (
-              <p className="font-mono text-xs tracking-widest text-muted uppercase">
+              <p className="text-xs tracking-widest text-muted uppercase">
                 {result.total} {result.total === 1 ? 'resultado' : 'resultados'}
               </p>
             ) : null}
@@ -91,7 +91,7 @@ export default async function AdminPostsPage({ searchParams }: PageProps) {
                 {hasFilters ? (
                   <Link
                     href={adminPostsHref()}
-                    className="mt-4 inline-block font-mono text-xs tracking-widest text-accent uppercase transition-colors hover:text-accent-strong"
+                    className="mt-4 inline-block text-xs tracking-widest text-accent uppercase transition-colors hover:text-accent-strong"
                   >
                     Ver todas las entradas
                   </Link>

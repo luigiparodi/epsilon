@@ -47,7 +47,7 @@ export function AdminNav({
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
           <Link
             href="/admin"
-            className="font-mono text-xs tracking-[0.2em] text-accent uppercase"
+            className="text-xs tracking-[0.2em] text-accent uppercase"
           >
             Epsilon · Panel
           </Link>
@@ -83,14 +83,14 @@ export function AdminNav({
             </span>
             <span className="hidden sm:inline">{email}</span>
           </span>
-          <Link href="/" className="font-mono tracking-widest text-muted uppercase transition-colors hover:text-ink">
+          <Link href="/" className="tracking-widest text-muted uppercase transition-colors hover:text-ink">
             Ver sitio
           </Link>
           <button
             type="button"
             onClick={handleLogout}
             disabled={leaving}
-            className="font-mono tracking-widest text-accent uppercase transition-colors hover:text-accent-strong disabled:opacity-60"
+            className="tracking-widest text-accent uppercase transition-colors hover:text-accent-strong disabled:opacity-60"
           >
             {leaving ? 'Saliendo…' : 'Salir'}
           </button>

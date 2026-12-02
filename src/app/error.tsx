@@ -23,14 +23,14 @@ export default function ErrorPage({
     <main id="main">
       <Container className="max-w-3xl">
         <section className="border-b border-line py-24 sm:py-32">
-          <p className="font-mono text-xs tracking-[0.25em] text-danger uppercase">Error</p>
-          <h1 className="mt-4 font-serif text-headline text-balance">Algo salió mal</h1>
+          <p className="text-xs tracking-[0.25em] text-danger uppercase">Error</p>
+          <h1 className="mt-4 text-headline text-balance">Algo salió mal</h1>
           <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted">
             No pudimos completar esta página. Puedes intentarlo de nuevo o volver a la portada
             mientras lo revisamos.
           </p>
           {error.digest ? (
-            <p className="mt-4 font-mono text-xs tracking-widest text-muted uppercase">
+            <p className="mt-4 text-xs tracking-widest text-muted uppercase">
               Referencia: {error.digest}
             </p>
           ) : null}
@@ -38,14 +38,14 @@ export default function ErrorPage({
             <button
               type="button"
               onClick={reset}
-              className="inline-flex items-center gap-2 font-mono text-xs tracking-widest text-accent uppercase transition-colors hover:text-accent-strong"
+              className="inline-flex items-center gap-2 text-xs tracking-widest text-accent uppercase transition-colors hover:text-accent-strong"
             >
               Intentar de nuevo
               <span aria-hidden>↻</span>
             </button>
             <Link
               href="/"
-              className="inline-flex items-center gap-2 font-mono text-xs tracking-widest text-muted uppercase transition-colors hover:text-ink"
+              className="inline-flex items-center gap-2 text-xs tracking-widest text-muted uppercase transition-colors hover:text-ink"
             >
               Volver a la portada
             </Link>

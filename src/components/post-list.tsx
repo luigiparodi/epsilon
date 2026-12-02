@@ -28,13 +28,13 @@ export function PostList({
                   {formatDate(post.publishedAt, timeZone)}
                 </time>
               ) : null}
-              <span className="font-mono tracking-widest text-accent uppercase">
+              <span className="tracking-widest text-accent uppercase">
                 {POST_TYPE_LABELS[post.postType]}
               </span>
             </div>
 
             <div>
-              <Heading className="font-serif text-xl tracking-tight text-balance transition-colors group-hover:text-accent sm:text-2xl">
+              <Heading className="text-xl tracking-tight text-balance transition-colors group-hover:text-accent sm:text-2xl">
                 {post.title}
               </Heading>
               <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-muted">

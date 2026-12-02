@@ -5,7 +5,7 @@ import type { AdminPostSummary } from '@/modules/content/admin';
 import { PostStatusBadge } from './post-status-badge';
 
 const actionClass =
-  'font-mono text-xs tracking-widest text-accent uppercase transition-colors hover:text-accent-strong';
+  'text-xs tracking-widest text-accent uppercase transition-colors hover:text-accent-strong';
 
 export function AdminPostList({
   posts,
@@ -24,7 +24,7 @@ export function AdminPostList({
           <div>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-muted">
               <PostStatusBadge status={post.status} />
-              <span className="font-mono tracking-widest text-accent uppercase">
+              <span className="tracking-widest text-accent uppercase">
                 {POST_TYPE_LABELS[post.postType]}
               </span>
               <span>Actualizada {formatDate(post.updatedAt, timeZone)}</span>
@@ -36,7 +36,7 @@ export function AdminPostList({
               ) : null}
             </div>
 
-            <h2 className="mt-2.5 font-serif text-xl tracking-tight text-balance">
+            <h2 className="mt-2.5 text-xl tracking-tight text-balance">
               <Link
                 href={`/admin/posts/${post.id}/edit`}
                 className="transition-colors hover:text-accent"
@@ -47,7 +47,7 @@ export function AdminPostList({
             <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-muted">
               {post.excerpt}
             </p>
-            <p className="mt-1.5 font-mono text-xs text-muted">/blog/{post.slug}</p>
+            <p className="mt-1.5 text-xs text-muted">/blog/{post.slug}</p>
           </div>
 
           <div className="flex items-start gap-5 sm:flex-col sm:items-end sm:gap-2">

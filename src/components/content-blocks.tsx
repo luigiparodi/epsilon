@@ -43,7 +43,7 @@ function renderSpan(span: TextSpan, key: number): ReactNode {
 
   if (marks.includes('code')) {
     node = (
-      <code className="rounded-xs bg-accent-soft px-1 py-0.5 font-mono text-[0.9em] text-ink">
+      <code className="rounded-xs bg-accent-soft px-1 py-0.5 font-code text-[0.9em] text-ink">
         {node}
       </code>
     );
@@ -90,14 +90,14 @@ export function ParagraphBlockView({ block }: { block: ParagraphBlock }) {
 export function HeadingBlockView({ block, id }: { block: HeadingBlock; id: string }) {
   if (block.level === 3) {
     return (
-      <h3 id={id} className="mt-2 scroll-mt-24 font-serif text-xl tracking-tight">
+      <h3 id={id} className="mt-2 scroll-mt-24 text-xl tracking-tight">
         <InlineText spans={block.spans} />
       </h3>
     );
   }
 
   return (
-    <h2 id={id} className="mt-2 scroll-mt-24 font-serif text-2xl tracking-tight">
+    <h2 id={id} className="mt-2 scroll-mt-24 text-2xl tracking-tight">
       <InlineText spans={block.spans} />
     </h2>
   );
@@ -132,12 +132,12 @@ export function ListBlockView({ block }: { block: ListBlockType }) {
 
 export function QuoteBlockView({ block }: { block: QuoteBlock }) {
   return (
-    <blockquote className="my-0 border-l-2 border-accent pl-5 font-serif text-lg leading-8 text-ink-soft italic">
+    <blockquote className="my-0 border-l-2 border-accent pl-5 text-lg leading-8 font-medium text-ink-soft">
       <p className="my-0">
         <InlineText spans={block.spans} />
       </p>
       {block.citation ? (
-        <footer className="mt-2 font-mono text-xs font-normal tracking-widest text-muted not-italic uppercase">
+        <footer className="mt-2 text-xs font-normal tracking-widest text-muted not-italic uppercase">
           — {block.citation}
         </footer>
       ) : null}
@@ -155,7 +155,7 @@ export function CalloutBlockView({ block }: { block: CalloutBlock }) {
       aria-label={titleText ? `${variant.label}: ${titleText}` : variant.label}
       className={`my-0 rounded-sm border-l-4 px-5 py-4 ${variant.className}`}
     >
-      <p className="my-0 font-mono text-[0.6875rem] tracking-widest uppercase opacity-80">
+      <p className="my-0 text-[0.6875rem] tracking-widest uppercase opacity-80">
         {variant.label}
       </p>
       {block.title ? (
@@ -202,7 +202,7 @@ export async function CodeBlockView({ block }: { block: CodeBlock }) {
 
   return (
     <figure className="my-0 overflow-hidden rounded-sm border border-line bg-surface-raised">
-      <figcaption className="flex items-center justify-between gap-3 border-b border-line px-4 py-2 font-mono text-xs text-muted">
+      <figcaption className="flex items-center justify-between gap-3 border-b border-line px-4 py-2 text-xs text-muted">
         <span className="truncate">{block.filename ?? 'Código'}</span>
         <span className="shrink-0 tracking-widest uppercase">{block.language}</span>
       </figcaption>

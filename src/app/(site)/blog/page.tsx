@@ -55,8 +55,8 @@ export default async function BlogIndexPage({ searchParams }: PageProps) {
     <main id="main">
       <Container className="max-w-3xl">
         <header className="border-b border-line pt-16 pb-10 sm:pt-20">
-          <p className="font-mono text-xs tracking-[0.25em] text-accent uppercase">Archivo</p>
-          <h1 className="mt-4 font-serif text-headline text-balance">Escritos</h1>
+          <p className="text-xs tracking-[0.25em] text-accent uppercase">Archivo</p>
+          <h1 className="mt-4 text-headline text-balance">Escritos</h1>
           <p className="mt-4 max-w-xl text-lg leading-relaxed text-muted">
             Notas sobre arquitectura, datos y el trabajo de construir productos que duren.
           </p>
@@ -72,7 +72,7 @@ export default async function BlogIndexPage({ searchParams }: PageProps) {
               <p>Todavía no hay entradas publicadas. La primera está en camino.</p>
               <Link
                 href="/"
-                className="mt-4 inline-block font-mono text-xs tracking-widest text-accent uppercase hover:text-accent-strong"
+                className="mt-4 inline-block text-xs tracking-widest text-accent uppercase hover:text-accent-strong"
               >
                 ← Volver a la portada
               </Link>
@@ -82,7 +82,7 @@ export default async function BlogIndexPage({ searchParams }: PageProps) {
               <p>Esta página no tiene entradas.</p>
               <Link
                 href="/blog"
-                className="mt-4 inline-block font-mono text-xs tracking-widest text-accent uppercase hover:text-accent-strong"
+                className="mt-4 inline-block text-xs tracking-widest text-accent uppercase hover:text-accent-strong"
               >
                 ← Volver al inicio del archivo
               </Link>
@@ -90,7 +90,7 @@ export default async function BlogIndexPage({ searchParams }: PageProps) {
           ) : (
             <>
               <div className="mb-6 flex items-baseline justify-between gap-4">
-                <p className="font-mono text-xs tracking-widest text-muted uppercase">
+                <p className="text-xs tracking-widest text-muted uppercase">
                   {posts.total} {posts.total === 1 ? 'entrada' : 'entradas'}
                 </p>
               </div>

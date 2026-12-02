@@ -14,10 +14,12 @@
   --color-danger: #a4312a;
   --color-danger-soft: #f8e9e7;
 
-  --font-sans:
-    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --font-serif: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
-  --font-mono: ui-monospace, 'Cascadia Code', 'SFMono-Regular', Menlo, Consolas, monospace;
+  /* Una sola familia para toda la interfaz: Inter, con escala neutra suiza. */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+  --font-serif: var(--font-sans);
+  --font-mono: var(--font-sans);
+  --font-code: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
 
   --text-display: clamp(2.75rem, 6vw, 4.5rem);
   --text-display--line-height: 1.02;
@@ -48,8 +50,22 @@
     background-color: var(--color-surface);
     color: var(--color-ink);
     font-family: var(--font-sans);
+    font-optical-sizing: auto;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-weight: 600;
+    letter-spacing: -0.025em;
+  }
+
+  time,
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
   }
 
   ::selection {
@@ -69,7 +85,7 @@
     padding: 0;
     overflow: visible;
     background-color: transparent !important;
-    font-family: var(--font-mono);
+    font-family: var(--font-code);
     font-size: inherit;
     line-height: inherit;
   }
@@ -91,7 +107,7 @@
   .shiki-block pre.shiki-fallback {
     margin: 0;
     overflow-x: auto;
-    font-family: var(--font-mono);
+    font-family: var(--font-code);
     font-size: inherit;
     line-height: inherit;
   }

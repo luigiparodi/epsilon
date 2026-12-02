@@ -15,8 +15,8 @@ export default async function AccountPage() {
     <main id="main">
       <Container className="max-w-3xl py-12">
         <div className="mb-7 h-px w-14 bg-accent" aria-hidden />
-        <p className="font-mono text-xs tracking-[0.25em] text-accent uppercase">Cuenta</p>
-        <h1 className="mt-3 font-serif text-3xl tracking-tight">Tu acceso</h1>
+        <p className="text-xs tracking-[0.25em] text-accent uppercase">Cuenta</p>
+        <h1 className="mt-3 text-3xl tracking-tight">Tu acceso</h1>
         <p className="mt-2 text-sm text-muted">
           Sesión iniciada como <span className="text-ink">{account.email}</span>.
         </p>
@@ -28,7 +28,7 @@ export default async function AccountPage() {
         ) : null}
 
         <div className="mt-10 border-t border-line pt-10">
-          <h2 className="font-serif text-xl tracking-tight">Cambiar contraseña</h2>
+          <h2 className="text-xl tracking-tight">Cambiar contraseña</h2>
           <p className="mt-2 max-w-md text-sm leading-relaxed text-muted">
             Al guardar, se cierran las sesiones abiertas en otros dispositivos y esta se renueva.
           </p>

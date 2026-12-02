@@ -14,8 +14,8 @@ export default function RegisterPage() {
       <Container className="max-w-md">
         <section className="pt-20 pb-16 sm:pt-24">
           <div className="mb-7 h-px w-14 bg-accent" aria-hidden />
-          <p className="font-mono text-xs tracking-[0.25em] text-accent uppercase">Registro</p>
-          <h1 className="mt-4 font-serif text-4xl tracking-tight">Crear cuenta</h1>
+          <p className="text-xs tracking-[0.25em] text-accent uppercase">Registro</p>
+          <h1 className="mt-4 text-4xl tracking-tight">Crear cuenta</h1>
           <p className="mt-3 text-sm leading-relaxed text-muted">
             Una cuenta para comentar y seguir las entradas. No pedimos nada más.
           </p>
