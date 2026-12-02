@@ -66,9 +66,17 @@ export default async function AdminPostsPage({ searchParams }: PageProps) {
               </p>
             </div>
             {result ? (
-              <p className="text-xs tracking-widest text-muted uppercase">
-                {result.total} {result.total === 1 ? 'resultado' : 'resultados'}
-              </p>
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+                <p className="text-xs tracking-widest text-muted uppercase">
+                  {result.total} {result.total === 1 ? 'resultado' : 'resultados'}
+                </p>
+                <Link
+                  href="/admin/posts/new"
+                  className="inline-flex h-10 items-center rounded-sm bg-ink px-4 text-xs font-medium tracking-widest text-surface uppercase transition-colors hover:bg-accent-strong"
+                >
+                  Nueva entrada
+                </Link>
+              </div>
             ) : null}
           </div>
         </header>

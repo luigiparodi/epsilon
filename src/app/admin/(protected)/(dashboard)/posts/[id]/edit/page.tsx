@@ -1,23 +1,29 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { PostMetadataForm } from '@/components/admin/post-metadata-form';
 import { PostStatusBadge } from '@/components/admin/post-status-badge';
 import { Container } from '@/components/container';
+import { Alert } from '@/components/ui/alert';
 import { getDb } from '@/db/client';
 import { formatDate } from '@/lib/format';
 import { getEnv } from '@/lib/env';
 import { findAdminPostById } from '@/modules/content/admin';
 import { POST_TYPE_LABELS } from '@/modules/content/labels';
+import { updatePostMetadataAction } from '../../actions';
 
 export const metadata: Metadata = {
-  title: 'Entrada',
+  title: 'Editar entrada',
   robots: { index: false, follow: false },
 };
 
-type PageProps = { params: Promise<{ id: string }> };
+type PageProps = {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ creada?: string; guardada?: string }>;
+};
 
-export default async function EditPostPage({ params }: PageProps) {
-  const { id } = await params;
+export default async function EditPostPage({ params, searchParams }: PageProps) {
+  const [{ id }, query] = await Promise.all([params, searchParams]);
   const post = await findAdminPostById(await getDb(), id);
 
   if (!post) {
@@ -28,7 +34,7 @@ export default async function EditPostPage({ params }: PageProps) {
 
   return (
     <main id="main">
-      <Container className="max-w-4xl py-12">
+      <Container className="max-w-3xl py-12">
         <Link
           href="/admin/posts"
           className="text-xs tracking-widest text-accent uppercase transition-colors hover:text-accent-strong"
@@ -44,15 +50,38 @@ export default async function EditPostPage({ params }: PageProps) {
             </span>
             <span>Actualizada {formatDate(post.updatedAt, SITE_TIMEZONE)}</span>
           </div>
-          <h1 className="mt-3 text-3xl tracking-tight text-balance">{post.title}</h1>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">{post.excerpt}</p>
+          <h1 className="mt-3 text-3xl tracking-tight">Editar entrada</h1>
+          <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">
+            Ajusta los metadatos. El slug identifica la URL pública de la entrada.
+          </p>
         </header>
 
-        <dl className="mt-8 grid gap-px overflow-hidden rounded-md border border-line bg-line sm:grid-cols-2">
-          <div className="bg-surface-raised p-4">
-            <dt className="text-xs tracking-widest text-muted uppercase">Slug</dt>
-            <dd className="mt-1 text-sm">/blog/{post.slug}</dd>
+        {query.creada === '1' ? (
+          <div className="mt-6">
+            <Alert tone="success">Entrada creada como borrador.</Alert>
           </div>
+        ) : null}
+
+        {query.guardada === '1' ? (
+          <div className="mt-6">
+            <Alert tone="success">Metadatos guardados.</Alert>
+          </div>
+        ) : null}
+
+        <div className="mt-8">
+          <PostMetadataForm
+            mode="edit"
+            initial={{
+              title: post.title,
+              excerpt: post.excerpt,
+              postType: post.postType,
+              slug: post.slug,
+            }}
+            action={updatePostMetadataAction.bind(null, post.id)}
+          />
+        </div>
+
+        <dl className="mt-10 grid gap-px overflow-hidden rounded-md border border-line bg-line sm:grid-cols-3">
           <div className="bg-surface-raised p-4">
             <dt className="text-xs tracking-widest text-muted uppercase">Creada</dt>
             <dd className="mt-1 text-sm">{formatDate(post.createdAt, SITE_TIMEZONE)}</dd>
@@ -70,8 +99,8 @@ export default async function EditPostPage({ params }: PageProps) {
         </dl>
 
         <p className="mt-8 border-l-2 border-accent pl-4 text-sm leading-relaxed text-muted">
-          Esta es una vista de solo lectura. El formulario de metadatos y el editor de bloques se
-          habilitan en la siguiente tarea.
+          Los bloques de contenido todavía no se editan desde aquí. La siguiente tarea habilita el
+          editor de bloques.
         </p>
 
         <details className="mt-8 rounded-sm border border-line bg-surface-raised">

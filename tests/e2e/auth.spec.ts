@@ -113,9 +113,43 @@ test('el listado editorial muestra estados, filtros y la ficha de la entrada', a
 
   await page.getByRole('link', { name: 'Abrir' }).click();
   await expect(page).toHaveURL(/\/admin\/posts\/[0-9a-f]{24}\/edit$/);
-  await expect(
-    page.getByRole('heading', { level: 1, name: 'Arquitectura de la plataforma' }),
-  ).toBeVisible();
-  await expect(page.getByText('Esta es una vista de solo lectura.')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Editar entrada' })).toBeVisible();
+  await expect(page.getByLabel('Título', { exact: true })).toHaveValue(
+    'Arquitectura de la plataforma',
+  );
   await expect(page.getByText('Ver JSON de bloques')).toBeVisible();
+});
+
+test('crea una entrada y guarda sus metadatos con validación por campo', async ({ page }) => {
+  await page.goto('/admin/login');
+  await fillLogin(page, E2E_NEW_PASSWORD);
+  await expect(page).toHaveURL(/\/admin$/);
+
+  await page.goto('/admin/posts/new');
+  await expect(page.getByRole('heading', { level: 1, name: 'Nueva entrada' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Crear borrador' }).click();
+  await expect(page.getByText('Escribe un título.')).toBeVisible();
+  await expect(page.getByText('Escribe un resumen.')).toBeVisible();
+
+  await page.getByLabel('Título', { exact: true }).fill('Entrada de prueba');
+  await page
+    .getByLabel('Resumen', { exact: true })
+    .fill('Un resumen breve para la entrada de prueba.');
+  await page.getByLabel('Tipo de entrada', { exact: true }).selectOption('deep_dive');
+
+  await expect(page.getByLabel('Slug', { exact: true })).toHaveValue('entrada-de-prueba');
+
+  await page.getByRole('button', { name: 'Crear borrador' }).click();
+  await expect(page).toHaveURL(/\/admin\/posts\/[0-9a-f]{24}\/edit\?creada=1$/);
+  await expect(page.getByText('Entrada creada como borrador.')).toBeVisible();
+  await expect(page.getByText('Borrador', { exact: true })).toBeVisible();
+
+  await page.getByLabel('Título', { exact: true }).fill('Entrada de prueba editada');
+  await page.getByRole('button', { name: 'Guardar cambios' }).click();
+  await expect(page).toHaveURL(/\/edit\?guardada=1$/);
+  await expect(page.getByText('Metadatos guardados.')).toBeVisible();
+  await expect(page.getByLabel('Título', { exact: true })).toHaveValue(
+    'Entrada de prueba editada',
+  );
 });

@@ -65,6 +65,12 @@ export default async function AdminPage({
 
         <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
           <Link
+            href="/admin/posts/new"
+            className="inline-flex h-10 items-center rounded-sm bg-ink px-4 text-xs font-medium tracking-widest text-surface uppercase transition-colors hover:bg-accent-strong"
+          >
+            Nueva entrada
+          </Link>
+          <Link
             href="/admin/posts"
             className="inline-flex items-center gap-2 text-xs tracking-widest text-accent uppercase transition-colors hover:text-accent-strong"
           >
@@ -72,7 +78,7 @@ export default async function AdminPage({
             <span aria-hidden>→</span>
           </Link>
           <p className="max-w-prose text-sm leading-relaxed text-muted">
-            Revisa el estado del contenido y abre cualquier entrada para consultar sus datos.
+            Revisa el estado del contenido y abre cualquier entrada para editar sus metadatos.
           </p>
         </div>
       </Container>
