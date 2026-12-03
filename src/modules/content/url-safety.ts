@@ -32,3 +32,27 @@ export function isSafeLinkHref(value: string): boolean {
     return false;
   }
 }
+
+/**
+ * Normaliza lo que escribe el editor: conserva rutas y anclas, acepta URL con
+ * protocolo seguro y añade `https://` a un dominio suelto. Devuelve `null` si
+ * el valor no es seguro.
+ */
+export function normalizeLinkHref(value: string): string | null {
+  const trimmed = value.trim();
+
+  if (!trimmed) {
+    return null;
+  }
+
+  if (trimmed.startsWith('/') || trimmed.startsWith('#')) {
+    return trimmed.startsWith('//') ? null : trimmed;
+  }
+
+  if (isSafeLinkHref(trimmed)) {
+    return trimmed;
+  }
+
+  const withHttps = `https://${trimmed}`;
+  return isSafeLinkHref(withHttps) ? withHttps : null;
+}

@@ -30,7 +30,7 @@ function formatIssue(issue: ZodIssue): string {
  * Traduce los bloques v1 al modelo enriquecido. El texto plano se convierte en
  * un único fragmento sin marcas; el resto de campos ya coincide.
  */
-function legacyBlockToRich(block: ContentBlock): RichBlock {
+export function legacyBlockToRich(block: ContentBlock): RichBlock {
   if (!isKnownBlockType(block.type)) {
     return block as unknown as RichBlock;
   }

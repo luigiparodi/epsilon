@@ -3,14 +3,16 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { PostMetadataForm } from '@/components/admin/post-metadata-form';
 import { PostStatusBadge } from '@/components/admin/post-status-badge';
+import { PostContentEditor } from '@/components/admin/content-editor/post-content-editor';
 import { Container } from '@/components/container';
 import { Alert } from '@/components/ui/alert';
 import { getDb } from '@/db/client';
 import { formatDate } from '@/lib/format';
 import { getEnv } from '@/lib/env';
 import { findAdminPostById } from '@/modules/content/admin';
+import { editableBlocksFromContent } from '@/modules/content/editor';
 import { POST_TYPE_LABELS } from '@/modules/content/labels';
-import { updatePostMetadataAction } from '../../actions';
+import { updatePostContentAction, updatePostMetadataAction } from '../../actions';
 
 export const metadata: Metadata = {
   title: 'Editar entrada',
@@ -19,7 +21,7 @@ export const metadata: Metadata = {
 
 type PageProps = {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ creada?: string; guardada?: string }>;
+  searchParams: Promise<{ creada?: string; guardada?: string; contenido?: string }>;
 };
 
 export default async function EditPostPage({ params, searchParams }: PageProps) {
@@ -31,6 +33,7 @@ export default async function EditPostPage({ params, searchParams }: PageProps) 
   }
 
   const { SITE_TIMEZONE } = getEnv();
+  const editable = editableBlocksFromContent(post.content, post.contentSchemaVersion);
 
   return (
     <main id="main">
@@ -68,6 +71,12 @@ export default async function EditPostPage({ params, searchParams }: PageProps) 
           </div>
         ) : null}
 
+        {query.contenido === '1' ? (
+          <div className="mt-6">
+            <Alert tone="success">Contenido guardado.</Alert>
+          </div>
+        ) : null}
+
         <div className="mt-8">
           <PostMetadataForm
             mode="edit"
@@ -98,19 +107,28 @@ export default async function EditPostPage({ params, searchParams }: PageProps) 
           </div>
         </dl>
 
-        <p className="mt-8 border-l-2 border-accent pl-4 text-sm leading-relaxed text-muted">
-          Los bloques de contenido todavía no se editan desde aquí. La siguiente tarea habilita el
-          editor de bloques.
-        </p>
+        <section className="mt-14 border-t border-line pt-10">
+          <p className="text-xs tracking-[0.25em] text-accent uppercase">Contenido</p>
+          <h2 className="mt-3 text-2xl tracking-tight">Editor de bloques</h2>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
+            Edita cada bloque por separado. El texto admite negrita, cursiva, tachado, código y
+            enlaces. Los cambios se guardan como bloques estructurados, nunca como HTML.
+          </p>
 
-        <details className="mt-8 rounded-sm border border-line bg-surface-raised">
-          <summary className="cursor-pointer px-4 py-3 text-xs tracking-widest text-accent uppercase">
-            Ver JSON de bloques
-          </summary>
-          <pre className="overflow-x-auto border-t border-line p-4 font-code text-xs leading-relaxed">
-            {JSON.stringify(post.content, null, 2)}
-          </pre>
-        </details>
+          <div className="mt-8">
+            {editable.ok ? (
+              <PostContentEditor
+                initialBlocks={editable.blocks}
+                action={updatePostContentAction.bind(null, post.id)}
+              />
+            ) : (
+              <Alert>
+                {editable.message} No se mostrará el editor para no sobrescribir el contenido
+                guardado.
+              </Alert>
+            )}
+          </div>
+        </section>
       </Container>
     </main>
   );

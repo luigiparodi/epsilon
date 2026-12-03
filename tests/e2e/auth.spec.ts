@@ -153,3 +153,63 @@ test('crea una entrada y guarda sus metadatos con validación por campo', async 
     'Entrada de prueba editada',
   );
 });
+
+test('edita el contenido por bloques y lo guarda como JSON canónico', async ({ page }) => {
+  await page.goto('/admin/login');
+  await fillLogin(page, E2E_NEW_PASSWORD);
+  await expect(page).toHaveURL(/\/admin$/);
+
+  await page.goto('/admin/posts/new');
+  await page.getByLabel('Título', { exact: true }).fill('Contenido por bloques');
+  await page
+    .getByLabel('Resumen', { exact: true })
+    .fill('Una entrada para probar el editor visual de contenido.');
+  await page.getByRole('button', { name: 'Crear borrador' }).click();
+  await expect(page).toHaveURL(/\/admin\/posts\/[0-9a-f]{24}\/edit\?creada=1$/);
+  await expect(page.getByRole('heading', { level: 2, name: 'Editor de bloques' })).toBeVisible();
+
+  const paragraph = page.getByRole('textbox', { name: 'Párrafo 1' });
+  await paragraph.click();
+  await page.keyboard.type('Hola desde el editor.');
+  await page.keyboard.press('Control+a');
+  await page.keyboard.press('Control+b');
+
+  await page.getByLabel('Agregar bloque').selectOption('heading-2');
+  await page.getByRole('button', { name: 'Agregar', exact: true }).click();
+  const heading = page.getByRole('textbox', { name: 'Encabezado H2 2' });
+  await heading.click();
+  await page.keyboard.type('Sección de prueba');
+
+  await page.getByLabel('Agregar bloque').selectOption('code');
+  await page.getByRole('button', { name: 'Agregar', exact: true }).click();
+
+  await page.getByRole('button', { name: 'Guardar contenido' }).click();
+  await expect(
+    page.getByText('El bloque de código no puede estar vacío.').first(),
+  ).toBeVisible();
+  await expect(page).toHaveURL(/\/edit(\?.*)?$/);
+
+  await page.getByRole('textbox', { name: 'Lenguaje', exact: true }).fill('ts');
+  await page.getByRole('textbox', { name: /Archivo/ }).fill('src/ejemplo.ts');
+  await page.getByRole('textbox', { name: 'Código', exact: true }).fill('const a = 1;\nconst b = 2;');
+  await page.getByRole('textbox', { name: /Líneas resaltadas/ }).fill('2');
+
+  await page.getByRole('button', { name: 'Guardar contenido' }).click();
+  await expect(page).toHaveURL(/\/edit\?contenido=1$/);
+  await expect(page.getByText('Contenido guardado.')).toBeVisible();
+
+  await page.getByText('Ver JSON de bloques (solo lectura)').click();
+  await expect(page.getByText('"filename": "src/ejemplo.ts"')).toBeVisible();
+  await expect(page.getByText('"bold"')).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByRole('textbox', { name: 'Párrafo 1' })).toHaveText(
+    'Hola desde el editor.',
+  );
+  await expect(page.getByRole('textbox', { name: 'Encabezado H2 2' })).toHaveText(
+    'Sección de prueba',
+  );
+  await expect(page.getByRole('textbox', { name: 'Código', exact: true })).toHaveValue(
+    'const a = 1;\nconst b = 2;',
+  );
+});

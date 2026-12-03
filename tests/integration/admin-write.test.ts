@@ -3,7 +3,7 @@ import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest';
 import { getCollections } from '@/db/collections';
 import { ensureIndexes } from '@/db/indexes';
 import { seedDatabase } from '@/db/seed';
-import { createPost, updatePostMetadata } from '@/modules/content/admin-write';
+import { createPost, updatePostContent, updatePostMetadata } from '@/modules/content/admin-write';
 import {
   describeWithDatabase,
   resetTestDatabase,
@@ -151,6 +151,71 @@ describeWithDatabase('escritura editorial', () => {
     const result = await updatePostMetadata(db, {
       postId: new ObjectId(),
       metadata,
+      now,
+    });
+
+    expect(result).toEqual({ ok: false, reason: 'not_found' });
+  });
+
+  it('guarda el contenido v2 validado y actualiza la fecha', async () => {
+    const stored = await getCollections(db).posts.findOne({ currentSlug: 'borrador-de-ejemplo' });
+    const content = [
+      { type: 'paragraph', spans: [{ text: 'Hola ', }, { text: 'mundo', marks: ['bold'] }] },
+      { type: 'heading', level: 2, spans: [{ text: 'Sección' }] },
+    ];
+    const savedAt = new Date('2026-12-01T09:00:00.000Z');
+
+    const result = await updatePostContent(db, {
+      postId: stored?._id ?? new ObjectId(),
+      content,
+      now: savedAt,
+    });
+
+    expect(result).toEqual({ ok: true, blockCount: 2 });
+    expect(await getCollections(db).posts.findOne({ _id: stored?._id })).toMatchObject({
+      content,
+      contentSchemaVersion: 2,
+      updatedAt: savedAt,
+    });
+  });
+
+  it('permite guardar un borrador sin bloques', async () => {
+    const stored = await getCollections(db).posts.findOne({ currentSlug: 'borrador-de-ejemplo' });
+
+    const result = await updatePostContent(db, {
+      postId: stored?._id ?? new ObjectId(),
+      content: [],
+      now,
+    });
+
+    expect(result).toEqual({ ok: true, blockCount: 0 });
+    expect(await getCollections(db).posts.findOne({ _id: stored?._id })).toMatchObject({
+      content: [],
+    });
+  });
+
+  it('rechaza contenido inválido sin sobrescribir lo guardado', async () => {
+    const { posts } = getCollections(db);
+    const stored = await posts.findOne({ currentSlug: 'borrador-de-ejemplo' });
+
+    const result = await updatePostContent(db, {
+      postId: stored?._id ?? new ObjectId(),
+      content: [{ type: 'code', language: 'ts', code: '' }],
+      now,
+    });
+
+    expect(result.ok).toBe(false);
+    expect(result.ok ? '' : result.reason).toBe('invalid');
+    expect(await posts.findOne({ _id: stored?._id })).toMatchObject({
+      content: stored?.content,
+      contentSchemaVersion: stored?.contentSchemaVersion,
+    });
+  });
+
+  it('devuelve not_found al guardar contenido de una entrada inexistente', async () => {
+    const result = await updatePostContent(db, {
+      postId: new ObjectId(),
+      content: [{ type: 'paragraph', spans: [{ text: 'Hola.' }] }],
       now,
     });
 

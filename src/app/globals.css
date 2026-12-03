@@ -111,4 +111,88 @@
     font-size: inherit;
     line-height: inherit;
   }
+
+  .editor-content {
+    min-height: 2.5rem;
+    font-size: 0.95rem;
+    line-height: 1.75;
+    outline: none;
+  }
+
+  .editor-content p {
+    margin: 0;
+  }
+
+  .editor-content h2 {
+    margin: 0;
+    font-size: 1.4rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+
+  .editor-content h3 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.35;
+  }
+
+  .editor-content ul,
+  .editor-content ol {
+    margin: 0;
+    padding-left: 1.4rem;
+  }
+
+  .editor-content ul {
+    list-style: disc;
+  }
+
+  .editor-content ol {
+    list-style: decimal;
+  }
+
+  .editor-content li > ul,
+  .editor-content li > ol {
+    margin-top: 0.25rem;
+  }
+
+  .editor-content li > p {
+    margin: 0;
+  }
+
+  .editor-content blockquote {
+    margin: 0;
+    border-left: 2px solid var(--color-accent);
+    padding-left: 0.9rem;
+    color: var(--color-ink-soft);
+  }
+
+  .editor-content code {
+    border-radius: var(--radius-xs);
+    background-color: var(--color-accent-soft);
+    padding: 0.1em 0.3em;
+    font-family: var(--font-code);
+    font-size: 0.9em;
+  }
+
+  .editor-content a {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-decoration-color: var(--color-line-strong);
+    text-underline-offset: 2px;
+  }
+
+  .editor-content a:hover {
+    text-decoration-color: var(--color-accent);
+  }
+
+  .editor-content .is-empty::before {
+    content: attr(data-placeholder);
+    float: left;
+    height: 0;
+    color: var(--color-muted);
+    pointer-events: none;
+  }
 }

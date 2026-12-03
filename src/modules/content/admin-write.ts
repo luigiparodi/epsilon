@@ -1,7 +1,7 @@
 import { MongoServerError, ObjectId, type Db } from 'mongodb';
 import { getCollections } from '@/db/collections';
 import type { PostMetadata } from './post-metadata';
-import { RICH_CONTENT_SCHEMA_VERSION } from './rich-blocks';
+import { RICH_CONTENT_SCHEMA_VERSION, richContentSchema } from './rich-blocks';
 import { renamePostSlug } from './slugs';
 
 export type CreatePostResult =
@@ -132,4 +132,55 @@ export async function updatePostMetadata(
   );
 
   return { ok: true, slug: input.metadata.slug, slugChanged };
+}
+
+export type UpdatePostContentResult =
+  | { ok: true; blockCount: number }
+  | { ok: false; reason: 'invalid'; message: string }
+  | { ok: false; reason: 'not_found' };
+
+/**
+ * Guarda el cuerpo de una entrada. Valida con el esquema v2 en el servidor:
+ * el editor del cliente no es la única defensa.
+ */
+export async function updatePostContent(
+  db: Db,
+  input: { postId: ObjectId; content: unknown; now?: Date },
+): Promise<UpdatePostContentResult> {
+  let content: unknown[];
+
+  // Los borradores recién creados viven con contenido vacío hasta que el
+  // editor guarda el primer bloque.
+  if (Array.isArray(input.content) && input.content.length === 0) {
+    content = [];
+  } else {
+    const parsed = richContentSchema.safeParse(input.content);
+
+    if (!parsed.success) {
+      return {
+        ok: false,
+        reason: 'invalid',
+        message: parsed.error.issues[0]?.message ?? 'El contenido no es válido.',
+      };
+    }
+
+    content = parsed.data;
+  }
+
+  const result = await getCollections(db).posts.updateOne(
+    { _id: input.postId },
+    {
+      $set: {
+        content,
+        contentSchemaVersion: RICH_CONTENT_SCHEMA_VERSION,
+        updatedAt: input.now ?? new Date(),
+      },
+    },
+  );
+
+  if (result.matchedCount === 0) {
+    return { ok: false, reason: 'not_found' };
+  }
+
+  return { ok: true, blockCount: content.length };
 }

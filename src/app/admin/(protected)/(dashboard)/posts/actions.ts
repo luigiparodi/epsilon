@@ -6,10 +6,13 @@ import { getDb } from '@/db/client';
 import { requireAdmin } from '@/modules/auth/guard';
 import {
   createPost,
+  updatePostContent,
   updatePostMetadata,
   type CreatePostResult,
+  type UpdatePostContentResult,
   type UpdatePostMetadataResult,
 } from '@/modules/content/admin-write';
+import type { ContentEditorState } from '@/modules/content/editor';
 import {
   validatePostMetadata,
   type PostMetadataState,
@@ -109,4 +112,46 @@ export async function updatePostMetadataAction(
   }
 
   redirect(`/admin/posts/${postId}/edit?guardada=1`);
+}
+
+export async function updatePostContentAction(
+  postId: string,
+  _state: ContentEditorState | undefined,
+  formData: FormData,
+): Promise<ContentEditorState> {
+  if (!ObjectId.isValid(postId)) {
+    return { formError: 'La entrada ya no existe.' };
+  }
+
+  let content: unknown;
+
+  try {
+    content = JSON.parse(field(formData, 'content'));
+  } catch {
+    return { formError: 'El contenido no se pudo leer. Recarga la página e inténtalo de nuevo.' };
+  }
+
+  await requireAdmin();
+  let result: UpdatePostContentResult;
+
+  try {
+    result = await updatePostContent(await getDb(), {
+      postId: new ObjectId(postId),
+      content,
+    });
+  } catch (error) {
+    console.error('No se pudo guardar el contenido de la entrada.', error);
+    return { formError: DATABASE_ERROR };
+  }
+
+  if (!result.ok) {
+    return {
+      formError:
+        result.reason === 'not_found'
+          ? 'La entrada ya no existe.'
+          : `El contenido no es válido: ${result.message}`,
+    };
+  }
+
+  redirect(`/admin/posts/${postId}/edit?contenido=1`);
 }
