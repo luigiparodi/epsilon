@@ -1,6 +1,11 @@
 import { MongoServerError, ObjectId, type Db } from 'mongodb';
-import { getCollections } from '@/db/collections';
+import { getCollections, type PostStatus } from '@/db/collections';
 import type { PostMetadata } from './post-metadata';
+import {
+  countRenderableBlocks,
+  decidePublication,
+  type PublicationAction,
+} from './publication';
 import { RICH_CONTENT_SCHEMA_VERSION, richContentSchema } from './rich-blocks';
 import { renamePostSlug } from './slugs';
 
@@ -183,4 +188,68 @@ export async function updatePostContent(
   }
 
   return { ok: true, blockCount: content.length };
+}
+
+export type ChangePostStatusResult =
+  | { ok: true; status: PostStatus; publishedAt?: Date }
+  | {
+      ok: false;
+      reason: 'not_found' | 'invalid_transition' | 'empty_content' | 'invalid_date';
+    };
+
+/**
+ * Aplica una transición editorial y actualiza `publishedAt` según las reglas de
+ * dominio. La validación de contenido se repite aquí porque el cliente no es la
+ * única defensa.
+ */
+export async function changePostStatus(
+  db: Db,
+  input: {
+    postId: ObjectId;
+    action: PublicationAction;
+    publishedAt?: Date;
+    now?: Date;
+  },
+): Promise<ChangePostStatusResult> {
+  const { posts } = getCollections(db);
+  const now = input.now ?? new Date();
+  const post = await posts.findOne({ _id: input.postId });
+
+  if (!post) {
+    return { ok: false, reason: 'not_found' };
+  }
+
+  const decision = decidePublication({
+    action: input.action,
+    currentStatus: post.status,
+    currentPublishedAt: post.publishedAt,
+    publishedAt: input.publishedAt,
+    blockCount: countRenderableBlocks(post.content, post.contentSchemaVersion),
+    now,
+  });
+
+  if (!decision.ok) {
+    return decision;
+  }
+
+  const result = await posts.updateOne(
+    { _id: input.postId },
+    {
+      $set: {
+        status: decision.status,
+        updatedAt: now,
+        ...(decision.publishedAt ? { publishedAt: decision.publishedAt } : {}),
+      },
+    },
+  );
+
+  if (result.matchedCount === 0) {
+    return { ok: false, reason: 'not_found' };
+  }
+
+  return {
+    ok: true,
+    status: decision.status,
+    ...(decision.publishedAt ? { publishedAt: decision.publishedAt } : {}),
+  };
 }

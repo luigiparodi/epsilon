@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { formatDate } from '@/lib/format';
+import { formatDate, formatDateTime } from '@/lib/format';
 import { POST_TYPE_LABELS } from '@/modules/content/labels';
 import type { AdminPostSummary } from '@/modules/content/admin';
 import { PostStatusBadge } from './post-status-badge';
@@ -28,10 +28,11 @@ export function AdminPostList({
                 {POST_TYPE_LABELS[post.postType]}
               </span>
               <span>Actualizada {formatDate(post.updatedAt, timeZone)}</span>
-              {post.publishedAt ? (
+              {post.publishedAt &&
+              (post.status === 'published' || post.status === 'scheduled') ? (
                 <span>
                   {post.status === 'scheduled' ? 'Programada para' : 'Publicada'}{' '}
-                  {formatDate(post.publishedAt, timeZone)}
+                  {formatDateTime(post.publishedAt, timeZone)}
                 </span>
               ) : null}
             </div>

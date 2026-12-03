@@ -5,9 +5,11 @@ import { redirect } from 'next/navigation';
 import { getDb } from '@/db/client';
 import { requireAdmin } from '@/modules/auth/guard';
 import {
+  changePostStatus,
   createPost,
   updatePostContent,
   updatePostMetadata,
+  type ChangePostStatusResult,
   type CreatePostResult,
   type UpdatePostContentResult,
   type UpdatePostMetadataResult,
@@ -17,6 +19,7 @@ import {
   validatePostMetadata,
   type PostMetadataState,
 } from '@/modules/content/post-metadata';
+import type { PublicationAction } from '@/modules/content/publication';
 
 function field(formData: FormData, name: string): string {
   const value = formData.get(name);
@@ -154,4 +157,82 @@ export async function updatePostContentAction(
   }
 
   redirect(`/admin/posts/${postId}/edit?contenido=1`);
+}
+
+const PUBLICATION_SUCCESS: Record<PublicationAction, string> = {
+  publish: 'publicada',
+  unpublish: 'despublicada',
+  schedule: 'programada',
+  archive: 'archivada',
+  restore: 'restaurada',
+};
+
+const PUBLICATION_ERROR: Record<
+  Extract<ChangePostStatusResult, { ok: false }>['reason'],
+  string
+> = {
+  not_found: 'no-existe',
+  invalid_transition: 'transicion',
+  empty_content: 'contenido',
+  invalid_date: 'fecha',
+};
+
+async function applyPublicationAction(
+  postId: string,
+  action: PublicationAction,
+  publishedAt?: Date,
+): Promise<never> {
+  if (!ObjectId.isValid(postId)) {
+    redirect('/admin/posts');
+  }
+
+  await requireAdmin();
+  let result: ChangePostStatusResult;
+
+  try {
+    result = await changePostStatus(await getDb(), {
+      postId: new ObjectId(postId),
+      action,
+      ...(publishedAt ? { publishedAt } : {}),
+    });
+  } catch (error) {
+    console.error('No se pudo cambiar el estado de la entrada.', error);
+    redirect(`/admin/posts/${postId}/edit?error=base`);
+  }
+
+  if (!result.ok) {
+    redirect(`/admin/posts/${postId}/edit?error=${PUBLICATION_ERROR[result.reason]}`);
+  }
+
+  redirect(`/admin/posts/${postId}/edit?estado=${PUBLICATION_SUCCESS[action]}`);
+}
+
+export async function publishPostAction(postId: string): Promise<void> {
+  return applyPublicationAction(postId, 'publish');
+}
+
+export async function unpublishPostAction(postId: string): Promise<void> {
+  return applyPublicationAction(postId, 'unpublish');
+}
+
+export async function archivePostAction(postId: string): Promise<void> {
+  return applyPublicationAction(postId, 'archive');
+}
+
+export async function restorePostAction(postId: string): Promise<void> {
+  return applyPublicationAction(postId, 'restore');
+}
+
+export async function schedulePostAction(
+  postId: string,
+  formData: FormData,
+): Promise<void> {
+  const value = field(formData, 'publishedAt');
+  const publishedAt = new Date(value);
+
+  if (!value || Number.isNaN(publishedAt.getTime())) {
+    redirect(`/admin/posts/${postId}/edit?error=fecha`);
+  }
+
+  return applyPublicationAction(postId, 'schedule', publishedAt);
 }

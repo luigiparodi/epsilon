@@ -143,7 +143,7 @@ test('crea una entrada y guarda sus metadatos con validación por campo', async 
   await page.getByRole('button', { name: 'Crear borrador' }).click();
   await expect(page).toHaveURL(/\/admin\/posts\/[0-9a-f]{24}\/edit\?creada=1$/);
   await expect(page.getByText('Entrada creada como borrador.')).toBeVisible();
-  await expect(page.getByText('Borrador', { exact: true })).toBeVisible();
+  await expect(page.locator('header').getByText('Borrador', { exact: true })).toBeVisible();
 
   await page.getByLabel('Título', { exact: true }).fill('Entrada de prueba editada');
   await page.getByRole('button', { name: 'Guardar cambios' }).click();
@@ -212,4 +212,39 @@ test('edita el contenido por bloques y lo guarda como JSON canónico', async ({ 
   await expect(page.getByRole('textbox', { name: 'Código', exact: true })).toHaveValue(
     'const a = 1;\nconst b = 2;',
   );
+});
+
+test('publica y despublica una entrada desde el panel', async ({ page }) => {
+  await page.goto('/admin/login');
+  await fillLogin(page, E2E_NEW_PASSWORD);
+  await expect(page).toHaveURL(/\/admin$/);
+
+  await page.goto('/admin/posts?status=draft');
+  const item = page
+    .locator('li')
+    .filter({ has: page.getByRole('heading', { level: 2, name: 'Contenido por bloques' }) });
+  await item.getByRole('link', { name: 'Abrir' }).click();
+  await expect(page.getByRole('heading', { level: 2, name: 'Estado de la entrada' })).toBeVisible();
+  const editPath = new URL(page.url()).pathname;
+
+  await page.getByRole('button', { name: 'Publicar ahora' }).click();
+  await expect(page).toHaveURL(/\/edit\?estado=publicada$/);
+  await expect(page.getByText('Entrada publicada.', { exact: true })).toBeVisible();
+  await expect(page.locator('header').getByText('Publicada', { exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Ver en el blog' })).toBeVisible();
+
+  const publicPage = await page.goto('/blog/contenido-por-bloques');
+  expect(publicPage?.status()).toBe(200);
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Contenido por bloques' }),
+  ).toBeVisible();
+
+  await page.goto(editPath);
+  await page.getByRole('button', { name: 'Despublicar' }).click();
+  await expect(page).toHaveURL(/\/edit\?estado=despublicada$/);
+  await expect(
+    page.getByText('Entrada despublicada y devuelta a borrador.', { exact: true }),
+  ).toBeVisible();
+  await expect(page.locator('header').getByText('Borrador', { exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Ver en el blog' })).toHaveCount(0);
 });

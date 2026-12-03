@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { PostMetadataForm } from '@/components/admin/post-metadata-form';
+import { PostPublicationPanel } from '@/components/admin/post-publication-panel';
 import { PostStatusBadge } from '@/components/admin/post-status-badge';
 import { PostContentEditor } from '@/components/admin/content-editor/post-content-editor';
 import { Container } from '@/components/container';
@@ -12,7 +13,16 @@ import { getEnv } from '@/lib/env';
 import { findAdminPostById } from '@/modules/content/admin';
 import { editableBlocksFromContent } from '@/modules/content/editor';
 import { POST_TYPE_LABELS } from '@/modules/content/labels';
-import { updatePostContentAction, updatePostMetadataAction } from '../../actions';
+import { countRenderableBlocks } from '@/modules/content/publication';
+import {
+  archivePostAction,
+  publishPostAction,
+  restorePostAction,
+  schedulePostAction,
+  unpublishPostAction,
+  updatePostContentAction,
+  updatePostMetadataAction,
+} from '../../actions';
 
 export const metadata: Metadata = {
   title: 'Editar entrada',
@@ -21,7 +31,29 @@ export const metadata: Metadata = {
 
 type PageProps = {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ creada?: string; guardada?: string; contenido?: string }>;
+  searchParams: Promise<{
+    creada?: string;
+    guardada?: string;
+    contenido?: string;
+    estado?: string;
+    error?: string;
+  }>;
+};
+
+const PUBLICATION_MESSAGES: Record<string, string> = {
+  publicada: 'Entrada publicada.',
+  despublicada: 'Entrada despublicada y devuelta a borrador.',
+  programada: 'Entrada programada.',
+  archivada: 'Entrada archivada.',
+  restaurada: 'Entrada restaurada como borrador.',
+};
+
+const PUBLICATION_ERRORS: Record<string, string> = {
+  contenido: 'Agrega al menos un bloque de contenido antes de publicar o programar la entrada.',
+  fecha: 'Elige una fecha futura válida.',
+  transicion: 'La entrada cambió de estado. Recarga la página e inténtalo de nuevo.',
+  'no-existe': 'La entrada ya no existe.',
+  base: 'No pudimos cambiar el estado de la entrada. Intenta de nuevo en unos segundos.',
 };
 
 export default async function EditPostPage({ params, searchParams }: PageProps) {
@@ -34,6 +66,9 @@ export default async function EditPostPage({ params, searchParams }: PageProps) 
 
   const { SITE_TIMEZONE } = getEnv();
   const editable = editableBlocksFromContent(post.content, post.contentSchemaVersion);
+  const publishableBlocks = countRenderableBlocks(post.content, post.contentSchemaVersion);
+  const publicationSuccess = query.estado ? PUBLICATION_MESSAGES[query.estado] : undefined;
+  const publicationError = query.error ? PUBLICATION_ERRORS[query.error] : undefined;
 
   return (
     <main id="main">
@@ -74,6 +109,18 @@ export default async function EditPostPage({ params, searchParams }: PageProps) 
         {query.contenido === '1' ? (
           <div className="mt-6">
             <Alert tone="success">Contenido guardado.</Alert>
+          </div>
+        ) : null}
+
+        {publicationSuccess ? (
+          <div className="mt-6">
+            <Alert tone="success">{publicationSuccess}</Alert>
+          </div>
+        ) : null}
+
+        {publicationError ? (
+          <div className="mt-6">
+            <Alert>{publicationError}</Alert>
           </div>
         ) : null}
 
@@ -129,6 +176,21 @@ export default async function EditPostPage({ params, searchParams }: PageProps) 
             )}
           </div>
         </section>
+
+        <PostPublicationPanel
+          status={post.status}
+          slug={post.slug}
+          publishedAt={post.publishedAt}
+          blockCount={publishableBlocks}
+          timeZone={SITE_TIMEZONE}
+          actions={{
+            publish: publishPostAction.bind(null, post.id),
+            unpublish: unpublishPostAction.bind(null, post.id),
+            schedule: schedulePostAction.bind(null, post.id),
+            archive: archivePostAction.bind(null, post.id),
+            restore: restorePostAction.bind(null, post.id),
+          }}
+        />
       </Container>
     </main>
   );
