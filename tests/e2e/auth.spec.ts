@@ -9,18 +9,27 @@ async function fillLogin(page: import('@playwright/test').Page, password: string
   await page.getByRole('button', { name: 'Entrar' }).click();
 }
 
-test('el área interna responde 404 sin sesión', async ({ page }) => {
-  const response = await page.goto('/admin');
+test('todas las rutas internas responden 404 sin sesión', async ({ page }) => {
+  const routes = [
+    '/admin',
+    '/admin/posts',
+    '/admin/posts/new',
+    '/admin/posts/000000000000000000000000/edit',
+    '/admin/change-password',
+  ];
 
-  expect(response?.status()).toBe(404);
-  await expect(page.getByRole('heading', { level: 1, name: 'Esta página no existe' })).toBeVisible();
-});
+  for (const route of routes) {
+    const response = await page.goto(route);
 
-test('el listado editorial también responde 404 sin sesión', async ({ page }) => {
-  const response = await page.goto('/admin/posts');
+    expect(response?.status(), route).toBe(404);
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Esta página no existe' }),
+    ).toBeVisible();
+  }
 
-  expect(response?.status()).toBe(404);
-  await expect(page.getByRole('heading', { level: 1, name: 'Esta página no existe' })).toBeVisible();
+  // El acceso sigue siendo público: solo se oculta el área interna.
+  const login = await page.goto('/admin/login');
+  expect(login?.status()).toBe(200);
 });
 
 test('las credenciales incorrectas no revelan si la cuenta existe', async ({ page }) => {
