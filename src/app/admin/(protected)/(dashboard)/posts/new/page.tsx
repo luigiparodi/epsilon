@@ -20,24 +20,24 @@ const INITIAL_METADATA: PostMetadata = {
 export default function NewPostPage() {
   return (
     <main id="main">
-      <Container className="max-w-3xl py-12">
+      <Container className="max-w-3xl py-14">
         <Link
           href="/admin/posts"
-          className="text-xs tracking-widest text-accent uppercase transition-colors hover:text-accent-strong"
+          className="text-sm font-medium text-accent transition-colors hover:underline"
         >
           ← Volver a entradas
         </Link>
 
-        <header className="mt-6 border-b border-line pb-8">
-          <p className="text-xs tracking-[0.25em] text-accent uppercase">Panel editorial</p>
-          <h1 className="mt-3 text-3xl tracking-tight">Nueva entrada</h1>
-          <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">
+        <header className="mt-6 pb-8">
+          <p className="text-[13px] font-medium text-accent">Panel editorial</p>
+          <h1 className="mt-2 text-4xl font-semibold tracking-tight">Nueva entrada</h1>
+          <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-muted">
             Completa los metadatos. La entrada se guarda como borrador y los bloques se editan
             después.
           </p>
         </header>
 
-        <div className="mt-8">
+        <div className="mt-2">
           <PostMetadataForm
             mode="create"
             initial={INITIAL_METADATA}

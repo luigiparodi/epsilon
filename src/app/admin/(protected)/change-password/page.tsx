@@ -13,27 +13,26 @@ export default async function AccountPage() {
 
   return (
     <main id="main">
-      <Container className="max-w-3xl py-12">
-        <div className="mb-7 h-px w-14 bg-accent" aria-hidden />
-        <p className="text-xs tracking-[0.25em] text-accent uppercase">Cuenta</p>
-        <h1 className="mt-3 text-3xl tracking-tight">Tu acceso</h1>
-        <p className="mt-2 text-sm text-muted">
+      <Container className="max-w-3xl py-14">
+        <p className="text-[13px] font-medium text-accent">Cuenta</p>
+        <h1 className="mt-2 text-4xl font-semibold tracking-tight">Tu acceso</h1>
+        <p className="mt-3 text-[15px] text-muted">
           Sesión iniciada como <span className="text-ink">{account.email}</span>.
         </p>
 
         {account.mustChangePassword ? (
-          <p className="mt-6 max-w-md rounded-sm border border-accent/25 bg-accent-soft px-3.5 py-2.5 text-sm text-accent-strong">
+          <p className="mt-6 max-w-md rounded-field border border-accent/15 bg-accent-soft px-4 py-3 text-sm text-accent-strong">
             Estás usando la contraseña inicial. Cámbiala para entrar al panel.
           </p>
         ) : null}
 
         <div className="mt-10 border-t border-line pt-10">
-          <h2 className="text-xl tracking-tight">Cambiar contraseña</h2>
-          <p className="mt-2 max-w-md text-sm leading-relaxed text-muted">
+          <h2 className="text-2xl font-semibold tracking-tight">Cambiar contraseña</h2>
+          <p className="mt-2 max-w-md text-[15px] leading-relaxed text-muted">
             Al guardar, se cierran las sesiones abiertas en otros dispositivos y esta se renueva.
           </p>
 
-          <div className="mt-6">
+          <div className="mt-6 rounded-card bg-surface-raised p-6 shadow-card ring-1 ring-black/5 sm:p-8">
             <PasswordForm />
           </div>
         </div>

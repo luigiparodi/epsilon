@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { buttonStyles } from '@/components/ui/button';
 import { Alert } from '@/components/ui/alert';
 import { Container } from '@/components/container';
 import { getCollections } from '@/db/collections';
@@ -38,41 +39,42 @@ export default async function AdminPage({
 
   return (
     <main id="main">
-      <Container className="max-w-4xl py-12">
-        <div className="mb-7 h-px w-14 bg-accent" aria-hidden />
-        <p className="text-xs tracking-[0.25em] text-accent uppercase">Panel</p>
-        <h1 className="mt-3 text-3xl tracking-tight">Hola, {firstName}.</h1>
-        <p className="mt-2 text-sm text-muted">
+      <Container className="max-w-5xl py-14">
+        <p className="text-[13px] font-medium text-accent">Panel</p>
+        <h1 className="mt-2 text-4xl font-semibold tracking-tight sm:text-5xl">
+          Hola, {firstName}.
+        </h1>
+        <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-muted">
           Este es el punto de partida del área editorial.
         </p>
 
         {params.cambiada === '1' ? (
-          <div className="mt-6">
+          <div className="mt-6 max-w-xl">
             <Alert tone="success">Contraseña actualizada.</Alert>
           </div>
         ) : null}
 
-        <dl className="mt-10 grid gap-px overflow-hidden rounded-md border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+        <dl className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {counts.map((count) => (
-            <div key={count.label} className="bg-surface-raised p-6">
-              <dt className="text-xs tracking-widest text-muted uppercase">
-                {count.label}
-              </dt>
-              <dd className="mt-2 text-4xl font-semibold tracking-tight tabular-nums">{count.value}</dd>
+            <div
+              key={count.label}
+              className="rounded-card bg-surface-raised p-6 shadow-card ring-1 ring-black/5"
+            >
+              <dt className="text-[13px] font-medium text-muted">{count.label}</dt>
+              <dd className="mt-2 text-4xl font-semibold tracking-tight tabular-nums">
+                {count.value}
+              </dd>
             </div>
           ))}
         </dl>
 
-        <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-          <Link
-            href="/admin/posts/new"
-            className="inline-flex h-10 items-center rounded-sm bg-ink px-4 text-xs font-medium tracking-widest text-surface uppercase transition-colors hover:bg-accent-strong"
-          >
+        <div className="mt-8 flex flex-wrap items-center gap-4">
+          <Link href="/admin/posts/new" className={buttonStyles({ size: 'md' })}>
             Nueva entrada
           </Link>
           <Link
             href="/admin/posts"
-            className="inline-flex items-center gap-2 text-xs tracking-widest text-accent uppercase transition-colors hover:text-accent-strong"
+            className={buttonStyles({ variant: 'ghost', size: 'md' })}
           >
             Gestionar entradas
             <span aria-hidden>→</span>

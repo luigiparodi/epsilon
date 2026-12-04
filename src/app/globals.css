@@ -13,6 +13,10 @@
   --color-line-strong: #cfc7bb;
   --color-danger: #a4312a;
   --color-danger-soft: #f8e9e7;
+  --color-success: #1d7f3f;
+  --color-success-soft: #eaf7ee;
+  --color-warning: #8a4b00;
+  --color-warning-soft: #fff4e5;
 
   /* Una sola familia para toda la interfaz: Inter, con escala neutra suiza. */
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
@@ -31,7 +35,43 @@
   --radius-xs: 2px;
   --radius-sm: 4px;
   --radius-md: 6px;
+  --radius-field: 12px;
+  --radius-card: 18px;
+  --radius-panel: 24px;
   --shadow-card: 0 1px 2px rgb(23 22 26 / 0.05);
+  --shadow-float: 0 12px 40px rgb(0 0 0 / 0.1);
+}
+
+/*
+ * Tema del panel editorial. Reutiliza las utilidades de Tailwind, pero
+ * redefine los colores y radios en este subárbol para acercarlo al lenguaje
+ * visual de Apple sin alterar la identidad editorial del sitio público.
+ */
+.admin-theme {
+  --color-surface: #f5f5f7;
+  --color-surface-raised: #ffffff;
+  --color-ink: #1d1d1f;
+  --color-ink-soft: #424245;
+  --color-muted: #5f5f66;
+  --color-accent: #0066cc;
+  --color-accent-strong: #0055b3;
+  --color-accent-soft: #e8f1fb;
+  --color-line: #d2d2d7;
+  --color-line-strong: #b8b8bd;
+  --color-danger: #d70015;
+  --color-danger-soft: #fff2f2;
+  --color-success: #1d7f3f;
+  --color-success-soft: #eaf7ee;
+  --color-warning: #8a4b00;
+  --color-warning-soft: #fff4e5;
+  --shadow-card: 0 2px 12px rgb(0 0 0 / 0.06);
+  --font-sans: -apple-system, BlinkMacSystemFont, var(--font-inter), 'SF Pro Text',
+    'Helvetica Neue', Arial, sans-serif;
+
+  min-height: 100dvh;
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
 }
 
 @layer base {

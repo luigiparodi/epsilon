@@ -5,6 +5,7 @@ import { PostFilters } from '@/components/admin/post-filters';
 import { Container } from '@/components/container';
 import { Pagination } from '@/components/pagination';
 import { Alert } from '@/components/ui/alert';
+import { buttonStyles } from '@/components/ui/button';
 import { getDb } from '@/db/client';
 import { adminPostsHref } from '@/lib/admin-posts-url';
 import { getEnv } from '@/lib/env';
@@ -53,27 +54,22 @@ export default async function AdminPostsPage({ searchParams }: PageProps) {
 
   return (
     <main id="main">
-      <Container className="max-w-5xl py-12">
-        <header className="border-b border-line pb-8">
-          <p className="text-xs tracking-[0.25em] text-accent uppercase">
-            Panel editorial
-          </p>
-          <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
+      <Container className="max-w-5xl py-14">
+        <header className="pb-8">
+          <p className="text-[13px] font-medium text-accent">Panel editorial</p>
+          <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h1 className="text-3xl tracking-tight">Entradas</h1>
-              <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">
+              <h1 className="text-4xl font-semibold tracking-tight">Entradas</h1>
+              <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-muted">
                 Todas las entradas del blog, con su estado y su última actualización.
               </p>
             </div>
             {result ? (
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-                <p className="text-xs tracking-widest text-muted uppercase">
+              <div className="flex flex-wrap items-center gap-4">
+                <p className="text-[13px] text-muted tabular-nums">
                   {result.total} {result.total === 1 ? 'resultado' : 'resultados'}
                 </p>
-                <Link
-                  href="/admin/posts/new"
-                  className="inline-flex h-10 items-center rounded-sm bg-ink px-4 text-xs font-medium tracking-widest text-surface uppercase transition-colors hover:bg-accent-strong"
-                >
+                <Link href="/admin/posts/new" className={buttonStyles({ size: 'md' })}>
                   Nueva entrada
                 </Link>
               </div>
@@ -90,7 +86,7 @@ export default async function AdminPostsPage({ searchParams }: PageProps) {
             <PostFilters status={status} postType={postType} counts={result.counts} />
 
             {result.total === 0 ? (
-              <div className="border-y border-line py-10 text-sm text-muted">
+              <div className="rounded-card bg-surface-raised p-8 text-sm text-muted shadow-card ring-1 ring-black/5">
                 <p>
                   {hasFilters
                     ? 'No hay entradas con estos filtros.'
@@ -99,7 +95,7 @@ export default async function AdminPostsPage({ searchParams }: PageProps) {
                 {hasFilters ? (
                   <Link
                     href={adminPostsHref()}
-                    className="mt-4 inline-block text-xs tracking-widest text-accent uppercase transition-colors hover:text-accent-strong"
+                    className="mt-4 inline-flex text-[13px] font-medium text-accent hover:underline"
                   >
                     Ver todas las entradas
                   </Link>

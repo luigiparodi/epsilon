@@ -67,7 +67,11 @@ export function PostMetadataForm({
   }
 
   return (
-    <form action={formAction} className="flex flex-col gap-6" noValidate>
+    <form
+      action={formAction}
+      className="flex flex-col gap-6 rounded-card bg-surface-raised p-6 shadow-card ring-1 ring-black/5 sm:p-8"
+      noValidate
+    >
       {state?.formError ? <Alert>{state.formError}</Alert> : null}
 
       <div className="flex flex-col gap-1.5">
@@ -159,7 +163,7 @@ export function PostMetadataForm({
       </div>
 
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-line pt-6">
-        <Button type="submit" disabled={pending} className="self-start">
+        <Button type="submit" disabled={pending} size="md" className="self-start">
           {pending
             ? 'Guardando…'
             : mode === 'create'
@@ -168,7 +172,7 @@ export function PostMetadataForm({
         </Button>
         <Link
           href="/admin/posts"
-          className="text-xs tracking-widest text-muted uppercase transition-colors hover:text-ink"
+          className="text-sm font-medium text-muted transition-colors hover:text-ink"
         >
           Cancelar
         </Link>

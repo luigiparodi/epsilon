@@ -17,9 +17,9 @@ export interface PostFilterTabsProps {
 }
 
 const tabBase =
-  'inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs transition-colors';
-const tabActive = 'border-accent bg-accent-soft text-accent-strong';
-const tabIdle = 'border-line bg-surface text-muted hover:border-line-strong hover:text-ink';
+  'inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] transition-colors duration-200';
+const tabActive = 'bg-surface-raised text-ink shadow-sm';
+const tabIdle = 'text-muted hover:text-ink';
 
 const FILTERS: readonly { value: AdminStatusFilter; label: string }[] = [
   { value: 'all', label: 'Todas' },
@@ -33,9 +33,9 @@ const TYPE_FILTERS: readonly { value: AdminTypeFilter; label: string }[] = [
 
 export function PostFilters({ status, postType, counts }: PostFilterTabsProps) {
   return (
-    <section aria-label="Filtros de entradas" className="flex flex-col gap-4 py-6">
+    <section aria-label="Filtros de entradas" className="flex flex-col gap-3 pb-6">
       <nav aria-label="Filtrar por estado">
-        <ul className="flex flex-wrap gap-2">
+        <ul className="inline-flex flex-wrap items-center gap-1 rounded-full bg-line/40 p-1">
           {FILTERS.map((filter) => {
             const active = filter.value === status;
             const count = counts[filter.value];
@@ -48,9 +48,7 @@ export function PostFilters({ status, postType, counts }: PostFilterTabsProps) {
                   className={cx(tabBase, active ? tabActive : tabIdle)}
                 >
                   {filter.label}
-                  <span className="text-[0.6875rem] tracking-widest opacity-80">
-                    {count}
-                  </span>
+                  <span className="text-[11px] tabular-nums opacity-60">{count}</span>
                 </Link>
               </li>
             );
@@ -59,7 +57,7 @@ export function PostFilters({ status, postType, counts }: PostFilterTabsProps) {
       </nav>
 
       <nav aria-label="Filtrar por tipo">
-        <ul className="flex flex-wrap gap-x-5 gap-y-2 text-xs">
+        <ul className="inline-flex flex-wrap items-center gap-1 rounded-full bg-line/30 p-1">
           {TYPE_FILTERS.map((filter) => {
             const active = filter.value === postType;
 
@@ -68,10 +66,7 @@ export function PostFilters({ status, postType, counts }: PostFilterTabsProps) {
                 <Link
                   href={adminPostsHref({ status, type: filter.value })}
                   aria-current={active ? 'page' : undefined}
-                  className={cx(
-                    'tracking-widest uppercase transition-colors',
-                    active ? 'text-accent-strong' : 'text-muted hover:text-ink',
-                  )}
+                  className={cx(tabBase, active ? tabActive : tabIdle)}
                 >
                   {filter.label}
                 </Link>

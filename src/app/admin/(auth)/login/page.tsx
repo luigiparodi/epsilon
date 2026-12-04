@@ -28,25 +28,30 @@ export default async function LoginPage() {
   return (
     <main id="main">
       <Container className="max-w-md">
-        <section className="pt-20 pb-16 sm:pt-24">
-          <div className="mb-7 h-px w-14 bg-accent" aria-hidden />
-          <p className="text-xs tracking-[0.25em] text-accent uppercase">Acceso</p>
-          <h1 className="mt-4 text-4xl tracking-tight">Entrar</h1>
-          <p className="mt-3 text-sm leading-relaxed text-muted">
+        <section className="py-20 sm:py-24">
+          <p className="text-[13px] font-medium text-accent">Acceso</p>
+          <h1 className="mt-2 text-4xl font-semibold tracking-tight">Entrar</h1>
+          <p className="mt-3 text-[15px] leading-relaxed text-muted">
             Entra para comentar y gestionar tu cuenta.
           </p>
 
-          <div className="mt-8">
+          <div className="mt-8 rounded-card bg-surface-raised p-6 shadow-card ring-1 ring-black/5 sm:p-8">
             <LoginForm />
           </div>
 
-          <p className="mt-8 text-xs text-muted">
+          <p className="mt-8 text-[13px] text-muted">
             ¿No tienes cuenta?{' '}
-            <Link href="/register" className="underline underline-offset-4 hover:text-ink">
+            <Link
+              href="/register"
+              className="text-accent underline underline-offset-4 hover:text-accent-strong"
+            >
               Crea una
             </Link>
             . También puedes volver a{' '}
-            <Link href="/" className="underline underline-offset-4 hover:text-ink">
+            <Link
+              href="/"
+              className="text-accent underline underline-offset-4 hover:text-accent-strong"
+            >
               la portada
             </Link>
             .

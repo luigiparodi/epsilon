@@ -126,7 +126,7 @@ function BlockActions({
   onRemove: () => void;
 }) {
   const buttonClass =
-    'rounded-xs border border-line px-2 py-1 text-[11px] text-muted transition-colors hover:border-line-strong hover:text-ink disabled:cursor-not-allowed disabled:opacity-40';
+    'rounded-full bg-line/40 px-2.5 py-1 text-[11px] font-medium text-muted transition-colors hover:bg-line hover:text-ink disabled:cursor-not-allowed disabled:opacity-40';
 
   return (
     <div className="flex flex-wrap items-center gap-1">
@@ -154,7 +154,7 @@ function BlockActions({
       <button
         type="button"
         onClick={onRemove}
-        className={cx(buttonClass, 'hover:border-danger/40 hover:text-danger')}
+        className={cx(buttonClass, 'hover:bg-danger-soft hover:text-danger')}
       >
         Eliminar
       </button>
@@ -291,11 +291,11 @@ export function PostContentEditor({
       ) : null}
 
       {blocks.length === 0 ? (
-        <p className="rounded-sm border border-dashed border-line px-4 py-8 text-center text-sm text-muted">
+        <p className="rounded-card border border-dashed border-line bg-surface-raised/70 px-4 py-10 text-center text-sm text-muted">
           No hay bloques. Agrega el primero para empezar.
         </p>
       ) : (
-        <ol className="flex flex-col gap-3">
+        <ol className="flex flex-col gap-4">
           {blocks.map((block, index) => {
             const errors = issueList(index);
             const heading = blockHeading(block);
@@ -303,12 +303,12 @@ export function PostContentEditor({
             return (
               <li
                 key={block.id}
-                className="rounded-md border border-line bg-surface-raised shadow-card"
+                className="overflow-hidden rounded-card bg-surface-raised shadow-card ring-1 ring-black/5"
               >
-                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-line px-3 py-2">
-                  <p className="text-xs tracking-widest text-muted uppercase">
+                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-line bg-surface/70 px-4 py-2.5">
+                  <p className="text-[12px] font-medium text-muted">
                     {heading}
-                    <span className="ml-2 text-muted/70 normal-case">
+                    <span className="ml-2 text-muted">
                       {index + 1} de {blocks.length}
                     </span>
                   </p>
@@ -321,7 +321,7 @@ export function PostContentEditor({
                   />
                 </div>
 
-                <div className="p-3">
+                <div className="p-4 sm:p-5">
                   {block.kind === 'paragraph' ? (
                     <RichTextEditor
                       variant="paragraph"
@@ -451,9 +451,9 @@ export function PostContentEditor({
         </ol>
       )}
 
-      <div className="flex flex-wrap items-end gap-3 rounded-sm border border-line bg-surface p-3">
+      <div className="flex flex-wrap items-end gap-3 rounded-card bg-surface-raised p-4 shadow-card ring-1 ring-black/5">
         <div className="flex min-w-56 flex-1 flex-col gap-1.5">
-          <label htmlFor="new-block-kind" className="text-xs text-muted">
+          <label htmlFor="new-block-kind" className="text-sm font-medium">
             Agregar bloque
           </label>
           <Select
@@ -469,25 +469,25 @@ export function PostContentEditor({
             ))}
           </Select>
         </div>
-        <Button type="button" onClick={addBlock} className="h-10 bg-surface-raised text-ink ring-1 ring-line hover:bg-accent-soft">
+        <Button type="button" onClick={addBlock} variant="secondary" size="md">
           Agregar
         </Button>
       </div>
 
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-line pt-5">
-        <Button type="submit" disabled={pending}>
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-line pt-6">
+        <Button type="submit" disabled={pending} size="md">
           {pending ? 'Guardando…' : 'Guardar contenido'}
         </Button>
-        <p className="text-xs text-muted">
+        <p className="text-[13px] text-muted">
           {dirty ? 'Hay cambios sin guardar.' : 'Contenido sincronizado con la base.'}
         </p>
       </div>
 
-      <details className="rounded-sm border border-line bg-surface-raised">
-        <summary className="cursor-pointer px-4 py-3 text-xs tracking-widest text-accent uppercase">
+      <details className="overflow-hidden rounded-card bg-surface-raised shadow-card ring-1 ring-black/5">
+        <summary className="cursor-pointer px-5 py-3.5 text-sm font-medium text-accent">
           Ver JSON de bloques (solo lectura)
         </summary>
-        <pre className="max-h-80 overflow-auto border-t border-line p-4 font-code text-xs leading-relaxed">
+        <pre className="max-h-80 overflow-auto border-t border-line p-5 font-code text-xs leading-relaxed">
           {JSON.stringify(validation.content, null, 2)}
         </pre>
       </details>

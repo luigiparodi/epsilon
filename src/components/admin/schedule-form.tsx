@@ -23,7 +23,7 @@ export function ScheduleForm({
   return (
     <form action={action} className="flex flex-wrap items-end gap-3">
       <div className="flex min-w-60 flex-1 flex-col gap-1.5">
-        <label htmlFor={inputId} className="text-xs text-muted">
+        <label htmlFor={inputId} className="text-xs font-medium text-muted">
           Fecha y hora ({timeZone})
         </label>
         <Input
@@ -35,11 +35,7 @@ export function ScheduleForm({
         />
       </div>
       <input type="hidden" name="publishedAt" value={iso} />
-      <Button
-        type="submit"
-        disabled={!iso}
-        className="h-10 bg-surface-raised text-ink ring-1 ring-line hover:bg-accent-soft"
-      >
+      <Button type="submit" variant="secondary" size="md" disabled={!iso}>
         {submitLabel}
       </Button>
     </form>

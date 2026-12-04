@@ -4,6 +4,7 @@ import Placeholder from '@tiptap/extension-placeholder';
 import { EditorContent, useEditor, useEditorState } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import { useEffect, useRef, useState } from 'react';
+import { Button } from '@/components/ui/button';
 import { cx } from '@/lib/cx';
 import type { ProseMirrorDoc } from '@/modules/content/editor';
 import { normalizeLinkHref } from '@/modules/content/url-safety';
@@ -75,10 +76,10 @@ function ToolbarButton({
       disabled={disabled}
       onClick={onClick}
       className={cx(
-        'inline-flex h-8 min-w-8 items-center justify-center rounded-xs border px-2 text-xs transition-colors disabled:cursor-not-allowed disabled:opacity-40',
+        'inline-flex h-8 min-w-8 items-center justify-center rounded-full px-2.5 text-[12px] transition-colors disabled:cursor-not-allowed disabled:opacity-40',
         active
-          ? 'border-accent bg-accent-soft text-accent-strong'
-          : 'border-line bg-surface-raised text-muted hover:border-line-strong hover:text-ink',
+          ? 'bg-accent text-white'
+          : 'bg-line/40 text-muted hover:bg-line hover:text-ink',
       )}
     >
       {label}
@@ -199,7 +200,7 @@ export function RichTextEditor({
       <div
         role="toolbar"
         aria-label={`Formato de ${ariaLabel.toLowerCase()}`}
-        className="flex flex-wrap items-center gap-1 border-b border-line pb-2"
+        className="flex flex-wrap items-center gap-1 rounded-field bg-surface/80 p-1"
       >
         <ToolbarButton
           label="Negrita"
@@ -282,7 +283,7 @@ export function RichTextEditor({
       </div>
 
       {linkOpen ? (
-        <div className="mt-2 flex flex-wrap items-end gap-2 rounded-sm border border-line bg-surface p-2">
+        <div className="mt-2 flex flex-wrap items-end gap-2 rounded-field bg-surface p-3 ring-1 ring-line">
           <div className="flex min-w-48 flex-1 flex-col gap-1">
             <label htmlFor={`link-${ariaLabel}`} className="text-xs text-muted">
               Dirección del enlace
@@ -302,28 +303,20 @@ export function RichTextEditor({
                 }
               }}
               placeholder="/blog o https://ejemplo.com"
-              className="h-9 rounded-xs border border-line bg-surface-raised px-2 text-sm focus:border-accent focus:ring-2 focus:ring-accent/15 focus-visible:outline-none"
+              className="h-9 rounded-field border border-line bg-surface-raised px-3 text-sm focus:border-accent focus:ring-4 focus:ring-accent/15 focus-visible:outline-none"
             />
           </div>
-          <button
-            type="button"
-            onClick={applyLink}
-            className="h-9 rounded-xs bg-ink px-3 text-xs font-medium text-surface hover:bg-accent-strong"
-          >
+          <Button type="button" size="sm" onClick={applyLink}>
             Aplicar
-          </button>
-          <button
-            type="button"
-            onClick={removeLink}
-            className="h-9 rounded-xs border border-line px-3 text-xs text-muted hover:text-ink"
-          >
+          </Button>
+          <Button type="button" size="sm" variant="secondary" onClick={removeLink}>
             Quitar
-          </button>
+          </Button>
           {linkError ? <p className="text-xs text-danger">{linkError}</p> : null}
         </div>
       ) : null}
 
-      <div className="pt-2">
+      <div className="mt-2 rounded-field border border-line bg-surface-raised px-3 py-2 transition-[border-color,box-shadow] focus-within:border-accent focus-within:ring-4 focus-within:ring-accent/10">
         <EditorContent editor={editor} />
       </div>
     </div>

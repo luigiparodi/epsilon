@@ -5,7 +5,7 @@ import type { AdminPostSummary } from '@/modules/content/admin';
 import { PostStatusBadge } from './post-status-badge';
 
 const actionClass =
-  'text-xs tracking-widest text-accent uppercase transition-colors hover:text-accent-strong';
+  'inline-flex h-8 items-center rounded-full px-3 text-[13px] font-medium text-accent transition-colors hover:bg-accent-soft';
 
 export function AdminPostList({
   posts,
@@ -15,16 +15,16 @@ export function AdminPostList({
   timeZone: string;
 }) {
   return (
-    <ul className="border-t border-line">
+    <ul className="divide-y divide-line overflow-hidden rounded-card bg-surface-raised shadow-card ring-1 ring-black/5">
       {posts.map((post) => (
         <li
           key={post.id}
-          className="grid gap-4 border-b border-line py-6 sm:grid-cols-[1fr_auto] sm:gap-8"
+          className="grid gap-4 px-5 py-5 transition-colors hover:bg-surface/70 sm:grid-cols-[1fr_auto] sm:gap-8 sm:px-6"
         >
           <div>
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-muted">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[12px] text-muted">
               <PostStatusBadge status={post.status} />
-              <span className="tracking-widest text-accent uppercase">
+              <span className="font-medium text-accent">
                 {POST_TYPE_LABELS[post.postType]}
               </span>
               <span>Actualizada {formatDate(post.updatedAt, timeZone)}</span>
@@ -37,7 +37,7 @@ export function AdminPostList({
               ) : null}
             </div>
 
-            <h2 className="mt-2.5 text-xl tracking-tight text-balance">
+            <h2 className="mt-2 text-lg font-semibold tracking-tight text-balance">
               <Link
                 href={`/admin/posts/${post.id}/edit`}
                 className="transition-colors hover:text-accent"
@@ -45,13 +45,13 @@ export function AdminPostList({
                 {post.title}
               </Link>
             </h2>
-            <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-muted">
+            <p className="mt-1 max-w-prose text-sm leading-relaxed text-muted">
               {post.excerpt}
             </p>
-            <p className="mt-1.5 text-xs text-muted">/blog/{post.slug}</p>
+            <p className="mt-1 text-xs text-muted">/blog/{post.slug}</p>
           </div>
 
-          <div className="flex items-start gap-5 sm:flex-col sm:items-end sm:gap-2">
+          <div className="flex items-start gap-1 sm:flex-col sm:items-end">
             <Link href={`/admin/posts/${post.id}/edit`} className={actionClass}>
               Abrir
             </Link>
@@ -60,7 +60,7 @@ export function AdminPostList({
                 href={`/blog/${post.slug}`}
                 target="_blank"
                 rel="noreferrer"
-                className={actionClass}
+                className="inline-flex h-8 items-center rounded-full px-3 text-[13px] text-muted transition-colors hover:bg-line/50 hover:text-ink"
               >
                 Ver
               </Link>

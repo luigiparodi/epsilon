@@ -1,9 +1,9 @@
 import Link from 'next/link';
 
 const linkClassName =
-  'inline-flex items-center gap-2 text-xs tracking-widest text-accent uppercase transition-colors hover:text-accent-strong';
+  'inline-flex h-9 items-center gap-2 rounded-full px-4 text-[13px] font-medium text-accent transition-colors hover:bg-accent-soft';
 const disabledClassName =
-  'inline-flex items-center gap-2 text-xs tracking-widest text-line-strong uppercase';
+  'inline-flex h-9 items-center gap-2 rounded-full px-4 text-[13px] text-muted/50';
 
 function pageHref(basePath: string, page: number): string {
   return page <= 1 ? basePath : `${basePath}?page=${page}`;
@@ -44,7 +44,7 @@ export function Pagination({
         </span>
       )}
 
-      <p className="text-xs tracking-widest text-muted uppercase">
+      <p className="text-[13px] text-muted tabular-nums">
         Página {page} de {totalPages}
       </p>
 

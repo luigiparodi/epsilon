@@ -17,6 +17,9 @@ function isActive(pathname: string, href: string, exact: boolean): boolean {
   return exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
 }
 
+const itemClass =
+  'rounded-full px-3 py-1.5 text-[13px] transition-colors duration-200';
+
 export function AdminNav({
   displayName,
   email,
@@ -42,17 +45,20 @@ export function AdminNav({
   }
 
   return (
-    <nav aria-label="Navegación de administración" className="border-b border-line bg-surface-raised">
-      <Container className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-3">
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+    <nav
+      aria-label="Navegación de administración"
+      className="sticky top-0 z-40 border-b border-black/5 bg-surface-raised/80 backdrop-blur-xl"
+    >
+      <Container className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-2.5">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <Link
             href="/admin"
-            className="text-xs tracking-[0.2em] text-accent uppercase"
+            className="mr-1 rounded-full px-2 py-1 text-[15px] font-semibold tracking-tight text-ink"
           >
-            Epsilon · Panel
+            Epsilon
           </Link>
 
-          <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+          <ul className="flex flex-wrap items-center gap-1">
             {LINKS.map((link) => {
               const active = isActive(pathname, link.href, link.exact);
 
@@ -62,8 +68,10 @@ export function AdminNav({
                     href={link.href}
                     aria-current={active ? 'page' : undefined}
                     className={cx(
-                      'transition-colors',
-                      active ? 'text-ink underline decoration-accent underline-offset-4' : 'text-muted hover:text-ink',
+                      itemClass,
+                      active
+                        ? 'bg-ink text-white'
+                        : 'text-muted hover:bg-line/50 hover:text-ink',
                     )}
                   >
                     {link.label}
@@ -74,23 +82,25 @@ export function AdminNav({
           </ul>
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
-          <span className="text-muted">
+        <div className="flex flex-wrap items-center gap-1 text-[13px]">
+          <span className="mr-1 hidden text-muted sm:inline">
             <span className="text-ink">{displayName}</span>
-            <span aria-hidden className="hidden sm:inline">
+            <span aria-hidden className="hidden md:inline">
               {' '}
-              ·{' '}
+              · {email}
             </span>
-            <span className="hidden sm:inline">{email}</span>
           </span>
-          <Link href="/" className="tracking-widest text-muted uppercase transition-colors hover:text-ink">
+          <Link
+            href="/"
+            className={cx(itemClass, 'text-muted hover:bg-line/50 hover:text-ink')}
+          >
             Ver sitio
           </Link>
           <button
             type="button"
             onClick={handleLogout}
             disabled={leaving}
-            className="tracking-widest text-accent uppercase transition-colors hover:text-accent-strong disabled:opacity-60"
+            className={cx(itemClass, 'font-medium text-accent hover:bg-accent-soft disabled:opacity-50')}
           >
             {leaving ? 'Saliendo…' : 'Salir'}
           </button>

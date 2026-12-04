@@ -3,17 +3,17 @@ import { cx } from '@/lib/cx';
 import { POST_STATUS_LABELS } from '@/modules/content/labels';
 
 const STATUS_CLASSES: Record<PostStatus, string> = {
-  published: 'border-accent/25 bg-accent-soft text-accent-strong',
-  scheduled: 'border-line-strong bg-surface text-ink-soft',
-  draft: 'border-line bg-surface text-muted',
-  archived: 'border-line bg-surface text-muted',
+  published: 'bg-accent-soft text-accent',
+  scheduled: 'bg-warning-soft text-warning',
+  draft: 'bg-line/40 text-muted',
+  archived: 'bg-line/40 text-muted',
 };
 
 export function PostStatusBadge({ status }: { status: PostStatus }) {
   return (
     <span
       className={cx(
-        'inline-flex items-center rounded-full border px-2.5 py-0.5 text-[0.6875rem] tracking-widest uppercase',
+        'inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-medium',
         STATUS_CLASSES[status],
       )}
     >

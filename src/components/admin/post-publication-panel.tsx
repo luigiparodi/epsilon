@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { PostStatus } from '@/db/collections';
 import { Alert } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
+import { Button, buttonStyles } from '@/components/ui/button';
 import { formatDateTime } from '@/lib/format';
 import { utcToZonedInputValue } from '@/lib/timezone';
 import { POST_STATUS_LABELS } from '@/modules/content/labels';
@@ -9,11 +9,6 @@ import { PostStatusBadge } from './post-status-badge';
 import { ScheduleForm } from './schedule-form';
 
 type BoundAction = (formData: FormData) => void | Promise<void>;
-
-const SECONDARY =
-  'h-10 bg-surface-raised text-ink ring-1 ring-line hover:bg-accent-soft';
-const DANGER =
-  'h-10 bg-surface-raised text-danger ring-1 ring-danger/25 hover:bg-danger-soft';
 
 export interface PostPublicationActions {
   publish: BoundAction;
@@ -47,16 +42,16 @@ export function PostPublicationPanel({
   const scheduleValue = publishedAt ? utcToZonedInputValue(publishedAt, timeZone) : '';
 
   return (
-    <section className="mt-14 border-t border-line pt-10">
+    <section className="mt-10 rounded-card bg-surface-raised p-6 shadow-card ring-1 ring-black/5 sm:p-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-xs tracking-[0.25em] text-accent uppercase">Publicación</p>
-          <h2 className="mt-3 text-2xl tracking-tight">Estado de la entrada</h2>
+          <p className="text-[13px] font-medium text-accent">Publicación</p>
+          <h2 className="mt-1 text-2xl font-semibold tracking-tight">Estado de la entrada</h2>
         </div>
         <PostStatusBadge status={status} />
       </div>
 
-      <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted">
+      <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-muted">
         {status === 'draft' ? (
           'La entrada solo es visible en el panel. Publícala cuando el contenido esté listo.'
         ) : null}
@@ -90,20 +85,24 @@ export function PostPublicationPanel({
         </div>
       ) : null}
 
-      <div className="mt-6 flex flex-wrap items-start gap-3">
+      <div className="mt-6 flex flex-wrap items-start gap-2">
         {status === 'draft' && publishable ? (
           <form action={actions.publish}>
-            <Button type="submit">Publicar ahora</Button>
+            <Button type="submit" size="md">
+              Publicar ahora
+            </Button>
           </form>
         ) : null}
 
         {status === 'scheduled' ? (
           <>
             <form action={actions.publish}>
-              <Button type="submit">Publicar ahora</Button>
+              <Button type="submit" size="md">
+                Publicar ahora
+              </Button>
             </form>
             <form action={actions.unpublish}>
-              <Button type="submit" className={SECONDARY}>
+              <Button type="submit" variant="secondary" size="md">
                 Cancelar programación
               </Button>
             </form>
@@ -117,18 +116,18 @@ export function PostPublicationPanel({
                 href={`/blog/${slug}`}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex h-10 items-center rounded-sm bg-surface-raised px-4 text-xs font-medium tracking-widest text-ink uppercase ring-1 ring-line transition-colors hover:bg-accent-soft"
+                className={buttonStyles({ variant: 'secondary', size: 'md' })}
               >
                 Ver en el blog
               </Link>
             ) : null}
             <form action={actions.unpublish}>
-              <Button type="submit" className={SECONDARY}>
+              <Button type="submit" variant="secondary" size="md">
                 Despublicar
               </Button>
             </form>
             <form action={actions.archive}>
-              <Button type="submit" className={DANGER}>
+              <Button type="submit" variant="danger" size="md">
                 Archivar
               </Button>
             </form>
@@ -137,15 +136,17 @@ export function PostPublicationPanel({
 
         {status === 'archived' ? (
           <form action={actions.restore}>
-            <Button type="submit">Restaurar como borrador</Button>
+            <Button type="submit" variant="secondary" size="md">
+              Restaurar como borrador
+            </Button>
           </form>
         ) : null}
       </div>
 
       {status === 'draft' && publishable ? (
-        <div className="mt-6 rounded-md border border-line bg-surface-raised p-4">
-          <p className="text-sm font-medium">Programar publicación</p>
-          <p className="mt-1 text-xs text-muted">
+        <div className="mt-6 rounded-field bg-surface p-4 ring-1 ring-line">
+          <p className="text-sm font-semibold">Programar publicación</p>
+          <p className="mt-1 text-[13px] text-muted">
             La entrada se hará visible sola cuando llegue la fecha, sin intervención manual.
           </p>
           <div className="mt-3">
@@ -160,9 +161,9 @@ export function PostPublicationPanel({
       ) : null}
 
       {status === 'scheduled' ? (
-        <div className="mt-6 rounded-md border border-line bg-surface-raised p-4">
-          <p className="text-sm font-medium">Reprogramar</p>
-          <p className="mt-1 text-xs text-muted">
+        <div className="mt-6 rounded-field bg-surface p-4 ring-1 ring-line">
+          <p className="text-sm font-semibold">Reprogramar</p>
+          <p className="mt-1 text-[13px] text-muted">
             Solo se admiten fechas futuras; la hora se interpreta en la zona del sitio.
           </p>
           <div className="mt-3">
