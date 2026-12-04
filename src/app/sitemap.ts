@@ -1,7 +1,6 @@
 import type { MetadataRoute } from 'next';
-import { getDb } from '@/db/client';
 import { getSiteUrl } from '@/lib/site';
-import { listVisibleSitemapEntries } from '@/modules/content/repository';
+import { getVisibleSitemapEntries } from '@/modules/content/cache';
 
 export const revalidate = 3600;
 
@@ -21,8 +20,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   try {
-    const db = await getDb();
-    const posts = await listVisibleSitemapEntries(db);
+    const posts = await getVisibleSitemapEntries();
 
     for (const post of posts) {
       entries.push({

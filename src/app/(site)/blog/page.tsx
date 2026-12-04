@@ -3,11 +3,11 @@ import Link from 'next/link';
 import { Container } from '@/components/container';
 import { Pagination } from '@/components/pagination';
 import { PostList } from '@/components/post-list';
-import { getDb } from '@/db/client';
 import { getEnv } from '@/lib/env';
 import { SITE_DESCRIPTION } from '@/lib/site';
 import { BLOG_PAGE_SIZE, parsePageParam } from '@/modules/content/pagination';
-import { listVisiblePosts, type PaginatedPosts } from '@/modules/content/repository';
+import { getVisiblePosts } from '@/modules/content/cache';
+import type { PaginatedPosts } from '@/modules/content/repository';
 
 export const revalidate = 60;
 
@@ -15,8 +15,7 @@ type PageProps = { searchParams: Promise<{ page?: string | string[] }> };
 
 async function loadPosts(page: number): Promise<PaginatedPosts | null> {
   try {
-    const db = await getDb();
-    return await listVisiblePosts(db, { page, pageSize: BLOG_PAGE_SIZE });
+    return await getVisiblePosts(page, BLOG_PAGE_SIZE);
   } catch (error) {
     console.error('No se pudo cargar el listado de entradas.', error);
     return null;

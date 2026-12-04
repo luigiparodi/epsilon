@@ -22,6 +22,7 @@ import {
   type PostMetadataState,
 } from '@/modules/content/post-metadata';
 import type { PublicationAction } from '@/modules/content/publication';
+import { revalidatePublicContent } from '@/modules/content/revalidation';
 
 function field(formData: FormData, name: string): string {
   const value = formData.get(name);
@@ -69,6 +70,7 @@ export async function createPostAction(
     };
   }
 
+  revalidatePublicContent();
   redirect(`/admin/posts/${result.id}/edit?creada=1`);
 }
 
@@ -116,6 +118,7 @@ export async function updatePostMetadataAction(
     return { formError: 'La entrada ya no existe.' };
   }
 
+  revalidatePublicContent();
   redirect(`/admin/posts/${postId}/edit?guardada=1`);
 }
 
@@ -158,6 +161,7 @@ export async function updatePostContentAction(
     };
   }
 
+  revalidatePublicContent();
   redirect(`/admin/posts/${postId}/edit?contenido=1`);
 }
 
@@ -206,6 +210,7 @@ async function applyPublicationAction(
     redirect(`/admin/posts/${postId}/edit?error=${PUBLICATION_ERROR[result.reason]}`);
   }
 
+  revalidatePublicContent();
   redirect(`/admin/posts/${postId}/edit?estado=${PUBLICATION_SUCCESS[action]}`);
 }
 
@@ -262,5 +267,6 @@ export async function deleteDraftPostAction(postId: string): Promise<void> {
     );
   }
 
+  revalidatePublicContent();
   redirect(`/admin/posts?eliminada=${encodeURIComponent(result.slug)}`);
 }

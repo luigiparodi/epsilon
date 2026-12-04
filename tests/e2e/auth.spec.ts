@@ -239,6 +239,12 @@ test('publica y despublica una entrada desde el panel', async ({ page }) => {
     page.getByRole('heading', { level: 1, name: 'Contenido por bloques' }),
   ).toBeVisible();
 
+  // La portada es estática: debe reflejar la publicación sin esperar al ISR.
+  await page.goto('/');
+  await expect(
+    page.getByRole('heading', { level: 3, name: 'Contenido por bloques' }),
+  ).toBeVisible();
+
   await page.goto(editPath);
   await page.getByRole('button', { name: 'Despublicar' }).click();
   await expect(page).toHaveURL(/\/edit\?estado=despublicada$/);
@@ -248,6 +254,15 @@ test('publica y despublica una entrada desde el panel', async ({ page }) => {
   await expect(page.locator('header').getByText('Borrador', { exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Ver en el blog' })).toHaveCount(0);
 
+  await page.goto('/');
+  await expect(
+    page.getByRole('heading', { level: 3, name: 'Contenido por bloques' }),
+  ).toHaveCount(0);
+
+  await page.goto(editPath);
+  await expect(
+    page.getByRole('heading', { level: 2, name: 'Estado de la entrada' }),
+  ).toBeVisible();
   await page.getByText('Quiero eliminar este borrador').click();
   await page.getByRole('button', { name: 'Eliminar definitivamente' }).click();
   await expect(page).toHaveURL(/\/admin\/posts\?eliminada=contenido-por-bloques$/);

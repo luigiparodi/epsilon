@@ -2,11 +2,10 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Container } from '@/components/container';
 import { PostList } from '@/components/post-list';
-import { getDb } from '@/db/client';
 import { getEnv } from '@/lib/env';
 import { SITE_DESCRIPTION } from '@/lib/site';
-import { listVisiblePosts, type PaginatedPosts } from '@/modules/content/repository';
-
+import { getVisiblePosts } from '@/modules/content/cache';
+import type { PaginatedPosts } from '@/modules/content/repository';
 export const revalidate = 60;
 
 export const metadata: Metadata = {
@@ -21,8 +20,7 @@ export const metadata: Metadata = {
 
 async function loadPosts(): Promise<PaginatedPosts | null> {
   try {
-    const db = await getDb();
-    return await listVisiblePosts(db, { pageSize: 5 });
+    return await getVisiblePosts(1, 5);
   } catch (error) {
     console.error('No se pudieron cargar las entradas publicadas.', error);
     return null;
