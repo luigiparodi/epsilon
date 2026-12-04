@@ -140,11 +140,27 @@ test('crea una entrada y guarda sus metadatos con validación por campo', async 
 
   await expect(page.getByLabel('Slug', { exact: true })).toHaveValue('entrada-de-prueba');
 
+  await page.getByLabel('Slug', { exact: true }).fill('bienvenida-a-epsilon');
+  await page.getByRole('button', { name: 'Crear borrador' }).click();
+  await expect(page.getByText('Ese slug ya está en uso.')).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'Bienvenida a Epsilon', exact: true }),
+  ).toHaveAttribute('href', /\/admin\/posts\/[0-9a-f]{24}\/edit$/);
+
+  await page.getByLabel('Slug', { exact: true }).fill('entrada-de-prueba');
   await page.getByRole('button', { name: 'Crear borrador' }).click();
   await expect(page).toHaveURL(/\/admin\/posts\/[0-9a-f]{24}\/edit\?creada=1$/);
   await expect(page.getByText('Entrada creada como borrador.')).toBeVisible();
   await expect(page.locator('header').getByText('Borrador', { exact: true })).toBeVisible();
 
+  await page.getByLabel('Slug', { exact: true }).fill('bienvenida-a-epsilon');
+  await page.getByRole('button', { name: 'Guardar cambios' }).click();
+  await expect(page.getByText('Ese slug ya está en uso.')).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'Bienvenida a Epsilon', exact: true }),
+  ).toHaveAttribute('href', /\/admin\/posts\/[0-9a-f]{24}\/edit$/);
+
+  await page.getByLabel('Slug', { exact: true }).fill('entrada-de-prueba');
   await page.getByLabel('Título', { exact: true }).fill('Entrada de prueba editada');
   await page.getByRole('button', { name: 'Guardar cambios' }).click();
   await expect(page).toHaveURL(/\/edit\?guardada=1$/);

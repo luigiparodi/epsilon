@@ -1,6 +1,6 @@
 'use server';
 
-import { ObjectId } from 'mongodb';
+import { ObjectId, type Db } from 'mongodb';
 import { redirect } from 'next/navigation';
 import { getDb } from '@/db/client';
 import { requireAdmin } from '@/modules/auth/guard';
@@ -23,6 +23,7 @@ import {
 } from '@/modules/content/post-metadata';
 import type { PublicationAction } from '@/modules/content/publication';
 import { revalidatePublicContent } from '@/modules/content/revalidation';
+import { findSlugOwner } from '@/modules/content/slugs';
 
 function field(formData: FormData, name: string): string {
   const value = formData.get(name);
@@ -41,6 +42,16 @@ function readMetadata(formData: FormData) {
 const DATABASE_ERROR =
   'No pudimos guardar la entrada. Intenta de nuevo en unos segundos.';
 
+/** Explica el conflicto y enlaza a la entrada que ya posee el slug. */
+async function slugConflictState(db: Db, slug: string): Promise<PostMetadataState> {
+  const owner = await findSlugOwner(db, slug);
+
+  return {
+    fieldErrors: { slug: 'Ese slug ya está en uso.' },
+    ...(owner ? { slugConflict: { id: owner.id, title: owner.title } } : {}),
+  };
+}
+
 export async function createPostAction(
   _state: PostMetadataState | undefined,
   formData: FormData,
@@ -52,10 +63,11 @@ export async function createPostAction(
   }
 
   const { account } = await requireAdmin();
+  const db = await getDb();
   let result: CreatePostResult;
 
   try {
-    result = await createPost(await getDb(), {
+    result = await createPost(db, {
       authorId: account._id,
       metadata: validation.data,
     });
@@ -65,9 +77,7 @@ export async function createPostAction(
   }
 
   if (!result.ok) {
-    return {
-      fieldErrors: { slug: 'Ya existe una entrada con ese slug. Elige otro.' },
-    };
+    return slugConflictState(db, validation.data.slug);
   }
 
   revalidatePublicContent();
@@ -90,10 +100,11 @@ export async function updatePostMetadataAction(
   }
 
   await requireAdmin();
+  const db = await getDb();
   let result: UpdatePostMetadataResult;
 
   try {
-    result = await updatePostMetadata(await getDb(), {
+    result = await updatePostMetadata(db, {
       postId: new ObjectId(postId),
       metadata: validation.data,
     });
@@ -104,9 +115,7 @@ export async function updatePostMetadataAction(
 
   if (!result.ok) {
     if (result.reason === 'slug_taken') {
-      return {
-        fieldErrors: { slug: 'Ya existe una entrada con ese slug. Elige otro.' },
-      };
+      return slugConflictState(db, validation.data.slug);
     }
 
     if (result.reason === 'invalid_slug') {

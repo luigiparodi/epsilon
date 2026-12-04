@@ -4,7 +4,7 @@ import { getCollections, type PostDoc } from '@/db/collections';
 import { ensureIndexes } from '@/db/indexes';
 import { seedDatabase } from '@/db/seed';
 import { findVisiblePostBySlug } from '@/modules/content/repository';
-import { renamePostSlug, reserveSlug } from '@/modules/content/slugs';
+import { findSlugOwner, renamePostSlug, reserveSlug } from '@/modules/content/slugs';
 import {
   describeWithDatabase,
   resetTestDatabase,
@@ -243,6 +243,37 @@ describeWithDatabase('slugs', () => {
       expect(
         await reserveSlug(db, { postId: post._id, slug: 'api', now }),
       ).toMatchObject({ ok: false, reason: 'invalid' });
+    });
+  });
+
+  describe('findSlugOwner', () => {
+    it('devuelve la entrada dueña de un slug actual', async () => {
+      const owner = await findSlugOwner(db, 'bienvenida-a-epsilon');
+
+      expect(owner).toMatchObject({
+        title: 'Bienvenida a Epsilon',
+        slug: 'bienvenida-a-epsilon',
+      });
+      expect(owner?.id).toMatch(/^[0-9a-f]{24}$/);
+    });
+
+    it('resuelve también un slug histórico hacia la entrada actual', async () => {
+      const post = await findPost('bienvenida-a-epsilon');
+
+      await renamePostSlug(db, {
+        postId: post!._id,
+        slug: 'bienvenida-al-blog',
+        now,
+      });
+
+      expect(await findSlugOwner(db, 'bienvenida-a-epsilon')).toMatchObject({
+        title: 'Bienvenida a Epsilon',
+        slug: 'bienvenida-al-blog',
+      });
+    });
+
+    it('devuelve null cuando el slug está libre', async () => {
+      expect(await findSlugOwner(db, 'slug-que-no-existe')).toBeNull();
     });
   });
 });

@@ -160,6 +160,18 @@ export function PostMetadataForm({
           vacío, se genera a partir del título; se guarda en minúsculas y sin acentos.
         </p>
         <FieldError id="slug-error" message={errors?.slug} />
+        {state?.slugConflict ? (
+          <p className="text-xs text-muted">
+            Ese slug ya pertenece a{' '}
+            <Link
+              href={`/admin/posts/${state.slugConflict.id}/edit`}
+              className="font-medium text-accent underline underline-offset-2 transition-colors hover:text-accent-strong"
+            >
+              {state.slugConflict.title}
+            </Link>
+            . Abre esa entrada para cambiarlo o elige otro slug.
+          </p>
+        ) : null}
       </div>
 
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-line pt-6">

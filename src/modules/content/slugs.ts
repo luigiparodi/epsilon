@@ -1,6 +1,42 @@
 import { MongoServerError, ObjectId, type ClientSession, type Db } from 'mongodb';
 import { getCollections } from '@/db/collections';
-import { validateSlug } from './slug';
+import { normalizeSlug, validateSlug } from './slug';
+
+export interface SlugOwner {
+  id: string;
+  title: string;
+  slug: string;
+}
+
+/**
+ * Devuelve la entrada que posee un slug actual o histórico. Se usa para que un
+ * conflicto editorial pueda enlazar a la entrada existente en lugar de dejar
+ * al administrador adivinando cuál es.
+ */
+export async function findSlugOwner(db: Db, slug: string): Promise<SlugOwner | null> {
+  const normalized = normalizeSlug(slug);
+  const { slugs, posts } = getCollections(db);
+  const slugDocument = await slugs.findOne({ slug: normalized });
+
+  if (!slugDocument) {
+    return null;
+  }
+
+  const post = await posts.findOne(
+    { _id: slugDocument.postId },
+    { projection: { title: 1, currentSlug: 1 } },
+  );
+
+  if (!post) {
+    return null;
+  }
+
+  return {
+    id: post._id.toString(),
+    title: post.title,
+    slug: post.currentSlug,
+  };
+}
 
 export type ReserveSlugResult =
   | { ok: true; slug: string }

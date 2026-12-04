@@ -19,6 +19,8 @@ export type PostMetadataFieldErrors = Partial<Record<PostMetadataField, string>>
 export interface PostMetadataState {
   fieldErrors?: PostMetadataFieldErrors;
   formError?: string;
+  /** Entrada que ya posee el slug solicitado, para enlazarla desde el error. */
+  slugConflict?: { id: string; title: string };
 }
 
 const metadataSchema = z.object({
