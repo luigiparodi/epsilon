@@ -23,7 +23,18 @@ export default defineConfig({
     baseURL,
     trace: 'on-first-retry',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    {
+      name: 'setup',
+      testMatch: /setup\.spec\.ts/,
+    },
+    {
+      name: 'chromium',
+      use: { ...devices['Desktop Chrome'] },
+      dependencies: ['setup'],
+      testIgnore: /setup\.spec\.ts/,
+    },
+  ],
   webServer: {
     command: `node --env-file-if-exists=.env tests/e2e/prepare.ts && npm run build && npm run start -- --port ${PORT}`,
     url: baseURL,

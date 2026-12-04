@@ -1,13 +1,18 @@
 import { expect, test } from '@playwright/test';
-import { E2E_ADMIN_EMAIL, E2E_ADMIN_PASSWORD, E2E_NEW_PASSWORD } from './config.ts';
+import { E2E_ADMIN_EMAIL } from './config.ts';
+import {
+  SEEDED_POSTS,
+  createDraft,
+  deleteDraft,
+  login,
+} from './support.ts';
 
-test.describe.configure({ mode: 'serial', retries: 0 });
-
-async function fillLogin(page: import('@playwright/test').Page, password: string) {
-  await page.getByLabel('Correo', { exact: true }).fill(E2E_ADMIN_EMAIL);
-  await page.getByLabel('Contraseña', { exact: true }).fill(password);
-  await page.getByRole('button', { name: 'Entrar' }).click();
-}
+/**
+ * Las pruebas que escriben comparten la misma base, así que se ejecutan en
+ * serie. Cada una inicia sesión por su cuenta y limpia lo que crea: ninguna
+ * depende de los datos que deje otra.
+ */
+test.describe.configure({ mode: 'serial' });
 
 test('todas las rutas internas responden 404 sin sesión', async ({ page }) => {
   const routes = [
@@ -28,13 +33,15 @@ test('todas las rutas internas responden 404 sin sesión', async ({ page }) => {
   }
 
   // El acceso sigue siendo público: solo se oculta el área interna.
-  const login = await page.goto('/admin/login');
-  expect(login?.status()).toBe(200);
+  const loginPage = await page.goto('/admin/login');
+  expect(loginPage?.status()).toBe(200);
 });
 
 test('las credenciales incorrectas no revelan si la cuenta existe', async ({ page }) => {
   await page.goto('/admin/login');
-  await fillLogin(page, 'clave-que-no-es');
+  await page.getByLabel('Correo', { exact: true }).fill(E2E_ADMIN_EMAIL);
+  await page.getByLabel('Contraseña', { exact: true }).fill('clave-que-no-es');
+  await page.getByRole('button', { name: 'Entrar' }).click();
   await expect(page.getByText('Correo o contraseña incorrectos.', { exact: true })).toBeVisible();
 
   await page.getByLabel('Correo', { exact: true }).fill('nadie@epsilon.test');
@@ -43,64 +50,18 @@ test('las credenciales incorrectas no revelan si la cuenta existe', async ({ pag
   await expect(page.getByText('Correo o contraseña incorrectos.', { exact: true })).toBeVisible();
 });
 
-test('el primer acceso obliga a cambiar la contraseña y luego habilita el panel', async ({
-  page,
-}) => {
-  await page.goto('/admin/login');
-  await fillLogin(page, E2E_ADMIN_PASSWORD);
-
-  await expect(page).toHaveURL(/\/admin\/change-password$/);
-  await expect(page.getByText('Estás usando la contraseña inicial.')).toBeVisible();
-
-  const cookie = (await page.context().cookies()).find((item) => item.name === 'epsilon_session');
-
-  expect(cookie, 'la cookie de sesión debe existir').toBeTruthy();
-  expect(cookie?.httpOnly).toBe(true);
-  expect(cookie?.sameSite).toBe('Lax');
-  expect(cookie?.secure).toBe(false);
-  expect(cookie?.path).toBe('/');
-
-  const remainingDays = ((cookie?.expires ?? 0) * 1000 - Date.now()) / (24 * 60 * 60 * 1_000);
-  expect(remainingDays).toBeGreaterThan(29);
-  expect(remainingDays).toBeLessThanOrEqual(30);
-
-  // El panel sigue bloqueado hasta completar el cambio.
-  await page.goto('/admin');
-  await expect(page).toHaveURL(/\/admin\/change-password$/);
-
-  await page.getByLabel('Contraseña actual', { exact: true }).fill(E2E_ADMIN_PASSWORD);
-  await page.getByLabel('Contraseña nueva', { exact: true }).fill(E2E_NEW_PASSWORD);
-  await page.getByLabel('Repetir contraseña nueva', { exact: true }).fill(E2E_NEW_PASSWORD);
-  await page.getByRole('button', { name: 'Cambiar contraseña' }).click();
-
-  await expect(page).toHaveURL(/\/admin\?cambiada=1$/);
-  await expect(page.getByText('Contraseña actualizada.', { exact: true })).toBeVisible();
-  await expect(page.getByRole('heading', { level: 1, name: 'Hola, Luigi.' })).toBeVisible();
-
-  // Al cerrar sesión, el panel vuelve a ocultarse y vuelve al acceso.
-  await page.getByRole('button', { name: 'Salir' }).click();
-  await expect(page).toHaveURL(/\/admin\/login$/);
-
-  const afterLogout = await page.goto('/admin');
-  expect(afterLogout?.status()).toBe(404);
-
-  // La contraseña nueva es la que ahora funciona.
-  await page.goto('/admin/login');
-  await fillLogin(page, E2E_NEW_PASSWORD);
-  await expect(page).toHaveURL(/\/admin$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Hola, Luigi.' })).toBeVisible();
-});
-
 test('el listado editorial muestra estados, filtros y la ficha de la entrada', async ({ page }) => {
-  await page.goto('/admin/login');
-  await fillLogin(page, E2E_NEW_PASSWORD);
-  await expect(page).toHaveURL(/\/admin$/);
+  await login(page);
 
   await page.getByRole('link', { name: 'Entradas', exact: true }).click();
   await expect(page).toHaveURL(/\/admin\/posts$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Entradas' })).toBeVisible();
-  await expect(page.getByRole('heading', { level: 2, name: 'Bienvenida a Epsilon' })).toBeVisible();
-  await expect(page.getByRole('heading', { level: 2, name: 'Borrador de ejemplo' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { level: 2, name: SEEDED_POSTS.welcome.title }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('heading', { level: 2, name: SEEDED_POSTS.draft.title }),
+  ).toBeVisible();
   await expect(page.getByText('Publicada', { exact: true })).toBeVisible();
 
   const statusFilters = page.getByRole('navigation', { name: 'Filtrar por estado' });
@@ -108,31 +69,35 @@ test('el listado editorial muestra estados, filtros y la ficha de la entrada', a
 
   await statusFilters.getByRole('link', { name: /^Borrador/ }).click();
   await expect(page).toHaveURL(/\/admin\/posts\?status=draft$/);
-  await expect(page.getByRole('heading', { level: 2, name: 'Borrador de ejemplo' })).toBeVisible();
-  await expect(page.getByRole('heading', { level: 2, name: 'Bienvenida a Epsilon' })).toHaveCount(0);
+  await expect(
+    page.getByRole('heading', { level: 2, name: SEEDED_POSTS.draft.title }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('heading', { level: 2, name: SEEDED_POSTS.welcome.title }),
+  ).toHaveCount(0);
 
   await statusFilters.getByRole('link', { name: /^Todas/ }).click();
   await expect(page).toHaveURL(/\/admin\/posts$/);
   await typeFilters.getByRole('link', { name: 'Análisis', exact: true }).click();
   await expect(page).toHaveURL(/\/admin\/posts\?type=deep_dive$/);
   await expect(
-    page.getByRole('heading', { level: 2, name: 'Arquitectura de la plataforma' }),
+    page.getByRole('heading', { level: 2, name: SEEDED_POSTS.scheduled.title }),
   ).toBeVisible();
-  await expect(page.getByRole('heading', { level: 2, name: 'Bienvenida a Epsilon' })).toHaveCount(0);
+  await expect(
+    page.getByRole('heading', { level: 2, name: SEEDED_POSTS.welcome.title }),
+  ).toHaveCount(0);
 
   await page.getByRole('link', { name: 'Abrir' }).click();
   await expect(page).toHaveURL(/\/admin\/posts\/[0-9a-f]{24}\/edit$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Editar entrada' })).toBeVisible();
   await expect(page.getByLabel('Título', { exact: true })).toHaveValue(
-    'Arquitectura de la plataforma',
+    SEEDED_POSTS.scheduled.title,
   );
   await expect(page.getByText('Ver JSON de bloques')).toBeVisible();
 });
 
 test('crea una entrada y guarda sus metadatos con validación por campo', async ({ page }) => {
-  await page.goto('/admin/login');
-  await fillLogin(page, E2E_NEW_PASSWORD);
-  await expect(page).toHaveURL(/\/admin$/);
+  await login(page);
 
   await page.goto('/admin/posts/new');
   await expect(page.getByRole('heading', { level: 1, name: 'Nueva entrada' })).toBeVisible();
@@ -149,11 +114,11 @@ test('crea una entrada y guarda sus metadatos con validación por campo', async 
 
   await expect(page.getByLabel('Slug', { exact: true })).toHaveValue('entrada-de-prueba');
 
-  await page.getByLabel('Slug', { exact: true }).fill('bienvenida-a-epsilon');
+  await page.getByLabel('Slug', { exact: true }).fill(SEEDED_POSTS.welcome.slug);
   await page.getByRole('button', { name: 'Crear borrador' }).click();
   await expect(page.getByText('Ese slug ya está en uso.')).toBeVisible();
   await expect(
-    page.getByRole('link', { name: 'Bienvenida a Epsilon', exact: true }),
+    page.getByRole('link', { name: SEEDED_POSTS.welcome.title, exact: true }),
   ).toHaveAttribute('href', /\/admin\/posts\/[0-9a-f]{24}\/edit$/);
 
   await page.getByLabel('Slug', { exact: true }).fill('entrada-de-prueba');
@@ -162,11 +127,13 @@ test('crea una entrada y guarda sus metadatos con validación por campo', async 
   await expect(page.getByText('Entrada creada como borrador.')).toBeVisible();
   await expect(page.locator('header').getByText('Borrador', { exact: true })).toBeVisible();
 
-  await page.getByLabel('Slug', { exact: true }).fill('bienvenida-a-epsilon');
+  const editPath = new URL(page.url()).pathname;
+
+  await page.getByLabel('Slug', { exact: true }).fill(SEEDED_POSTS.welcome.slug);
   await page.getByRole('button', { name: 'Guardar cambios' }).click();
   await expect(page.getByText('Ese slug ya está en uso.')).toBeVisible();
   await expect(
-    page.getByRole('link', { name: 'Bienvenida a Epsilon', exact: true }),
+    page.getByRole('link', { name: SEEDED_POSTS.welcome.title, exact: true }),
   ).toHaveAttribute('href', /\/admin\/posts\/[0-9a-f]{24}\/edit$/);
 
   await page.getByLabel('Slug', { exact: true }).fill('entrada-de-prueba');
@@ -177,20 +144,17 @@ test('crea una entrada y guarda sus metadatos con validación por campo', async 
   await expect(page.getByLabel('Título', { exact: true })).toHaveValue(
     'Entrada de prueba editada',
   );
+
+  await deleteDraft(page, editPath, 'entrada-de-prueba');
 });
 
 test('edita el contenido por bloques y lo guarda como JSON canónico', async ({ page }) => {
-  await page.goto('/admin/login');
-  await fillLogin(page, E2E_NEW_PASSWORD);
-  await expect(page).toHaveURL(/\/admin$/);
+  await login(page);
 
-  await page.goto('/admin/posts/new');
-  await page.getByLabel('Título', { exact: true }).fill('Contenido por bloques');
-  await page
-    .getByLabel('Resumen', { exact: true })
-    .fill('Una entrada para probar el editor visual de contenido.');
-  await page.getByRole('button', { name: 'Crear borrador' }).click();
-  await expect(page).toHaveURL(/\/admin\/posts\/[0-9a-f]{24}\/edit\?creada=1$/);
+  const editPath = await createDraft(page, {
+    title: 'Contenido por bloques',
+    excerpt: 'Una entrada para probar el editor visual de contenido.',
+  });
   await expect(page.getByRole('heading', { level: 2, name: 'Editor de bloques' })).toBeVisible();
 
   const paragraph = page.getByRole('textbox', { name: 'Párrafo 1' });
@@ -237,37 +201,41 @@ test('edita el contenido por bloques y lo guarda como JSON canónico', async ({ 
   await expect(page.getByRole('textbox', { name: 'Código', exact: true })).toHaveValue(
     'const a = 1;\nconst b = 2;',
   );
+
+  await deleteDraft(page, editPath, 'contenido-por-bloques');
 });
 
 test('publica y despublica una entrada desde el panel', async ({ page }) => {
-  await page.goto('/admin/login');
-  await fillLogin(page, E2E_NEW_PASSWORD);
-  await expect(page).toHaveURL(/\/admin$/);
+  await login(page);
 
-  await page.goto('/admin/posts?status=draft');
-  const item = page
-    .locator('li')
-    .filter({ has: page.getByRole('heading', { level: 2, name: 'Contenido por bloques' }) });
-  await item.getByRole('link', { name: 'Abrir' }).click();
+  const editPath = await createDraft(page, {
+    title: 'Entrada para publicar',
+    excerpt: 'Una entrada creada por la prueba de publicación.',
+  });
+
+  const paragraph = page.getByRole('textbox', { name: 'Párrafo 1' });
+  await paragraph.click();
+  await page.keyboard.type('Contenido de la entrada que se publica y se despublica.');
+  await page.getByRole('button', { name: 'Guardar contenido' }).click();
+  await expect(page).toHaveURL(/\/edit\?contenido=1$/);
+
   await expect(page.getByRole('heading', { level: 2, name: 'Estado de la entrada' })).toBeVisible();
-  const editPath = new URL(page.url()).pathname;
-
   await page.getByRole('button', { name: 'Publicar ahora' }).click();
   await expect(page).toHaveURL(/\/edit\?estado=publicada$/);
   await expect(page.getByText('Entrada publicada.', { exact: true })).toBeVisible();
   await expect(page.locator('header').getByText('Publicada', { exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Ver en el blog' })).toBeVisible();
 
-  const publicPage = await page.goto('/blog/contenido-por-bloques');
+  const publicPage = await page.goto('/blog/entrada-para-publicar');
   expect(publicPage?.status()).toBe(200);
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Contenido por bloques' }),
+    page.getByRole('heading', { level: 1, name: 'Entrada para publicar' }),
   ).toBeVisible();
 
   // La portada es estática: debe reflejar la publicación sin esperar al ISR.
   await page.goto('/');
   await expect(
-    page.getByRole('heading', { level: 3, name: 'Contenido por bloques' }),
+    page.getByRole('heading', { level: 3, name: 'Entrada para publicar' }),
   ).toBeVisible();
 
   await page.goto(editPath);
@@ -281,37 +249,19 @@ test('publica y despublica una entrada desde el panel', async ({ page }) => {
 
   await page.goto('/');
   await expect(
-    page.getByRole('heading', { level: 3, name: 'Contenido por bloques' }),
+    page.getByRole('heading', { level: 3, name: 'Entrada para publicar' }),
   ).toHaveCount(0);
 
-  await page.goto(editPath);
-  await expect(
-    page.getByRole('heading', { level: 2, name: 'Estado de la entrada' }),
-  ).toBeVisible();
-  await page.getByText('Quiero eliminar este borrador').click();
-  await page.getByRole('button', { name: 'Eliminar definitivamente' }).click();
-  await expect(page).toHaveURL(/\/admin\/posts\?eliminada=contenido-por-bloques$/);
-  await expect(page.getByText('Borrador eliminado.', { exact: false })).toBeVisible();
-  await expect(
-    page.getByRole('heading', { level: 2, name: 'Contenido por bloques' }),
-  ).toHaveCount(0);
-
-  const removed = await page.goto('/blog/contenido-por-bloques');
-  expect(removed?.status()).toBe(404);
+  await deleteDraft(page, editPath, 'entrada-para-publicar');
 });
 
 test('flujo completo: crear, publicar, renombrar y leer', async ({ page }) => {
-  await page.goto('/admin/login');
-  await fillLogin(page, E2E_NEW_PASSWORD);
-  await expect(page).toHaveURL(/\/admin$/);
+  await login(page);
 
-  await page.goto('/admin/posts/new');
-  await page.getByLabel('Título', { exact: true }).fill('Flujo completo de publicación');
-  await page
-    .getByLabel('Resumen', { exact: true })
-    .fill('Una entrada creada por la prueba de extremo a extremo.');
-  await page.getByRole('button', { name: 'Crear borrador' }).click();
-  await expect(page).toHaveURL(/\/admin\/posts\/[0-9a-f]{24}\/edit\?creada=1$/);
+  const editPath = await createDraft(page, {
+    title: 'Flujo completo de publicación',
+    excerpt: 'Una entrada creada por la prueba de extremo a extremo.',
+  });
 
   const paragraph = page.getByRole('textbox', { name: 'Párrafo 1' });
   await paragraph.click();
@@ -321,7 +271,6 @@ test('flujo completo: crear, publicar, renombrar y leer', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Publicar ahora' }).click();
   await expect(page).toHaveURL(/\/edit\?estado=publicada$/);
-  const editPath = new URL(page.url()).pathname;
 
   const publicPage = await page.goto('/blog/flujo-completo-de-publicacion');
   expect(publicPage?.status()).toBe(200);
@@ -356,11 +305,5 @@ test('flujo completo: crear, publicar, renombrar y leer', async ({ page }) => {
   const hidden = await page.goto('/blog/flujo-completo-renombrado');
   expect(hidden?.status()).toBe(404);
 
-  await page.goto(editPath);
-  await page.getByText('Quiero eliminar este borrador').click();
-  await page.getByRole('button', { name: 'Eliminar definitivamente' }).click();
-  await expect(page).toHaveURL(/\/admin\/posts\?eliminada=flujo-completo-renombrado$/);
-  await expect(
-    page.getByRole('heading', { level: 2, name: 'Flujo completo de publicación' }),
-  ).toHaveCount(0);
+  await deleteDraft(page, editPath, 'flujo-completo-renombrado');
 });
