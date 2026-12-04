@@ -247,4 +247,15 @@ test('publica y despublica una entrada desde el panel', async ({ page }) => {
   ).toBeVisible();
   await expect(page.locator('header').getByText('Borrador', { exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Ver en el blog' })).toHaveCount(0);
+
+  await page.getByText('Quiero eliminar este borrador').click();
+  await page.getByRole('button', { name: 'Eliminar definitivamente' }).click();
+  await expect(page).toHaveURL(/\/admin\/posts\?eliminada=contenido-por-bloques$/);
+  await expect(page.getByText('Borrador eliminado.', { exact: false })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { level: 2, name: 'Contenido por bloques' }),
+  ).toHaveCount(0);
+
+  const removed = await page.goto('/blog/contenido-por-bloques');
+  expect(removed?.status()).toBe(404);
 });

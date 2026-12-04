@@ -3,7 +3,7 @@ import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest';
 import { getCollections } from '@/db/collections';
 import { ensureIndexes } from '@/db/indexes';
 import { seedDatabase } from '@/db/seed';
-import { createPost, updatePostContent, updatePostMetadata } from '@/modules/content/admin-write';
+import { createPost, deleteDraftPost, updatePostContent, updatePostMetadata } from '@/modules/content/admin-write';
 import {
   describeWithDatabase,
   resetTestDatabase,
@@ -220,5 +220,73 @@ describeWithDatabase('escritura editorial', () => {
     });
 
     expect(result).toEqual({ ok: false, reason: 'not_found' });
+  });
+
+  it('elimina un borrador y todos sus slugs en la misma transacción', async () => {
+    const { posts, slugs } = getCollections(db);
+    const stored = await posts.findOne({ currentSlug: 'borrador-de-ejemplo' });
+    const postId = stored?._id ?? new ObjectId();
+
+    const renamed = await updatePostMetadata(db, {
+      postId,
+      metadata: { ...metadata, title: 'Borrador por eliminar', slug: 'borrador-por-eliminar' },
+      now,
+    });
+
+    expect(renamed.ok).toBe(true);
+    expect(await slugs.countDocuments({ postId })).toBe(2);
+
+    const result = await deleteDraftPost(db, { postId });
+
+    expect(result).toEqual({ ok: true, slug: 'borrador-por-eliminar' });
+    expect(await posts.findOne({ _id: postId })).toBeNull();
+    expect(await slugs.countDocuments({ postId })).toBe(0);
+    expect(await slugs.findOne({ slug: 'borrador-de-ejemplo' })).toBeNull();
+    expect(await slugs.findOne({ slug: 'borrador-por-eliminar' })).toBeNull();
+    expect(await slugs.countDocuments()).toBeGreaterThan(0);
+  });
+
+  it('libera el slug para que otra entrada pueda reutilizarlo', async () => {
+    const stored = await getCollections(db).posts.findOne({ currentSlug: 'borrador-de-ejemplo' });
+    const postId = stored?._id ?? new ObjectId();
+
+    expect(await deleteDraftPost(db, { postId })).toEqual({
+      ok: true,
+      slug: 'borrador-de-ejemplo',
+    });
+
+    const created = await createPost(db, {
+      authorId,
+      metadata: { ...metadata, slug: 'borrador-de-ejemplo' },
+      now,
+    });
+
+    expect(created).toEqual({
+      ok: true,
+      id: expect.any(String),
+      slug: 'borrador-de-ejemplo',
+    });
+    expect(await getCollections(db).slugs.findOne({ slug: 'borrador-de-ejemplo' })).toMatchObject(
+      { kind: 'current' },
+    );
+  });
+
+  it('se niega a eliminar una entrada que no es borrador', async () => {
+    const { posts, slugs } = getCollections(db);
+    const published = await posts.findOne({ currentSlug: 'bienvenida-a-epsilon' });
+    const postId = published?._id ?? new ObjectId();
+
+    const result = await deleteDraftPost(db, { postId });
+
+    expect(result).toEqual({ ok: false, reason: 'not_draft' });
+    expect(await posts.findOne({ _id: postId })).not.toBeNull();
+    expect(await slugs.findOne({ slug: 'bienvenida-a-epsilon' })).not.toBeNull();
+  });
+
+  it('devuelve not_found al eliminar un borrador inexistente', async () => {
+    expect(await deleteDraftPost(db, { postId: new ObjectId() })).toEqual({
+      ok: false,
+      reason: 'not_found',
+    });
   });
 });

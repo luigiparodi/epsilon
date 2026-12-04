@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { PostMetadataForm } from '@/components/admin/post-metadata-form';
 import { PostPublicationPanel } from '@/components/admin/post-publication-panel';
 import { PostStatusBadge } from '@/components/admin/post-status-badge';
+import { DeleteDraftPanel } from '@/components/admin/delete-draft-panel';
 import { PostContentEditor } from '@/components/admin/content-editor/post-content-editor';
 import { Container } from '@/components/container';
 import { Alert } from '@/components/ui/alert';
@@ -16,6 +17,7 @@ import { POST_TYPE_LABELS } from '@/modules/content/labels';
 import { countRenderableBlocks } from '@/modules/content/publication';
 import {
   archivePostAction,
+  deleteDraftPostAction,
   publishPostAction,
   restorePostAction,
   schedulePostAction,
@@ -53,6 +55,8 @@ const PUBLICATION_ERRORS: Record<string, string> = {
   fecha: 'Elige una fecha futura válida.',
   transicion: 'La entrada cambió de estado. Recarga la página e inténtalo de nuevo.',
   'no-existe': 'La entrada ya no existe.',
+  estado:
+    'Solo se pueden eliminar borradores. Despublica o restaura la entrada antes de intentarlo.',
   base: 'No pudimos cambiar el estado de la entrada. Intenta de nuevo en unos segundos.',
 };
 
@@ -190,6 +194,10 @@ export default async function EditPostPage({ params, searchParams }: PageProps) 
             restore: restorePostAction.bind(null, post.id),
           }}
         />
+
+        {post.status === 'draft' ? (
+          <DeleteDraftPanel action={deleteDraftPostAction.bind(null, post.id)} />
+        ) : null}
       </Container>
     </main>
   );

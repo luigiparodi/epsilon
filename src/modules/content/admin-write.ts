@@ -190,6 +190,51 @@ export async function updatePostContent(
   return { ok: true, blockCount: content.length };
 }
 
+export type DeleteDraftResult =
+  | { ok: true; slug: string }
+  | { ok: false; reason: 'not_found' | 'not_draft' };
+
+/**
+ * Elimina un borrador y todos sus slugs en una sola transacción. Solo los
+ * borradores se pueden eliminar: una entrada publicada, programada o archivada
+ * debe despublicarse o restaurarse primero. Al borrar, sus URL quedan libres.
+ */
+export async function deleteDraftPost(
+  db: Db,
+  input: { postId: ObjectId },
+): Promise<DeleteDraftResult> {
+  const session = db.client.startSession();
+
+  try {
+    return await session.withTransaction(async (): Promise<DeleteDraftResult> => {
+      const { posts, slugs } = getCollections(db);
+      const post = await posts.findOne({ _id: input.postId }, { session });
+
+      if (!post) {
+        return { ok: false, reason: 'not_found' };
+      }
+
+      if (post.status !== 'draft') {
+        return { ok: false, reason: 'not_draft' };
+      }
+
+      await slugs.deleteMany({ postId: input.postId }, { session });
+      const removed = await posts.deleteOne(
+        { _id: input.postId, status: 'draft' },
+        { session },
+      );
+
+      if (removed.deletedCount === 0) {
+        return { ok: false, reason: 'not_found' };
+      }
+
+      return { ok: true, slug: post.currentSlug };
+    });
+  } finally {
+    await session.endSession();
+  }
+}
+
 export type ChangePostStatusResult =
   | { ok: true; status: PostStatus; publishedAt?: Date }
   | {

@@ -7,10 +7,12 @@ import { requireAdmin } from '@/modules/auth/guard';
 import {
   changePostStatus,
   createPost,
+  deleteDraftPost,
   updatePostContent,
   updatePostMetadata,
   type ChangePostStatusResult,
   type CreatePostResult,
+  type DeleteDraftResult,
   type UpdatePostContentResult,
   type UpdatePostMetadataResult,
 } from '@/modules/content/admin-write';
@@ -235,4 +237,30 @@ export async function schedulePostAction(
   }
 
   return applyPublicationAction(postId, 'schedule', publishedAt);
+}
+
+export async function deleteDraftPostAction(postId: string): Promise<void> {
+  if (!ObjectId.isValid(postId)) {
+    redirect('/admin/posts');
+  }
+
+  await requireAdmin();
+  let result: DeleteDraftResult;
+
+  try {
+    result = await deleteDraftPost(await getDb(), {
+      postId: new ObjectId(postId),
+    });
+  } catch (error) {
+    console.error('No se pudo eliminar el borrador.', error);
+    redirect(`/admin/posts/${postId}/edit?error=base`);
+  }
+
+  if (!result.ok) {
+    redirect(
+      `/admin/posts/${postId}/edit?error=${result.reason === 'not_draft' ? 'estado' : 'no-existe'}`,
+    );
+  }
+
+  redirect(`/admin/posts?eliminada=${encodeURIComponent(result.slug)}`);
 }

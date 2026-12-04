@@ -27,6 +27,7 @@ type SearchParams = {
   status?: string | string[];
   type?: string | string[];
   page?: string | string[];
+  eliminada?: string | string[];
 };
 
 type PageProps = { searchParams: Promise<SearchParams> };
@@ -51,6 +52,9 @@ export default async function AdminPostsPage({ searchParams }: PageProps) {
   }
 
   const hasFilters = status !== 'all' || postType !== 'all';
+  const deletedSlug = Array.isArray(params.eliminada)
+    ? params.eliminada[0]
+    : params.eliminada;
 
   return (
     <main id="main">
@@ -76,6 +80,14 @@ export default async function AdminPostsPage({ searchParams }: PageProps) {
             ) : null}
           </div>
         </header>
+
+        {deletedSlug ? (
+          <div className="pb-6">
+            <Alert tone="success">
+              Borrador eliminado. El slug «{deletedSlug}» quedó libre.
+            </Alert>
+          </div>
+        ) : null}
 
         {result === null ? (
           <div className="py-10">
