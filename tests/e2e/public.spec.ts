@@ -60,6 +60,30 @@ test.describe('entornos no productivos', () => {
   });
 });
 
+test.describe('observabilidad', () => {
+  const REQUEST_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+
+  test('asigna un identificador distinto a cada petición', async ({ request }) => {
+    const first = await request.get('/');
+    const second = await request.get('/');
+
+    const firstId = first.headers()['x-request-id'];
+    const secondId = second.headers()['x-request-id'];
+
+    expect(firstId).toMatch(REQUEST_ID);
+    expect(secondId).toMatch(REQUEST_ID);
+    expect(firstId).not.toBe(secondId);
+  });
+
+  test('conserva un identificador entrante válido', async ({ request }) => {
+    const response = await request.get('/', {
+      headers: { 'x-request-id': 'prueba-12345678' },
+    });
+
+    expect(response.headers()['x-request-id']).toBe('prueba-12345678');
+  });
+});
+
 test.describe('detalle', () => {
   test('renderiza bloques, código, imagen y datos estructurados', async ({ page }) => {
     const response = await page.goto(WELCOME_PATH);
