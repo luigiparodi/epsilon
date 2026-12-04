@@ -290,3 +290,68 @@ test('publica y despublica una entrada desde el panel', async ({ page }) => {
   const removed = await page.goto('/blog/contenido-por-bloques');
   expect(removed?.status()).toBe(404);
 });
+
+test('flujo completo: crear, publicar, renombrar y leer', async ({ page }) => {
+  await page.goto('/admin/login');
+  await fillLogin(page, E2E_NEW_PASSWORD);
+  await expect(page).toHaveURL(/\/admin$/);
+
+  await page.goto('/admin/posts/new');
+  await page.getByLabel('Título', { exact: true }).fill('Flujo completo de publicación');
+  await page
+    .getByLabel('Resumen', { exact: true })
+    .fill('Una entrada creada por la prueba de extremo a extremo.');
+  await page.getByRole('button', { name: 'Crear borrador' }).click();
+  await expect(page).toHaveURL(/\/admin\/posts\/[0-9a-f]{24}\/edit\?creada=1$/);
+
+  const paragraph = page.getByRole('textbox', { name: 'Párrafo 1' });
+  await paragraph.click();
+  await page.keyboard.type('Contenido publicado por la prueba de extremo a extremo.');
+  await page.getByRole('button', { name: 'Guardar contenido' }).click();
+  await expect(page).toHaveURL(/\/edit\?contenido=1$/);
+
+  await page.getByRole('button', { name: 'Publicar ahora' }).click();
+  await expect(page).toHaveURL(/\/edit\?estado=publicada$/);
+  const editPath = new URL(page.url()).pathname;
+
+  const publicPage = await page.goto('/blog/flujo-completo-de-publicacion');
+  expect(publicPage?.status()).toBe(200);
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Flujo completo de publicación' }),
+  ).toBeVisible();
+  await expect(
+    page.getByText('Contenido publicado por la prueba de extremo a extremo.'),
+  ).toBeVisible();
+
+  await page.goto(editPath);
+  await page.getByLabel('Slug', { exact: true }).fill('flujo-completo-renombrado');
+  await page.getByRole('button', { name: 'Guardar cambios' }).click();
+  await expect(page).toHaveURL(/\/edit\?guardada=1$/);
+
+  const renamed = await page.goto('/blog/flujo-completo-renombrado');
+  expect(renamed?.status()).toBe(200);
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Flujo completo de publicación' }),
+  ).toBeVisible();
+
+  const redirect = await page.request.get('/blog/flujo-completo-de-publicacion', {
+    maxRedirects: 0,
+  });
+  expect(redirect.status()).toBe(308);
+  expect(redirect.headers()['location']).toContain('/blog/flujo-completo-renombrado');
+
+  await page.goto(editPath);
+  await page.getByRole('button', { name: 'Despublicar' }).click();
+  await expect(page).toHaveURL(/\/edit\?estado=despublicada$/);
+
+  const hidden = await page.goto('/blog/flujo-completo-renombrado');
+  expect(hidden?.status()).toBe(404);
+
+  await page.goto(editPath);
+  await page.getByText('Quiero eliminar este borrador').click();
+  await page.getByRole('button', { name: 'Eliminar definitivamente' }).click();
+  await expect(page).toHaveURL(/\/admin\/posts\?eliminada=flujo-completo-renombrado$/);
+  await expect(
+    page.getByRole('heading', { level: 2, name: 'Flujo completo de publicación' }),
+  ).toHaveCount(0);
+});
