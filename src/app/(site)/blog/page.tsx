@@ -52,36 +52,38 @@ export default async function BlogIndexPage({ searchParams }: PageProps) {
 
   return (
     <main id="main">
-      <Container className="max-w-3xl">
-        <header className="border-b border-line pt-16 pb-10 sm:pt-20">
-          <p className="text-xs tracking-[0.25em] text-accent uppercase">Archivo</p>
-          <h1 className="mt-4 text-headline text-balance">Escritos</h1>
-          <p className="mt-4 max-w-xl text-lg leading-relaxed text-muted">
+      <Container className="max-w-4xl">
+        <header className="pt-16 pb-12 sm:pt-24 sm:pb-16">
+          <p className="text-[12px] font-semibold tracking-[0.14em] text-accent uppercase">
+            Archivo
+          </p>
+          <h1 className="mt-4 text-display text-balance">Escritos</h1>
+          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted sm:text-xl">
             Notas sobre arquitectura, datos y el trabajo de construir productos que duren.
           </p>
         </header>
 
-        <section className="py-10">
+        <section className="pb-16">
           {posts === null ? (
-            <p className="border-y border-line py-10 text-sm text-muted">
+            <p className="rounded-panel bg-surface-raised px-6 py-8 text-[15px] text-muted shadow-card ring-1 ring-black/[0.04]">
               Las entradas no están disponibles en este momento. Vuelve en unos minutos.
             </p>
           ) : posts.total === 0 ? (
-            <div className="border-y border-line py-10 text-sm text-muted">
+            <div className="rounded-panel bg-surface-raised px-6 py-8 text-[15px] text-muted shadow-card ring-1 ring-black/[0.04]">
               <p>Todavía no hay entradas publicadas. La primera está en camino.</p>
               <Link
                 href="/"
-                className="mt-4 inline-block text-xs tracking-widest text-accent uppercase hover:text-accent-strong"
+                className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-accent hover:text-accent-strong"
               >
                 ← Volver a la portada
               </Link>
             </div>
           ) : posts.items.length === 0 ? (
-            <div className="border-y border-line py-10 text-sm text-muted">
+            <div className="rounded-panel bg-surface-raised px-6 py-8 text-[15px] text-muted shadow-card ring-1 ring-black/[0.04]">
               <p>Esta página no tiene entradas.</p>
               <Link
                 href="/blog"
-                className="mt-4 inline-block text-xs tracking-widest text-accent uppercase hover:text-accent-strong"
+                className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-accent hover:text-accent-strong"
               >
                 ← Volver al inicio del archivo
               </Link>
@@ -89,7 +91,7 @@ export default async function BlogIndexPage({ searchParams }: PageProps) {
           ) : (
             <>
               <div className="mb-6 flex items-baseline justify-between gap-4">
-                <p className="text-xs tracking-widest text-muted uppercase">
+                <p className="text-[13px] text-muted uppercase tabular-nums">
                   {posts.total} {posts.total === 1 ? 'entrada' : 'entradas'}
                 </p>
               </div>

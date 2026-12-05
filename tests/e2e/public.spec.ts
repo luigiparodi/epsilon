@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 const WELCOME_PATH = '/blog/bienvenida-a-epsilon';
 
 test.describe('portada', () => {
-  test('presenta el sitio y enlaza a la entrada publicada', async ({ page }) => {
+  test('presenta el sitio y destaca la nota publicada', async ({ page }) => {
     const response = await page.goto('/');
 
     expect(response?.status()).toBe(200);
@@ -13,12 +13,32 @@ test.describe('portada', () => {
         name: 'Software, producto y las decisiones que los sostienen.',
       }),
     ).toBeVisible();
-    await expect(page.getByRole('heading', { level: 2, name: 'Últimas entradas' })).toBeVisible();
+    // Otra prueba puede cambiar la marca de portada en paralelo; la entrada
+    // aparece igualmente en el hero o en la lista de últimas notas.
+    await expect(page.getByText(/La (nota de la semana|última nota)/)).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: 'Últimas notas' })).toBeVisible();
     await expect(page.getByRole('link', { name: /Bienvenida a Epsilon/ })).toHaveAttribute(
       'href',
       WELCOME_PATH,
     );
-    await expect(page.getByRole('link', { name: /Ver todas las entradas/ })).toHaveAttribute(
+    await expect(page.getByRole('link', { name: /Ver todas las notas/ })).toHaveAttribute(
+      'href',
+      '/blog',
+    );
+  });
+
+  test('presenta la página sobre Epsilon', async ({ page }) => {
+    const response = await page.goto('/about');
+
+    expect(response?.status()).toBe(200);
+    await expect(
+      page.getByRole('heading', {
+        level: 1,
+        name: 'Un cuaderno sobre cómo se construyen las cosas.',
+      }),
+    ).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: 'Qué es Epsilon' })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Explorar escritos/ })).toHaveAttribute(
       'href',
       '/blog',
     );

@@ -4,22 +4,22 @@ import { SessionNav } from '@/components/session-nav';
 
 const NAV_LINKS = [
   { href: '/blog', label: 'Escritos' },
-  { href: '/#sobre', label: 'Sobre' },
+  { href: '/about', label: 'Sobre' },
 ] as const;
 
 export function SiteHeader() {
   return (
-    <header className="border-b border-line">
-      <Container className="flex h-16 items-center justify-between gap-6">
+    <header className="sticky top-0 z-40 border-b border-black/[0.06] bg-white/80 backdrop-blur-xl">
+      <Container className="flex h-14 items-center justify-between gap-6">
         <Link
           href="/"
-          className="text-xl font-semibold tracking-tight transition-colors hover:text-accent"
+          className="text-[19px] font-semibold tracking-[-0.02em] transition-colors hover:text-accent"
         >
           Epsilon<span className="text-accent">.</span>
         </Link>
 
         <nav aria-label="Principal">
-          <ul className="flex items-center gap-4 text-sm sm:gap-7">
+          <ul className="flex items-center gap-5 text-[13px] sm:gap-8">
             {NAV_LINKS.map((link) => (
               <li key={link.href}>
                 <Link

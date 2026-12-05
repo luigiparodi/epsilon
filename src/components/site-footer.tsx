@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Container } from '@/components/container';
+import { SITE_AUTHOR } from '@/lib/site';
 
 function GitHubIcon() {
   return (
@@ -13,21 +14,57 @@ export function SiteFooter() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="mt-24 border-t border-line py-8">
-      <Container className="flex flex-col gap-2 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
-        <p>© {year} Epsilon</p>
-        <p className="flex items-center gap-2">
-          Hecho por Luigi Parodi
-          <Link
-            href="https://github.com/luigiparodi"
-            target="_blank"
-            rel="noreferrer"
-            aria-label="GitHub de Luigi Parodi"
-            className="text-muted transition-colors hover:text-ink"
-          >
-            <GitHubIcon />
-          </Link>
-        </p>
+    <footer className="mt-24 border-t border-black/[0.06] bg-white">
+      <Container className="py-12">
+        <div className="flex flex-col gap-8 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <Link
+              href="/"
+              className="text-[19px] font-semibold tracking-[-0.02em] transition-colors hover:text-accent"
+            >
+              Epsilon<span className="text-accent">.</span>
+            </Link>
+            <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted">
+              Software, producto y las decisiones que los sostienen.
+            </p>
+          </div>
+
+          <nav aria-label="Pie de página">
+            <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
+              <li>
+                <Link href="/blog" className="transition-colors hover:text-ink">
+                  Escritos
+                </Link>
+              </li>
+              <li>
+                <Link href="/about" className="transition-colors hover:text-ink">
+                  Sobre Epsilon
+                </Link>
+              </li>
+              <li>
+                <Link href="/admin/login" className="transition-colors hover:text-ink">
+                  Acceder
+                </Link>
+              </li>
+            </ul>
+          </nav>
+        </div>
+
+        <div className="mt-10 flex flex-col gap-3 border-t border-line pt-6 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
+          <p>© {year} Epsilon</p>
+          <p className="flex items-center gap-2">
+            Hecho por {SITE_AUTHOR}
+            <Link
+              href="https://github.com/luigiparodi"
+              target="_blank"
+              rel="noreferrer"
+              aria-label={`GitHub de ${SITE_AUTHOR}`}
+              className="text-muted transition-colors hover:text-ink"
+            >
+              <GitHubIcon />
+            </Link>
+          </p>
+        </div>
       </Container>
     </footer>
   );

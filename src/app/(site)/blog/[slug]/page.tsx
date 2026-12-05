@@ -7,7 +7,7 @@ import { JsonLd } from '@/components/json-ld';
 import { getDb } from '@/db/client';
 import { getEnv } from '@/lib/env';
 import { formatDate } from '@/lib/format';
-import { getSiteUrl } from '@/lib/site';
+import { getSiteUrl, SITE_AUTHOR } from '@/lib/site';
 import { POST_TYPE_LABELS } from '@/modules/content/labels';
 import { findVisiblePostBySlug } from '@/modules/content/repository';
 import { buildArticleJsonLd } from '@/modules/content/seo';
@@ -67,10 +67,10 @@ export default async function PostPage({ params }: PageProps) {
   return (
     <main id="main">
       <Container className="max-w-3xl">
-        <article className="pt-12 pb-4 sm:pt-16">
+        <article className="pt-12 pb-8 sm:pt-20">
           <Link
             href="/blog"
-            className="group inline-flex items-center gap-2 text-xs tracking-widest text-muted uppercase transition-colors hover:text-accent"
+            className="group inline-flex items-center gap-2 text-[13px] font-medium text-accent transition-colors hover:text-accent-strong"
           >
             <span aria-hidden className="transition-transform group-hover:-translate-x-0.5">
               ←
@@ -78,12 +78,12 @@ export default async function PostPage({ params }: PageProps) {
             Escritos
           </Link>
 
-          <div className="mt-10 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs tracking-widest uppercase">
-            <span className="text-accent">{POST_TYPE_LABELS[post.postType]}</span>
+          <div className="mt-10 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] tracking-[0.12em] uppercase">
+            <span className="font-semibold text-accent">{POST_TYPE_LABELS[post.postType]}</span>
             {post.publishedAt ? (
               <>
                 <span aria-hidden className="text-line-strong">
-                  /
+                  ·
                 </span>
                 <time dateTime={post.publishedAt.toISOString()} className="text-muted">
                   {formatDate(post.publishedAt, SITE_TIMEZONE)}
@@ -94,11 +94,23 @@ export default async function PostPage({ params }: PageProps) {
 
           <h1 className="mt-4 text-headline text-balance">{post.title}</h1>
 
-          <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">{post.excerpt}</p>
+          <p className="mt-5 max-w-2xl text-xl leading-relaxed text-muted">{post.excerpt}</p>
 
-          <div className="mt-10 flex flex-col gap-6 border-t border-line pt-10">
+          <p className="mt-6 text-sm text-muted">Por {SITE_AUTHOR}</p>
+
+          <div className="mt-10 flex max-w-2xl flex-col gap-6 border-t border-line pt-10">
             <ContentBlocks blocks={post.content} schemaVersion={post.contentSchemaVersion} />
           </div>
+
+          <footer className="mt-14 border-t border-line pt-8">
+            <Link
+              href="/blog"
+              className="inline-flex items-center gap-2 text-sm font-medium text-accent transition-colors hover:text-accent-strong"
+            >
+              <span aria-hidden>←</span>
+              Volver a escritos
+            </Link>
+          </footer>
         </article>
         <JsonLd data={jsonLd} />
       </Container>

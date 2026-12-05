@@ -65,7 +65,7 @@ export function SessionNav() {
     return (
       <li>
         <Link href="/admin/login" className={LINK_CLASS}>
-          Entrar
+          Ingresar
         </Link>
       </li>
     );

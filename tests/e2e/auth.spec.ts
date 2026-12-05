@@ -96,6 +96,33 @@ test('el listado editorial muestra estados, filtros y la ficha de la entrada', a
   await expect(page.getByText('Ver JSON de bloques')).toBeVisible();
 });
 
+test('destaca una entrada en la portada y la quita', async ({ page }) => {
+  await login(page);
+
+  await page.getByRole('link', { name: 'Entradas', exact: true }).click();
+  await page.getByRole('link', { name: SEEDED_POSTS.welcome.title, exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Editar entrada' })).toBeVisible();
+
+  const editPath = new URL(page.url()).pathname;
+  const panel = page.locator('section').filter({
+    has: page.getByRole('heading', { level: 2, name: 'Nota destacada' }),
+  });
+
+  await expect(panel.getByText('En portada')).toBeVisible();
+  await panel.getByRole('button', { name: 'Quitar de la portada' }).click();
+  await expect(page.getByText('La entrada dejó de estar destacada.')).toBeVisible();
+
+  await page.goto(editPath);
+  await page.getByRole('button', { name: 'Destacar en la portada' }).click();
+  await expect(page.getByText('Entrada destacada en la portada.')).toBeVisible();
+
+  await page.goto('/');
+  await expect(page.getByText('La nota de la semana')).toBeVisible();
+  await expect(
+    page.getByRole('heading', { level: 2, name: SEEDED_POSTS.welcome.title }),
+  ).toBeVisible();
+});
+
 test('crea una entrada y guarda sus metadatos con validación por campo', async ({ page }) => {
   await login(page);
 

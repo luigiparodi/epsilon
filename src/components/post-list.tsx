@@ -15,32 +15,39 @@ export function PostList({
   const Heading = titleLevel === 2 ? 'h2' : 'h3';
 
   return (
-    <ul className="border-t border-line">
+    <ul className="overflow-hidden rounded-panel bg-surface-raised shadow-card ring-1 ring-black/[0.04]">
       {posts.map((post) => (
-        <li key={post.id.toString()} className="border-b border-line">
+        <li key={post.id.toString()} className="border-b border-line last:border-b-0">
           <Link
             href={`/blog/${post.slug}`}
-            className="group grid gap-2 py-7 sm:grid-cols-[8.5rem_1fr] sm:gap-10"
+            className="group grid gap-4 px-6 py-6 transition-colors hover:bg-surface sm:grid-cols-[9rem_1fr_auto] sm:items-center sm:gap-8 sm:px-8 sm:py-7"
           >
-            <div className="flex items-center gap-3 text-xs text-muted sm:flex-col sm:items-start sm:gap-1">
+            <div className="flex items-center gap-3 text-[12px] text-muted sm:flex-col sm:items-start sm:gap-1">
               {post.publishedAt ? (
                 <time dateTime={post.publishedAt.toISOString()}>
                   {formatDate(post.publishedAt, timeZone)}
                 </time>
               ) : null}
-              <span className="tracking-widest text-accent uppercase">
+              <span className="tracking-[0.12em] text-accent uppercase">
                 {POST_TYPE_LABELS[post.postType]}
               </span>
             </div>
 
             <div>
-              <Heading className="text-xl tracking-tight text-balance transition-colors group-hover:text-accent sm:text-2xl">
+              <Heading className="text-xl font-semibold tracking-[-0.02em] text-balance transition-colors group-hover:text-accent sm:text-[1.4rem]">
                 {post.title}
               </Heading>
-              <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-muted">
+              <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted">
                 {post.excerpt}
               </p>
             </div>
+
+            <span
+              aria-hidden
+              className="hidden size-9 items-center justify-center rounded-full bg-surface text-[15px] text-muted transition-colors group-hover:bg-accent group-hover:text-white sm:flex"
+            >
+              →
+            </span>
           </Link>
         </li>
       ))}
