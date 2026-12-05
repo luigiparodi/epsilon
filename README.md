@@ -34,12 +34,16 @@ npm run dev        # http://localhost:3000
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript sin emitir |
 | `npm test` | Pruebas con Vitest |
-| `npm run test:e2e` | Playwright y axe contra un build de producciA3n en el puerto 3100 |
+| `npm run test:e2e` | Playwright y axe contra un build de producción en el puerto 3100 |
+| `npm run test:lighthouse` | Lighthouse CI con presupuestos de rendimiento |
 | `npm run db:check` | Verifica la conexión con MongoDB |
 | `npm run db:seed` | Carga la semilla idempotente |
 
 Las pruebas de integración solo se ejecutan si `MONGODB_TEST_URI` apunta a una base aislada;
 en caso contrario se omiten.
+
+`npm run test:lighthouse` necesita un build previo y la base sembrada. Usa Chrome instalado o la
+ruta indicada en `CHROME_PATH`; audita `/`, `/blog` y el detalle de la entrada de bienvenida.
 
 ## Operación
 
