@@ -41,6 +41,12 @@ npm run dev        # http://localhost:3000
 Las pruebas de integración solo se ejecutan si `MONGODB_TEST_URI` apunta a una base aislada;
 en caso contrario se omiten.
 
+## Operación
+
+El [runbook](docs/runbook.md) describe el despliegue, la reversión, el tratamiento de una migración
+fallida y la rotación de credenciales. `/api/health` devuelve la versión y el commit del despliegue
+activo.
+
 ## Estructura
 
 El código, las carpetas y las rutas usan inglés. Los textos visibles para las
