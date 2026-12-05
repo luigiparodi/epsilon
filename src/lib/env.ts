@@ -19,6 +19,10 @@ const baseSchema = z.object({
   // Sin valores por defecto: la identidad del administrador solo vive en el entorno.
   ADMIN_EMAIL: z.preprocess(emptyToUndefined, z.string().email().optional()),
   ADMIN_PASSWORD: z.preprocess(emptyToUndefined, z.string().optional()),
+  // Sentry es opcional: sin DSN el SDK queda desactivado y no envía nada.
+  SENTRY_DSN: z.preprocess(emptyToUndefined, z.string().url().optional()),
+  SENTRY_ENVIRONMENT: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
+  SENTRY_RELEASE: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
 });
 
 export const envSchema = baseSchema.superRefine((value, ctx) => {

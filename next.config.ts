@@ -1,3 +1,4 @@
+import { withSentryConfig } from '@sentry/nextjs/config';
 import type { NextConfig } from 'next';
 
 /** Preview y desarrollo nunca deben indexarse. */
@@ -21,4 +22,14 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+/**
+ * Sentry solo en servidor. La subida de mapas de fuente se activa cuando hay
+ * `SENTRY_AUTH_TOKEN`; sin él, el build no intenta contactar con Sentry.
+ */
+export default withSentryConfig(nextConfig, {
+  silent: true,
+  telemetry: false,
+  sourcemaps: { disable: !process.env.SENTRY_AUTH_TOKEN },
+  release: { inject: false },
+  widenClientFileUpload: false,
+});

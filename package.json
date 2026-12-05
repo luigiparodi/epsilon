@@ -20,6 +20,7 @@
   },
   "dependencies": {
     "@node-rs/argon2": "2.2.2",
+    "@sentry/nextjs": "^11.23.0",
     "@tiptap/extension-link": "^3.35.1",
     "@tiptap/extension-placeholder": "^3.35.1",
     "@tiptap/react": "^3.35.1",
