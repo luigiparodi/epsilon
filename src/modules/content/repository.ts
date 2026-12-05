@@ -8,6 +8,7 @@ export interface PostSummary {
   excerpt: string;
   postType: PostType;
   status: PostStatus;
+  featured: boolean;
   publishedAt?: Date;
 }
 
@@ -66,6 +67,7 @@ function toSummary(post: PostDoc): PostSummary {
     excerpt: post.excerpt,
     postType: post.postType,
     status: post.status,
+    featured: post.featured === true,
     publishedAt: post.publishedAt,
   };
 }
@@ -102,6 +104,59 @@ export async function listVisiblePosts(db: Db, options: ListOptions = {}): Promi
     pageSize,
     total,
     totalPages: Math.ceil(total / pageSize),
+  };
+}
+
+export interface HomepagePosts {
+  /** Entrada que ocupa el hero; puede ser la última si no hay ninguna destacada. */
+  featured: PostSummary | null;
+  /** Verdadero si la entrada del hero se marcó explícitamente como destacada. */
+  explicit: boolean;
+  /** Hasta cinco entradas recientes, sin repetir la del hero. */
+  latest: PostSummary[];
+  total: number;
+}
+
+export const HOMEPAGE_LATEST = 5;
+
+/**
+ * La portada muestra una sola entrada destacada. Si nadie la marcó, cae en la
+ * última publicada para que el hero nunca quede vacío con contenido disponible.
+ */
+export async function findFeaturedVisiblePost(
+  db: Db,
+  now: Date = new Date(),
+): Promise<PostSummary | null> {
+  const { posts } = getCollections(db);
+  const post = await posts.findOne(
+    { ...visibleFilter(now), featured: true },
+    { sort: { publishedAt: -1 } },
+  );
+
+  return post ? toSummary(post) : null;
+}
+
+export async function loadHomepagePosts(
+  db: Db,
+  now: Date = new Date(),
+): Promise<HomepagePosts> {
+  const [featured, list] = await Promise.all([
+    findFeaturedVisiblePost(db, now),
+    listVisiblePosts(db, { page: 1, pageSize: HOMEPAGE_LATEST + 1, now }),
+  ]);
+
+  const hero = featured ?? list.items[0] ?? null;
+  const latest = hero
+    ? list.items
+        .filter((item) => item.id.toString() !== hero.id.toString())
+        .slice(0, HOMEPAGE_LATEST)
+    : [];
+
+  return {
+    featured: hero,
+    explicit: featured !== null,
+    latest,
+    total: list.total,
   };
 }
 

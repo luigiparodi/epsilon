@@ -13,6 +13,7 @@ const post: PostDetail = {
   excerpt: 'Qué es este sitio y qué vas a encontrar.',
   postType: 'article',
   status: 'published',
+  featured: true,
   publishedAt: published,
   updatedAt: updated,
   content: [],

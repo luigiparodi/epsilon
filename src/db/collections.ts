@@ -56,6 +56,8 @@ export interface PostDoc {
   excerpt: string;
   postType: PostType;
   status: PostStatus;
+  /** Solo una entrada visible puede estar destacada en la portada. */
+  featured?: boolean;
   /** Bloques del dominio; el esquema discriminado llega en la fase 2. */
   content: unknown[];
   contentSchemaVersion: number;

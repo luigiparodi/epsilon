@@ -29,6 +29,7 @@ interface SeedPost {
   excerpt: string;
   postType: PostType;
   status: PostStatus;
+  featured?: boolean;
   publishedAtOffsetDays?: number;
   contentSchemaVersion?: number;
   content: unknown[];
@@ -192,6 +193,7 @@ const SEED_POSTS: readonly SeedPost[] = [
     excerpt: 'Qué es este sitio, qué vas a encontrar y por qué existe.',
     postType: 'article',
     status: 'published',
+    featured: true,
     publishedAtOffsetDays: -30,
     contentSchemaVersion: RICH_CONTENT_SCHEMA_VERSION,
     content: WELCOME_CONTENT,
@@ -298,6 +300,7 @@ export async function seedDatabase(db: Db, options: SeedOptions): Promise<SeedRe
       excerpt: seedPost.excerpt,
       postType: seedPost.postType,
       status: seedPost.status,
+      ...(seedPost.featured ? { featured: true } : {}),
       content: seedPost.content,
       contentSchemaVersion,
       ...(publishedAt ? { publishedAt } : {}),

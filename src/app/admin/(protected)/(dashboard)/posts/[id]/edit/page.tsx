@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { PostMetadataForm } from '@/components/admin/post-metadata-form';
 import { PostPublicationPanel } from '@/components/admin/post-publication-panel';
+import { FeaturedPostPanel } from '@/components/admin/featured-post-panel';
 import { PostStatusBadge } from '@/components/admin/post-status-badge';
 import { DeleteDraftPanel } from '@/components/admin/delete-draft-panel';
 import { PostContentEditor } from '@/components/admin/content-editor/post-content-editor';
@@ -21,6 +22,7 @@ import {
   publishPostAction,
   restorePostAction,
   schedulePostAction,
+  setFeaturedPostAction,
   unpublishPostAction,
   updatePostContentAction,
   updatePostMetadataAction,
@@ -38,6 +40,7 @@ type PageProps = {
     guardada?: string;
     contenido?: string;
     estado?: string;
+    portada?: string;
     error?: string;
   }>;
 };
@@ -50,6 +53,11 @@ const PUBLICATION_MESSAGES: Record<string, string> = {
   restaurada: 'Entrada restaurada como borrador.',
 };
 
+const FEATURED_MESSAGES: Record<string, string> = {
+  destacada: 'Entrada destacada en la portada.',
+  quitada: 'La entrada dejó de estar destacada.',
+};
+
 const PUBLICATION_ERRORS: Record<string, string> = {
   contenido: 'Agrega al menos un bloque de contenido antes de publicar o programar la entrada.',
   fecha: 'Elige una fecha futura válida.',
@@ -58,6 +66,10 @@ const PUBLICATION_ERRORS: Record<string, string> = {
   estado:
     'Solo se pueden eliminar borradores. Despublica o restaura la entrada antes de intentarlo.',
   base: 'No pudimos cambiar el estado de la entrada. Intenta de nuevo en unos segundos.',
+  'portada-visible':
+    'Solo una entrada visible en el blog puede destacarse. Publica la entrada o espera a su fecha.',
+  'portada-base':
+    'No pudimos cambiar la nota destacada. Intenta de nuevo en unos segundos.',
 };
 
 export default async function EditPostPage({ params, searchParams }: PageProps) {
@@ -72,6 +84,7 @@ export default async function EditPostPage({ params, searchParams }: PageProps) 
   const editable = editableBlocksFromContent(post.content, post.contentSchemaVersion);
   const publishableBlocks = countRenderableBlocks(post.content, post.contentSchemaVersion);
   const publicationSuccess = query.estado ? PUBLICATION_MESSAGES[query.estado] : undefined;
+  const featuredSuccess = query.portada ? FEATURED_MESSAGES[query.portada] : undefined;
   const publicationError = query.error ? PUBLICATION_ERRORS[query.error] : undefined;
 
   return (
@@ -88,6 +101,11 @@ export default async function EditPostPage({ params, searchParams }: PageProps) 
           <p className="text-[13px] font-medium text-accent">Panel editorial</p>
           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 text-[12px] text-muted">
             <PostStatusBadge status={post.status} />
+            {post.featured ? (
+              <span className="inline-flex items-center rounded-full bg-accent-soft px-2.5 py-1 text-[11px] font-medium text-accent">
+                En portada
+              </span>
+            ) : null}
             <span className="font-medium text-accent">
               {POST_TYPE_LABELS[post.postType]}
             </span>
@@ -120,6 +138,12 @@ export default async function EditPostPage({ params, searchParams }: PageProps) 
         {publicationSuccess ? (
           <div className="mt-6">
             <Alert tone="success">{publicationSuccess}</Alert>
+          </div>
+        ) : null}
+
+        {featuredSuccess ? (
+          <div className="mt-6">
+            <Alert tone="success">{featuredSuccess}</Alert>
           </div>
         ) : null}
 
@@ -193,6 +217,13 @@ export default async function EditPostPage({ params, searchParams }: PageProps) 
             archive: archivePostAction.bind(null, post.id),
             restore: restorePostAction.bind(null, post.id),
           }}
+        />
+
+        <FeaturedPostPanel
+          featured={post.featured}
+          status={post.status}
+          publishedAt={post.publishedAt}
+          action={setFeaturedPostAction.bind(null, post.id, !post.featured)}
         />
 
         {post.status === 'draft' ? (

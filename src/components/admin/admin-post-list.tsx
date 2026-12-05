@@ -24,6 +24,11 @@ export function AdminPostList({
           <div>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[12px] text-muted">
               <PostStatusBadge status={post.status} />
+              {post.featured ? (
+                <span className="inline-flex items-center rounded-full bg-accent-soft px-2.5 py-1 text-[11px] font-medium text-accent">
+                  En portada
+                </span>
+              ) : null}
               <span className="font-medium text-accent">
                 {POST_TYPE_LABELS[post.postType]}
               </span>

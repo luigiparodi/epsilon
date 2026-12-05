@@ -69,8 +69,10 @@ describeWithDatabase('seedDatabase', () => {
 
     expect(published?.publishedAt).toBeInstanceOf(Date);
     expect(published?.publishedAt?.getTime()).toBeLessThan(now.getTime());
+    expect(published?.featured).toBe(true);
     expect(published?.contentSchemaVersion).toBe(2);
     expect(scheduled?.publishedAt?.getTime()).toBeGreaterThan(now.getTime());
+    expect(scheduled?.featured).toBeUndefined();
     expect(scheduled?.contentSchemaVersion).toBe(1);
     expect(draft?.publishedAt).toBeUndefined();
 

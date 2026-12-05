@@ -8,11 +8,13 @@ import {
   changePostStatus,
   createPost,
   deleteDraftPost,
+  setFeaturedPost,
   updatePostContent,
   updatePostMetadata,
   type ChangePostStatusResult,
   type CreatePostResult,
   type DeleteDraftResult,
+  type SetFeaturedPostResult,
   type UpdatePostContentResult,
   type UpdatePostMetadataResult,
 } from '@/modules/content/admin-write';
@@ -251,6 +253,39 @@ export async function schedulePostAction(
   }
 
   return applyPublicationAction(postId, 'schedule', publishedAt);
+}
+
+export async function setFeaturedPostAction(
+  postId: string,
+  featured: boolean,
+): Promise<void> {
+  if (!ObjectId.isValid(postId)) {
+    redirect('/admin/posts');
+  }
+
+  await requireAdmin();
+  let result: SetFeaturedPostResult;
+
+  try {
+    result = await setFeaturedPost(await getDb(), {
+      postId: new ObjectId(postId),
+      featured,
+    });
+  } catch (error) {
+    console.error('No se pudo cambiar la nota destacada.', error);
+    redirect(`/admin/posts/${postId}/edit?error=portada-base`);
+  }
+
+  if (!result.ok) {
+    redirect(
+      `/admin/posts/${postId}/edit?error=${
+        result.reason === 'not_visible' ? 'portada-visible' : 'no-existe'
+      }`,
+    );
+  }
+
+  revalidatePublicContent();
+  redirect(`/admin/posts/${postId}/edit?portada=${result.featured ? 'destacada' : 'quitada'}`);
 }
 
 export async function deleteDraftPostAction(postId: string): Promise<void> {

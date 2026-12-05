@@ -2,8 +2,10 @@ import { ObjectId } from 'mongodb';
 import { unstable_cache } from 'next/cache';
 import { getDb } from '@/db/client';
 import {
+  loadHomepagePosts,
   listVisiblePosts,
   listVisibleSitemapEntries,
+  type HomepagePosts,
   type PaginatedPosts,
   type PostSummary,
   type SitemapEntry,
@@ -22,11 +24,34 @@ type CachedSummary = Omit<PostSummary, 'id' | 'publishedAt'> & {
 
 type CachedPosts = Omit<PaginatedPosts, 'items'> & { items: CachedSummary[] };
 
+type CachedHomepage = {
+  featured: CachedSummary | null;
+  explicit: boolean;
+  latest: CachedSummary[];
+  total: number;
+};
+
 type CachedSitemapEntry = {
   slug: string;
   updatedAt: string;
   publishedAt?: string;
 };
+
+function serializeSummary(item: PostSummary): CachedSummary {
+  return {
+    ...item,
+    id: item.id.toString(),
+    publishedAt: item.publishedAt?.toISOString(),
+  };
+}
+
+function deserializeSummary(item: CachedSummary): PostSummary {
+  return {
+    ...item,
+    id: new ObjectId(item.id),
+    publishedAt: item.publishedAt ? new Date(item.publishedAt) : undefined,
+  };
+}
 
 const cachedVisiblePosts = unstable_cache(
   async (page: number, pageSize: number): Promise<CachedPosts> => {
@@ -34,11 +59,7 @@ const cachedVisiblePosts = unstable_cache(
 
     return {
       ...result,
-      items: result.items.map((item) => ({
-        ...item,
-        id: item.id.toString(),
-        publishedAt: item.publishedAt?.toISOString(),
-      })),
+      items: result.items.map(serializeSummary),
     };
   },
   ['visible-posts'],
@@ -50,11 +71,33 @@ export async function getVisiblePosts(page: number, pageSize: number): Promise<P
 
   return {
     ...result,
-    items: result.items.map((item) => ({
-      ...item,
-      id: new ObjectId(item.id),
-      publishedAt: item.publishedAt ? new Date(item.publishedAt) : undefined,
-    })),
+    items: result.items.map(deserializeSummary),
+  };
+}
+
+const cachedHomepagePosts = unstable_cache(
+  async (): Promise<CachedHomepage> => {
+    const result = await loadHomepagePosts(await getDb());
+
+    return {
+      featured: result.featured ? serializeSummary(result.featured) : null,
+      explicit: result.explicit,
+      latest: result.latest.map(serializeSummary),
+      total: result.total,
+    };
+  },
+  ['homepage-posts'],
+  { tags: [POSTS_CACHE_TAG], revalidate: 60 },
+);
+
+export async function getHomepagePosts(): Promise<HomepagePosts> {
+  const result = await cachedHomepagePosts();
+
+  return {
+    featured: result.featured ? deserializeSummary(result.featured) : null,
+    explicit: result.explicit,
+    latest: result.latest.map(deserializeSummary),
+    total: result.total,
   };
 }
 

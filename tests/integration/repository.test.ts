@@ -1,6 +1,6 @@
 import type { Db } from 'mongodb';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { findVisiblePostBySlug, listVisiblePosts, listVisibleSitemapEntries } from '@/modules/content/repository';
+import { findVisiblePostBySlug, listVisiblePosts, listVisibleSitemapEntries, findFeaturedVisiblePost, loadHomepagePosts } from '@/modules/content/repository';
 import { seedDatabase } from '@/db/seed';
 import {
   describeWithDatabase,
@@ -71,6 +71,59 @@ describeWithDatabase('repositorio de contenido', () => {
       expect(result.items).toEqual([]);
       expect(result.page).toBe(9);
       expect(result.total).toBe(1);
+    });
+  });
+
+  describe('findFeaturedVisiblePost y portada', () => {
+    it('devuelve la entrada destacada visible y no repite el hero en la lista', async () => {
+      const featured = await findFeaturedVisiblePost(db, now);
+
+      expect(featured?.slug).toBe('bienvenida-a-epsilon');
+      expect(featured?.featured).toBe(true);
+
+      const homepage = await loadHomepagePosts(db, now);
+
+      expect(homepage.explicit).toBe(true);
+      expect(homepage.featured?.slug).toBe('bienvenida-a-epsilon');
+      expect(homepage.latest).toEqual([]);
+      expect(homepage.total).toBe(1);
+    });
+
+    it('incluye las demás visibles en la lista de últimas notas', async () => {
+      const homepage = await loadHomepagePosts(db, inThreeDays);
+
+      expect(homepage.featured?.slug).toBe('bienvenida-a-epsilon');
+      expect(homepage.latest.map((item) => item.slug)).toEqual([
+        'arquitectura-de-la-plataforma',
+      ]);
+      expect(homepage.total).toBe(2);
+    });
+
+    it('permite destacar una entrada más reciente y quitar la anterior', async () => {
+      await db
+        .collection('posts')
+        .updateOne({ currentSlug: 'arquitectura-de-la-plataforma' }, { $set: { featured: true } });
+      await db
+        .collection('posts')
+        .updateOne({ currentSlug: 'bienvenida-a-epsilon' }, { $unset: { featured: '' } });
+
+      const homepage = await loadHomepagePosts(db, inThreeDays);
+
+      expect(homepage.explicit).toBe(true);
+      expect(homepage.featured?.slug).toBe('arquitectura-de-la-plataforma');
+      expect(homepage.latest.map((item) => item.slug)).toEqual(['bienvenida-a-epsilon']);
+    });
+
+    it('cae en la última publicada cuando no hay ninguna destacada', async () => {
+      await db
+        .collection('posts')
+        .updateMany({ featured: true }, { $unset: { featured: '' } });
+
+      const homepage = await loadHomepagePosts(db, inThreeDays);
+
+      expect(homepage.explicit).toBe(false);
+      expect(homepage.featured?.slug).toBe('arquitectura-de-la-plataforma');
+      expect(homepage.latest.map((item) => item.slug)).toEqual(['bienvenida-a-epsilon']);
     });
   });
 

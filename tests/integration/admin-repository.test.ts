@@ -41,6 +41,9 @@ describeWithDatabase('repositorio editorial', () => {
       archived: 1,
     });
     expect(result.filters).toEqual({ status: 'all', postType: 'all' });
+    expect(
+      result.items.find((item) => item.slug === 'bienvenida-a-epsilon')?.featured,
+    ).toBe(true);
   });
 
   it('filtra por estado sin perder los conteos globales', async () => {
@@ -87,6 +90,7 @@ describeWithDatabase('repositorio editorial', () => {
     const found = await findAdminPostById(db, stored?._id.toString() ?? '');
 
     expect(found?.title).toBe('Bienvenida a Epsilon');
+    expect(found?.featured).toBe(true);
     expect(found?.content.length).toBeGreaterThan(0);
     expect(await findAdminPostById(db, 'no-es-un-id')).toBeNull();
     expect(await findAdminPostById(db, new ObjectId().toString())).toBeNull();

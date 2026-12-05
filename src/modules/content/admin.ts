@@ -24,6 +24,7 @@ export interface AdminPostSummary {
   excerpt: string;
   postType: PostType;
   status: PostStatus;
+  featured: boolean;
   publishedAt?: Date;
   updatedAt: Date;
 }
@@ -84,6 +85,7 @@ function toSummary(post: PostDoc): AdminPostSummary {
     excerpt: post.excerpt,
     postType: post.postType,
     status: post.status,
+    featured: post.featured === true,
     publishedAt: post.publishedAt,
     updatedAt: post.updatedAt,
   };

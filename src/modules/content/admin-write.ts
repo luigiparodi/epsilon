@@ -1,11 +1,12 @@
-import { MongoServerError, ObjectId, type Db } from 'mongodb';
-import { getCollections, type PostStatus } from '@/db/collections';
+import { MongoServerError, ObjectId, type Db, type UpdateFilter } from 'mongodb';
+import { getCollections, type PostDoc, type PostStatus } from '@/db/collections';
 import type { PostMetadata } from './post-metadata';
 import {
   countRenderableBlocks,
   decidePublication,
   type PublicationAction,
 } from './publication';
+import { isVisible } from './repository';
 import { RICH_CONTENT_SCHEMA_VERSION, richContentSchema } from './rich-blocks';
 import { renamePostSlug } from './slugs';
 
@@ -285,7 +286,9 @@ export async function changePostStatus(
         updatedAt: now,
         ...(decision.publishedAt ? { publishedAt: decision.publishedAt } : {}),
       },
-    },
+      // Una entrada que deja de ser visible no puede seguir destacada.
+      ...(decision.status !== 'published' ? { $unset: { featured: '' } } : {}),
+    } as UpdateFilter<PostDoc>,
   );
 
   if (result.matchedCount === 0) {
@@ -297,4 +300,58 @@ export async function changePostStatus(
     status: decision.status,
     ...(decision.publishedAt ? { publishedAt: decision.publishedAt } : {}),
   };
+}
+
+export type SetFeaturedPostResult =
+  | { ok: true; featured: boolean }
+  | { ok: false; reason: 'not_found' | 'not_visible' };
+
+/**
+ * Marca una sola entrada como destacada. Solo se admiten entradas visibles
+ * ahora mismo (publicadas o programadas cuya fecha ya pasó); al destacar una
+ * nueva se quita la marca de la anterior en la misma transacción.
+ */
+export async function setFeaturedPost(
+  db: Db,
+  input: { postId: ObjectId; featured: boolean; now?: Date },
+): Promise<SetFeaturedPostResult> {
+  const now = input.now ?? new Date();
+  const session = db.client.startSession();
+
+  try {
+    return await session.withTransaction(async (): Promise<SetFeaturedPostResult> => {
+      const { posts } = getCollections(db);
+      const post = await posts.findOne({ _id: input.postId }, { session });
+
+      if (!post) {
+        return { ok: false, reason: 'not_found' };
+      }
+
+      if (input.featured && !isVisible(post, now)) {
+        return { ok: false, reason: 'not_visible' };
+      }
+
+      if (input.featured) {
+        await posts.updateMany(
+          { _id: { $ne: input.postId }, featured: true },
+          { $unset: { featured: '' } },
+          { session },
+        );
+      }
+
+      const update: UpdateFilter<PostDoc> = {
+        $set: {
+          updatedAt: now,
+          ...(input.featured ? { featured: true } : {}),
+        },
+        ...(input.featured ? {} : { $unset: { featured: '' } }),
+      };
+
+      await posts.updateOne({ _id: input.postId }, update, { session });
+
+      return { ok: true, featured: input.featured };
+    });
+  } finally {
+    await session.endSession();
+  }
 }

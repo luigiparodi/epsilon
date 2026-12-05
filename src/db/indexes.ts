@@ -63,6 +63,14 @@ export const INDEX_SPECS: readonly IndexSpec[] = [
     options: { name: 'posts_postType_publishedAt' },
   },
   {
+    collection: COLLECTIONS.posts,
+    keys: { featured: 1, publishedAt: -1 },
+    options: {
+      name: 'posts_featured_publishedAt',
+      partialFilterExpression: { featured: true },
+    },
+  },
+  {
     collection: COLLECTIONS.slugs,
     keys: { slug: 1 },
     options: { name: 'slugs_slug_unique', unique: true },

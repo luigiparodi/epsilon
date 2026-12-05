@@ -3,7 +3,14 @@ import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest';
 import { getCollections } from '@/db/collections';
 import { ensureIndexes } from '@/db/indexes';
 import { seedDatabase } from '@/db/seed';
-import { createPost, deleteDraftPost, updatePostContent, updatePostMetadata } from '@/modules/content/admin-write';
+import {
+  changePostStatus,
+  createPost,
+  deleteDraftPost,
+  setFeaturedPost,
+  updatePostContent,
+  updatePostMetadata,
+} from '@/modules/content/admin-write';
 import {
   describeWithDatabase,
   resetTestDatabase,
@@ -288,5 +295,59 @@ describeWithDatabase('escritura editorial', () => {
       ok: false,
       reason: 'not_found',
     });
+  });
+
+  it('destaca una sola entrada visible y limpia la marca al dejar de serlo', async () => {
+    const { posts } = getCollections(db);
+    const draft = await posts.findOne({ currentSlug: 'borrador-de-ejemplo' });
+
+    if (!draft) {
+      throw new Error('Falta el borrador de la semilla.');
+    }
+
+    expect(
+      await setFeaturedPost(db, { postId: draft._id, featured: true, now }),
+    ).toEqual({ ok: false, reason: 'not_visible' });
+
+    await changePostStatus(db, { postId: draft._id, action: 'publish', now });
+
+    expect(
+      await setFeaturedPost(db, { postId: draft._id, featured: true, now }),
+    ).toEqual({ ok: true, featured: true });
+
+    const featured = await posts.find({ featured: true }).toArray();
+    expect(featured.map((post) => post.currentSlug)).toEqual(['borrador-de-ejemplo']);
+
+    const welcome = await posts.findOne({ currentSlug: 'bienvenida-a-epsilon' });
+    expect(welcome?.featured).toBeUndefined();
+
+    await changePostStatus(db, { postId: draft._id, action: 'unpublish', now });
+
+    const unpublished = await posts.findOne({ _id: draft._id });
+    expect(unpublished?.status).toBe('draft');
+    expect(unpublished?.featured).toBeUndefined();
+  });
+
+  it('quita la marca de portada sin tocar el estado de la entrada', async () => {
+    const { posts } = getCollections(db);
+    const published = await posts.findOne({ currentSlug: 'bienvenida-a-epsilon' });
+
+    if (!published) {
+      throw new Error('Falta la entrada publicada de la semilla.');
+    }
+
+    expect(
+      await setFeaturedPost(db, { postId: published._id, featured: false, now }),
+    ).toEqual({ ok: true, featured: false });
+
+    const stored = await posts.findOne({ _id: published._id });
+    expect(stored?.status).toBe('published');
+    expect(stored?.featured).toBeUndefined();
+  });
+
+  it('devuelve not_found al destacar una entrada inexistente', async () => {
+    expect(
+      await setFeaturedPost(db, { postId: new ObjectId(), featured: true, now }),
+    ).toEqual({ ok: false, reason: 'not_found' });
   });
 });
