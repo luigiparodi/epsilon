@@ -31,6 +31,11 @@ export function PostList({
               <span className="tracking-[0.12em] text-accent uppercase">
                 {POST_TYPE_LABELS[post.postType]}
               </span>
+              {post.featured ? (
+                <span className="inline-flex w-fit items-center rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-semibold tracking-[0.1em] text-accent uppercase">
+                  Destacada
+                </span>
+              ) : null}
             </div>
 
             <div>

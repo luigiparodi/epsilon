@@ -13,13 +13,13 @@ export function SiteHeader() {
       <Container className="flex h-14 items-center justify-between gap-6">
         <Link
           href="/"
-          className="text-[19px] font-semibold tracking-[-0.02em] transition-colors hover:text-accent"
+          className="text-[17px] font-semibold tracking-[-0.02em] transition-colors hover:text-accent sm:text-[19px]"
         >
           Epsilon<span className="text-accent">.</span>
         </Link>
 
         <nav aria-label="Principal">
-          <ul className="flex items-center gap-5 text-[13px] sm:gap-8">
+          <ul className="flex items-center gap-4 text-[12px] sm:gap-8 sm:text-[13px]">
             {NAV_LINKS.map((link) => (
               <li key={link.href}>
                 <Link

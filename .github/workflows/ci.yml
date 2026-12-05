@@ -78,11 +78,44 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Presupuestos de rendimiento
-        run: npm run test:lighthouse
-
       - name: Instalar navegador de Playwright
         run: npx playwright install --with-deps chromium
+
+      - name: Presupuestos de rendimiento
+        run: |
+          export CHROME_PATH="$(node -e "process.stdout.write(require('playwright').chromium.executablePath())")"
+          echo "Chrome de Lighthouse: $CHROME_PATH"
+          set +e
+          npm run test:lighthouse
+          status=$?
+          if [ "$status" -ne 0 ]; then
+            node - <<'NODE'
+          const fs = require('fs');
+          const dir = '.lighthouseci';
+          const files = fs.existsSync(dir)
+            ? fs.readdirSync(dir).filter((file) => file.endsWith('.report.json'))
+            : [];
+
+          if (files.length === 0) {
+            console.log('::error::Lighthouse no generó informes. Revisa Chrome y el arranque del servidor.');
+          }
+
+          for (const file of files) {
+            const report = JSON.parse(fs.readFileSync(`${dir}/${file}`, 'utf8'));
+            const audits = report.audits;
+            const summary = `${file}: rendimiento ${Math.round(
+              report.categories.performance.score * 100,
+            )}, LCP ${Math.round(
+              audits['largest-contentful-paint'].numericValue,
+            )} ms, CLS ${audits['cumulative-layout-shift'].numericValue}, TBT ${Math.round(
+              audits['total-blocking-time'].numericValue,
+            )} ms`;
+            console.log(summary);
+            console.log(`::error::${summary}`);
+          }
+          NODE
+          fi
+          exit "$status"
 
       - name: Pruebas públicas y accesibilidad
         run: npm run test:e2e
