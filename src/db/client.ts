@@ -40,12 +40,20 @@ export function getMongoClient(): Promise<MongoClient> {
 }
 
 /**
+ * Devuelve la base sin garantizar índices. Se usa en comprobaciones ligeras,
+ * como el `ping` de `/api/health`, donde no conviene pagar la inicialización.
+ */
+export async function getClientDb(): Promise<Db> {
+  const client = await getMongoClient();
+  return client.db(getEnv().MONGODB_DB);
+}
+
+/**
  * Devuelve la base y garantiza los índices una vez por proceso. `createIndex`
  * es idempotente, así que un arranque en frío no duplica trabajo.
  */
 export async function getDb(): Promise<Db> {
-  const client = await getMongoClient();
-  const db = client.db(getEnv().MONGODB_DB);
+  const db = await getClientDb();
 
   indexesReady ??= ensureIndexes(db).catch((error: unknown) => {
     indexesReady = undefined;

@@ -1,4 +1,5 @@
 import type { ErrorEvent } from '@sentry/nextjs';
+import { getCommitSha } from './build-info';
 
 const REDACTED = '[Filtered]';
 
@@ -80,15 +81,7 @@ export function scrubSentryEvent(event: ErrorEvent): ErrorEvent {
 export function getSentryRelease(
   env: Record<string, string | undefined> = process.env,
 ): string | undefined {
-  for (const candidate of [env.SENTRY_RELEASE, env.VERCEL_GIT_COMMIT_SHA, env.GITHUB_SHA]) {
-    const value = candidate?.trim();
-
-    if (value) {
-      return value;
-    }
-  }
-
-  return undefined;
+  return getCommitSha(env);
 }
 
 /**

@@ -79,13 +79,21 @@ orquestan.
 | `ADMIN_PASSWORD` | Para la semilla | Contraseña inicial; en producción exige 12 caracteres |
 | `SITE_URL` | No | URL pública del sitio |
 | `SITE_TIMEZONE` | No | Zona horaria; por defecto `UTC` |
+| `APP_VERSION` | No | Versión que expone `/api/health`; por defecto la de `package.json` |
 | `MONGODB_TEST_URI` | No | Base aislada para pruebas de integración |
+| `SENTRY_DSN` | No | Sin DSN, Sentry queda desactivado y no envía nada |
+| `SENTRY_ENVIRONMENT` | No | Entorno del evento; por defecto `APP_ENV` |
+| `SENTRY_RELEASE` | No | Release explícito; si falta se usa el SHA de Vercel o GitHub |
+| `SENTRY_AUTH_TOKEN` | No | Solo en el build: activa la subida de mapas de fuente |
 
 ## Previews y producción
 
 - `APP_ENV=production` es el único valor que permite indexar el sitio. Preview,
   test y desarrollo añaden `X-Robots-Tag: noindex, nofollow` y `robots.txt`
   bloquea todo el sitio.
+- `/api/health` responde `200` con versión y commit cuando Atlas contesta un
+  `ping` en menos de dos segundos, y `503` cuando no. La comprobación no crea
+  índices ni ejecuta trabajo de inicialización.
 - En Vercel, activa **Deployment Protection** para los previews. El código no
   sustituye esa configuración: evita que un preview público exponga el login.
 - Producción exige `MONGODB_URI` y una `ADMIN_PASSWORD` de al menos 12

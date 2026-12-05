@@ -16,6 +16,8 @@ const baseSchema = z.object({
       return trimmed ? trimmed : undefined;
     }),
   MONGODB_DB: z.string().min(1).default('epsilon_dev'),
+  // Opcional: versión que expone `/api/health`; por defecto, la de package.json.
+  APP_VERSION: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
   // Sin valores por defecto: la identidad del administrador solo vive en el entorno.
   ADMIN_EMAIL: z.preprocess(emptyToUndefined, z.string().email().optional()),
   ADMIN_PASSWORD: z.preprocess(emptyToUndefined, z.string().optional()),

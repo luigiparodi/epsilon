@@ -82,6 +82,21 @@ test.describe('observabilidad', () => {
 
     expect(response.headers()['x-request-id']).toBe('prueba-12345678');
   });
+
+  test('la salud confirma la aplicación y la base', async ({ request }) => {
+    const response = await request.get('/api/health');
+    const body = await response.json();
+
+    expect(response.status()).toBe(200);
+    expect(response.headers()['cache-control']).toBe('no-store');
+    expect(body).toMatchObject({
+      status: 'ok',
+      database: 'up',
+      version: expect.any(String),
+      commit: expect.any(String),
+    });
+    expect(body.durationMs).toBeGreaterThanOrEqual(0);
+  });
 });
 
 test.describe('detalle', () => {
