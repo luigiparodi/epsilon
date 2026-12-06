@@ -9,6 +9,8 @@ export interface PostSummary {
   postType: PostType;
   status: PostStatus;
   featured: boolean;
+  /** Portada WebP; puede faltar en entradas anteriores a la regla. */
+  coverImage?: string;
   publishedAt?: Date;
 }
 
@@ -68,6 +70,7 @@ function toSummary(post: PostDoc): PostSummary {
     postType: post.postType,
     status: post.status,
     featured: post.featured === true,
+    coverImage: post.coverImage,
     publishedAt: post.publishedAt,
   };
 }

@@ -3,8 +3,8 @@ import { Container } from '@/components/container';
 import { SessionNav } from '@/components/session-nav';
 
 const NAV_LINKS = [
-  { href: '/blog', label: 'Escritos' },
-  { href: '/about', label: 'Sobre' },
+  { href: '/blog', label: 'Blogs' },
+  { href: '/about', label: 'Misión' },
 ] as const;
 
 export function SiteHeader() {

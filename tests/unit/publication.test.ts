@@ -10,6 +10,7 @@ import { RICH_CONTENT_SCHEMA_VERSION } from '@/modules/content/rich-blocks';
 const now = new Date('2026-12-02T12:00:00.000Z');
 const past = new Date('2026-11-01T12:00:00.000Z');
 const future = new Date('2026-12-10T12:00:00.000Z');
+const cover = '/images/covers/epsilon.webp';
 
 describe('transiciones de publicación', () => {
   it('solo permite las transiciones declaradas', () => {
@@ -31,6 +32,7 @@ describe('transiciones de publicación', () => {
         action: 'publish',
         currentStatus: 'draft',
         blockCount: 1,
+        coverImage: cover,
         now,
       }),
     ).toEqual({ ok: true, status: 'published', publishedAt: now });
@@ -43,6 +45,7 @@ describe('transiciones de publicación', () => {
         currentStatus: 'scheduled',
         currentPublishedAt: future,
         blockCount: 2,
+        coverImage: cover,
         now,
       }),
     ).toEqual({ ok: true, status: 'published', publishedAt: now });
@@ -55,6 +58,7 @@ describe('transiciones de publicación', () => {
         currentStatus: 'archived',
         currentPublishedAt: past,
         blockCount: 1,
+        coverImage: cover,
         now,
       }),
     ).toEqual({ ok: true, status: 'published', publishedAt: past });
@@ -67,6 +71,7 @@ describe('transiciones de publicación', () => {
         currentStatus: 'draft',
         publishedAt: future,
         blockCount: 1,
+        coverImage: cover,
         now,
       }),
     ).toEqual({ ok: true, status: 'scheduled', publishedAt: future });
@@ -77,6 +82,7 @@ describe('transiciones de publicación', () => {
         currentStatus: 'draft',
         publishedAt: past,
         blockCount: 1,
+        coverImage: cover,
         now,
       }),
     ).toEqual({ ok: false, reason: 'invalid_date' });
@@ -86,6 +92,7 @@ describe('transiciones de publicación', () => {
         action: 'schedule',
         currentStatus: 'draft',
         blockCount: 1,
+        coverImage: cover,
         now,
       }),
     ).toEqual({ ok: false, reason: 'invalid_date' });
@@ -110,6 +117,49 @@ describe('transiciones de publicación', () => {
         now,
       }),
     ).toEqual({ ok: false, reason: 'empty_content' });
+  });
+
+  it('no publica ni programa sin una portada WebP', () => {
+    expect(
+      decidePublication({
+        action: 'publish',
+        currentStatus: 'draft',
+        blockCount: 1,
+        now,
+      }),
+    ).toEqual({ ok: false, reason: 'missing_cover' });
+
+    expect(
+      decidePublication({
+        action: 'publish',
+        currentStatus: 'draft',
+        blockCount: 1,
+        coverImage: '/images/covers/epsilon.png',
+        now,
+      }),
+    ).toEqual({ ok: false, reason: 'missing_cover' });
+
+    expect(
+      decidePublication({
+        action: 'schedule',
+        currentStatus: 'draft',
+        publishedAt: future,
+        blockCount: 1,
+        coverImage: '/images/covers/epsilon.jpg',
+        now,
+      }),
+    ).toEqual({ ok: false, reason: 'missing_cover' });
+
+    expect(
+      decidePublication({
+        action: 'schedule',
+        currentStatus: 'draft',
+        publishedAt: future,
+        blockCount: 1,
+        coverImage: 'https://cdn.example.com/epsilon.webp',
+        now,
+      }),
+    ).toEqual({ ok: true, status: 'scheduled', publishedAt: future });
   });
 
   it('permite despublicar o archivar sin exigir contenido', () => {

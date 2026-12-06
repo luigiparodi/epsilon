@@ -14,6 +14,7 @@ const post: PostDetail = {
   postType: 'article',
   status: 'published',
   featured: true,
+  coverImage: '/images/covers/bienvenida-a-epsilon.webp',
   publishedAt: published,
   updatedAt: updated,
   content: [],
@@ -37,17 +38,19 @@ describe('JSON-LD de artículo', () => {
       inLanguage: 'es',
       datePublished: published.toISOString(),
       dateModified: updated.toISOString(),
+      image: 'https://epsilon.test/images/covers/bienvenida-a-epsilon.webp',
       author: { '@type': 'Person', name: 'Luigi Parodi' },
     });
   });
 
   it('omite la fecha de publicación cuando la entrada no la tiene', () => {
     const jsonLd = buildArticleJsonLd(
-      { ...post, publishedAt: undefined, status: 'draft' },
+      { ...post, publishedAt: undefined, status: 'draft', coverImage: undefined },
       new URL('https://epsilon.test'),
     );
 
     expect(jsonLd).not.toHaveProperty('datePublished');
+    expect(jsonLd).not.toHaveProperty('image');
     expect(jsonLd.dateModified).toBe(updated.toISOString());
   });
 

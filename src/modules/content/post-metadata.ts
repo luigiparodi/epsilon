@@ -1,16 +1,23 @@
 import { z } from 'zod';
 import type { PostType } from '@/db/collections';
 import { POST_TYPES } from './admin';
-import { EXCERPT_MAX_LENGTH, TITLE_MAX_LENGTH } from './labels';
+import {
+  COVER_IMAGE_MAX_LENGTH,
+  EXCERPT_MAX_LENGTH,
+  TITLE_MAX_LENGTH,
+} from './labels';
 import { validateSlug } from './slug';
+import { isWebpImageSrc } from './url-safety';
 
-export { EXCERPT_MAX_LENGTH, TITLE_MAX_LENGTH };
+export { COVER_IMAGE_MAX_LENGTH, EXCERPT_MAX_LENGTH, TITLE_MAX_LENGTH };
 
 export interface PostMetadata {
   title: string;
   excerpt: string;
   postType: PostType;
   slug: string;
+  /** Portada obligatoria; ruta local en /public o URL absoluta terminada en .webp. */
+  coverImage: string;
 }
 
 export type PostMetadataField = keyof PostMetadata;
@@ -42,6 +49,18 @@ const metadataSchema = z.object({
     ),
   postType: z.enum(POST_TYPES, { error: 'Elige un tipo de entrada válido.' }),
   slug: z.string().trim(),
+  coverImage: z
+    .string()
+    .trim()
+    .min(1, 'Ingresa la portada de la entrada.')
+    .max(
+      COVER_IMAGE_MAX_LENGTH,
+      `La ruta de la portada no puede superar los ${COVER_IMAGE_MAX_LENGTH} caracteres.`,
+    )
+    .refine(
+      isWebpImageSrc,
+      'La portada debe ser un archivo .webp con ruta local o URL http/https.',
+    ),
 });
 
 export interface PostMetadataInput {
@@ -49,6 +68,7 @@ export interface PostMetadataInput {
   excerpt: string;
   postType: string;
   slug: string;
+  coverImage: string;
 }
 
 export type PostMetadataValidation =
@@ -73,6 +93,7 @@ export function validatePostMetadata(input: PostMetadataInput): PostMetadataVali
         excerpt: errors.excerpt?.[0],
         postType: errors.postType?.[0],
         slug: errors.slug?.[0],
+        coverImage: errors.coverImage?.[0],
       },
     };
   }
@@ -90,6 +111,7 @@ export function validatePostMetadata(input: PostMetadataInput): PostMetadataVali
       excerpt: parsed.data.excerpt,
       postType: parsed.data.postType,
       slug: slug.slug,
+      coverImage: parsed.data.coverImage,
     },
   };
 }

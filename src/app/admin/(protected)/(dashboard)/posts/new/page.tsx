@@ -15,6 +15,7 @@ const INITIAL_METADATA: PostMetadata = {
   excerpt: '',
   postType: 'article',
   slug: '',
+  coverImage: '',
 };
 
 export default function NewPostPage() {

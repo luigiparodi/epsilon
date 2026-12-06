@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { E2E_ADMIN_EMAIL } from './config.ts';
 import {
+  E2E_COVER,
   SEEDED_POSTS,
   createDraft,
   deleteDraft,
@@ -132,12 +133,18 @@ test('crea una entrada y guarda sus metadatos con validación por campo', async 
   await page.getByRole('button', { name: 'Crear borrador' }).click();
   await expect(page.getByText('Escribe un título.')).toBeVisible();
   await expect(page.getByText('Escribe un resumen.')).toBeVisible();
+  await expect(page.getByText('Ingresa la portada de la entrada.')).toBeVisible();
 
   await page.getByLabel('Título', { exact: true }).fill('Entrada de prueba');
   await page
     .getByLabel('Resumen', { exact: true })
     .fill('Un resumen breve para la entrada de prueba.');
   await page.getByLabel('Tipo de entrada', { exact: true }).selectOption('deep_dive');
+  await page.getByLabel('Portada', { exact: true }).fill('/images/covers/epsilon.png');
+  await page.getByRole('button', { name: 'Crear borrador' }).click();
+  await expect(page.getByText('La portada debe ser un archivo .webp')).toBeVisible();
+
+  await page.getByLabel('Portada', { exact: true }).fill(E2E_COVER);
 
   await expect(page.getByLabel('Slug', { exact: true })).toHaveValue('entrada-de-prueba');
 

@@ -11,6 +11,7 @@ function input(overrides: Partial<Parameters<typeof validatePostMetadata>[0]> = 
     excerpt: 'Un resumen breve para la entrada.',
     postType: 'article',
     slug: 'una-entrada-de-prueba',
+    coverImage: '/images/covers/epsilon.webp',
     ...overrides,
   };
 }
@@ -26,6 +27,7 @@ describe('validación de metadatos', () => {
         excerpt: 'Un resumen breve para la entrada.',
         postType: 'article',
         slug: 'hola-mundo',
+        coverImage: '/images/covers/epsilon.webp',
       },
     });
   });
@@ -83,5 +85,19 @@ describe('validación de metadatos', () => {
     expect(excerpt.ok ? {} : excerpt.fieldErrors.excerpt).toContain(
       String(EXCERPT_MAX_LENGTH),
     );
+  });
+
+  it('exige una portada y solo acepta WebP', () => {
+    const missing = validatePostMetadata(input({ coverImage: '   ' }));
+    const png = validatePostMetadata(input({ coverImage: '/images/covers/epsilon.png' }));
+    const remote = validatePostMetadata(
+      input({ coverImage: 'https://cdn.example.com/portadas/epsilon.webp?w=1200' }),
+    );
+
+    expect(missing.ok ? {} : missing.fieldErrors.coverImage).toBe(
+      'Ingresa la portada de la entrada.',
+    );
+    expect(png.ok ? {} : png.fieldErrors.coverImage).toContain('.webp');
+    expect(remote.ok).toBe(true);
   });
 });

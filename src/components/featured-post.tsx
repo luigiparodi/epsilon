@@ -3,6 +3,7 @@ import { formatDate } from '@/lib/format';
 import { SITE_AUTHOR } from '@/lib/site';
 import { POST_TYPE_LABELS } from '@/modules/content/labels';
 import type { PostSummary } from '@/modules/content/repository';
+import { PostCover } from './post-cover';
 
 export function FeaturedPost({
   post,
@@ -66,15 +67,15 @@ export function FeaturedPost({
           </div>
         </div>
 
-        <div
-          aria-hidden
-          className="relative flex min-h-56 items-center justify-center overflow-hidden rounded-[1.35rem] bg-gradient-to-br from-[#e8f1fb] via-[#f1f5ff] to-[#fde9ef] lg:min-h-80"
-        >
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(0,102,204,0.14),transparent_45%),radial-gradient(circle_at_75%_80%,rgba(255,55,95,0.12),transparent_45%)]" />
-          <span className="relative text-[10rem] leading-none font-semibold tracking-[-0.08em] text-accent/15 select-none sm:text-[13rem]">
-            ε
-          </span>
-          <span className="absolute bottom-5 left-6 text-[11px] font-medium tracking-[0.18em] text-ink/40 uppercase">
+        <div className="relative min-h-56 overflow-hidden rounded-[1.35rem] lg:min-h-80">
+          <PostCover
+            src={post.coverImage}
+            alt=""
+            sizes="(min-width: 1024px) 40vw, 100vw"
+            preload
+            className="absolute inset-0 h-full w-full"
+          />
+          <span className="absolute bottom-5 left-6 rounded-full bg-white/70 px-3 py-1 text-[11px] font-medium tracking-[0.18em] text-ink/60 uppercase backdrop-blur-md">
             Epsilon · Nota destacada
           </span>
         </div>

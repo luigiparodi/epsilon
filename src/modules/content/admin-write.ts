@@ -43,6 +43,7 @@ export async function createPost(
           title: input.metadata.title,
           excerpt: input.metadata.excerpt,
           postType: input.metadata.postType,
+          coverImage: input.metadata.coverImage,
           status: 'draft',
           content: [],
           contentSchemaVersion: RICH_CONTENT_SCHEMA_VERSION,
@@ -131,6 +132,7 @@ export async function updatePostMetadata(
         title: input.metadata.title,
         excerpt: input.metadata.excerpt,
         postType: input.metadata.postType,
+        coverImage: input.metadata.coverImage,
         currentSlug: input.metadata.slug,
         updatedAt: now,
       },
@@ -240,7 +242,12 @@ export type ChangePostStatusResult =
   | { ok: true; status: PostStatus; publishedAt?: Date }
   | {
       ok: false;
-      reason: 'not_found' | 'invalid_transition' | 'empty_content' | 'invalid_date';
+      reason:
+        | 'not_found'
+        | 'invalid_transition'
+        | 'empty_content'
+        | 'missing_cover'
+        | 'invalid_date';
     };
 
 /**
@@ -271,6 +278,7 @@ export async function changePostStatus(
     currentPublishedAt: post.publishedAt,
     publishedAt: input.publishedAt,
     blockCount: countRenderableBlocks(post.content, post.contentSchemaVersion),
+    coverImage: post.coverImage,
     now,
   });
 

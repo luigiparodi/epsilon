@@ -24,7 +24,7 @@ async function loadPosts(page: number): Promise<PaginatedPosts | null> {
 
 export async function generateMetadata({ searchParams }: PageProps): Promise<Metadata> {
   const page = parsePageParam((await searchParams).page);
-  const title = page === 1 ? 'Escritos' : `Escritos — Página ${page}`;
+  const title = page === 1 ? 'Blogs' : `Blogs — Página ${page}`;
   const canonical = page === 1 ? '/blog' : `/blog?page=${page}`;
   const description =
     page === 1
@@ -57,7 +57,7 @@ export default async function BlogIndexPage({ searchParams }: PageProps) {
           <p className="text-[12px] font-semibold tracking-[0.14em] text-accent uppercase">
             Archivo
           </p>
-          <h1 className="mt-4 text-display text-balance">Escritos</h1>
+          <h1 className="mt-4 text-display text-balance">Blogs</h1>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted sm:text-xl">
             Notas sobre arquitectura, datos y el trabajo de construir productos que duren.
           </p>
@@ -96,7 +96,12 @@ export default async function BlogIndexPage({ searchParams }: PageProps) {
                 </p>
               </div>
 
-              <PostList posts={posts.items} timeZone={SITE_TIMEZONE} titleLevel={2} />
+              <PostList
+                posts={posts.items}
+                timeZone={SITE_TIMEZONE}
+                titleLevel={2}
+                preloadFirst
+              />
               <Pagination page={posts.page} totalPages={posts.totalPages} />
             </>
           )}

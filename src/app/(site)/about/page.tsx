@@ -4,14 +4,14 @@ import { Container } from '@/components/container';
 import { SITE_AUTHOR, SITE_DESCRIPTION } from '@/lib/site';
 
 export const metadata: Metadata = {
-  title: 'Sobre Epsilon',
+  title: 'Misión',
   description:
     'Qué es Epsilon, quién lo escribe y cómo está construido este cuaderno sobre ingeniería de software y producto.',
   alternates: { canonical: '/about' },
   openGraph: {
     type: 'website',
     url: '/about',
-    title: 'Sobre Epsilon',
+    title: 'Misión',
     description: SITE_DESCRIPTION,
   },
 };
@@ -56,7 +56,7 @@ export default function AboutPage() {
       <Container className="max-w-4xl">
         <header className="pt-16 pb-14 sm:pt-24 sm:pb-20">
           <p className="text-[12px] font-semibold tracking-[0.14em] text-accent uppercase">
-            Sobre Epsilon
+            Misión
           </p>
           <h1 className="mt-4 max-w-3xl text-display text-balance">
             Un cuaderno sobre cómo se construyen las cosas.
@@ -164,7 +164,7 @@ export default function AboutPage() {
               href="/blog"
               className="mt-7 inline-flex h-12 items-center justify-center gap-2 rounded-full bg-white px-6 text-[15px] font-medium text-ink transition-colors hover:bg-white/90 focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-ink focus-visible:outline-none"
             >
-              Explorar escritos
+              Explorar el blog
               <span aria-hidden>→</span>
             </Link>
           </div>

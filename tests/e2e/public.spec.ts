@@ -38,7 +38,7 @@ test.describe('portada', () => {
       }),
     ).toBeVisible();
     await expect(page.getByRole('heading', { level: 2, name: 'Qué es Epsilon' })).toBeVisible();
-    await expect(page.getByRole('link', { name: /Explorar escritos/ })).toHaveAttribute(
+    await expect(page.getByRole('link', { name: /Explorar el blog/ })).toHaveAttribute(
       'href',
       '/blog',
     );
@@ -50,7 +50,7 @@ test.describe('listado', () => {
     const response = await page.goto('/blog');
 
     expect(response?.status()).toBe(200);
-    await expect(page.getByRole('heading', { level: 1, name: 'Escritos' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Blogs' })).toBeVisible();
     await page.getByRole('link', { name: /Bienvenida a Epsilon/ }).click();
 
     await expect(page).toHaveURL(new RegExp(`${WELCOME_PATH}$`));
@@ -139,6 +139,12 @@ test.describe('detalle', () => {
       await image.evaluate((node) => (node as HTMLImageElement).naturalWidth),
     ).toBeGreaterThan(0);
 
+    const cover = page.getByRole('img', { name: 'Portada de Bienvenida a Epsilon' });
+    await expect(cover).toBeVisible();
+    expect(
+      await cover.evaluate((node) => (node as HTMLImageElement).naturalWidth),
+    ).toBeGreaterThan(0);
+
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
       new RegExp(`${WELCOME_PATH}$`),
@@ -151,6 +157,7 @@ test.describe('detalle', () => {
     expect(data['@type']).toBe('Article');
     expect(data.headline).toBe('Bienvenida a Epsilon');
     expect(data.url).toMatch(new RegExp(`${WELCOME_PATH}$`));
+    expect(data.image).toMatch(/\/images\/covers\/bienvenida-a-epsilon\.webp$/);
   });
 
   test('responde 404 con un mensaje útil para entradas inexistentes', async ({ page }) => {

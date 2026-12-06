@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { formatDate, formatDateTime } from '@/lib/format';
 import { POST_TYPE_LABELS } from '@/modules/content/labels';
 import type { AdminPostSummary } from '@/modules/content/admin';
+import { PostCover } from '@/components/post-cover';
 import { PostStatusBadge } from './post-status-badge';
 
 const actionClass =
@@ -19,8 +20,14 @@ export function AdminPostList({
       {posts.map((post) => (
         <li
           key={post.id}
-          className="grid gap-4 px-5 py-5 transition-colors hover:bg-surface/70 sm:grid-cols-[1fr_auto] sm:gap-8 sm:px-6"
+          className="grid gap-4 px-5 py-5 transition-colors hover:bg-surface/70 sm:grid-cols-[5.5rem_1fr_auto] sm:gap-6 sm:px-6"
         >
+          <PostCover
+            src={post.coverImage}
+            alt=""
+            sizes="(min-width: 640px) 5.5rem, 100vw"
+            className="aspect-[16/10] w-full rounded-lg ring-1 ring-black/[0.04] sm:w-[5.5rem]"
+          />
           <div>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[12px] text-muted">
               <PostStatusBadge status={post.status} />

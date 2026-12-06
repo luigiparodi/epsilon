@@ -25,6 +25,7 @@ const metadata = {
   excerpt: 'Un resumen para la entrada nueva.',
   postType: 'article' as const,
   slug: 'entrada-nueva',
+  coverImage: '/images/covers/epsilon.webp',
 };
 
 describeWithDatabase('escritura editorial', () => {
@@ -60,6 +61,7 @@ describeWithDatabase('escritura editorial', () => {
     expect(post).not.toBeNull();
     expect(post?.status).toBe('draft');
     expect(post?.title).toBe('Entrada nueva');
+    expect(post?.coverImage).toBe('/images/covers/epsilon.webp');
     expect(post?.content).toEqual([]);
     expect(post?.authorId?.toString()).toBe(authorId.toString());
 
@@ -93,6 +95,7 @@ describeWithDatabase('escritura editorial', () => {
         excerpt: 'Resumen actualizado.',
         postType: 'deep_dive',
         slug: 'borrador-de-ejemplo',
+        coverImage: '/images/covers/borrador-de-ejemplo.webp',
       },
       now,
     });
@@ -106,6 +109,7 @@ describeWithDatabase('escritura editorial', () => {
     const post = await getCollections(db).posts.findOne({ _id: stored?._id });
     expect(post?.title).toBe('Borrador actualizado');
     expect(post?.postType).toBe('deep_dive');
+    expect(post?.coverImage).toBe('/images/covers/borrador-de-ejemplo.webp');
     expect(post?.updatedAt).toEqual(now);
   });
 

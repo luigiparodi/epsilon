@@ -60,6 +60,8 @@ const FEATURED_MESSAGES: Record<string, string> = {
 
 const PUBLICATION_ERRORS: Record<string, string> = {
   contenido: 'Agrega al menos un bloque de contenido antes de publicar o programar la entrada.',
+  portada:
+    'Agrega una portada en formato WebP antes de publicar o programar la entrada.',
   fecha: 'Elige una fecha futura válida.',
   transicion: 'La entrada cambió de estado. Recarga la página e inténtalo de nuevo.',
   'no-existe': 'La entrada ya no existe.',
@@ -161,6 +163,7 @@ export default async function EditPostPage({ params, searchParams }: PageProps) 
               excerpt: post.excerpt,
               postType: post.postType,
               slug: post.slug,
+              coverImage: post.coverImage ?? '',
             }}
             action={updatePostMetadataAction.bind(null, post.id)}
           />

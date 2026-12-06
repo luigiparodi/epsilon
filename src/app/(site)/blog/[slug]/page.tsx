@@ -4,10 +4,11 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { Container } from '@/components/container';
 import { ContentBlocks } from '@/components/content-blocks';
 import { JsonLd } from '@/components/json-ld';
+import { PostCover } from '@/components/post-cover';
 import { getDb } from '@/db/client';
 import { getEnv } from '@/lib/env';
 import { formatDate } from '@/lib/format';
-import { getSiteUrl, SITE_AUTHOR } from '@/lib/site';
+import { absoluteUrl, getSiteUrl, SITE_AUTHOR } from '@/lib/site';
 import { POST_TYPE_LABELS } from '@/modules/content/labels';
 import { findVisiblePostBySlug } from '@/modules/content/repository';
 import { buildArticleJsonLd } from '@/modules/content/seo';
@@ -25,6 +26,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   const { post } = result;
   const canonical = `/blog/${post.slug}`;
+  const coverUrl = post.coverImage ? absoluteUrl(post.coverImage) : undefined;
 
   return {
     title: post.title,
@@ -35,14 +37,22 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       title: post.title,
       description: post.excerpt,
       url: canonical,
+      ...(coverUrl ? { images: [{ url: coverUrl, alt: post.title }] } : {}),
       ...(post.publishedAt ? { publishedTime: post.publishedAt.toISOString() } : {}),
       modifiedTime: post.updatedAt.toISOString(),
     },
-    twitter: {
-      card: 'summary',
-      title: post.title,
-      description: post.excerpt,
-    },
+    twitter: coverUrl
+      ? {
+          card: 'summary_large_image',
+          title: post.title,
+          description: post.excerpt,
+          images: [coverUrl],
+        }
+      : {
+          card: 'summary',
+          title: post.title,
+          description: post.excerpt,
+        },
   };
 }
 
@@ -75,7 +85,7 @@ export default async function PostPage({ params }: PageProps) {
             <span aria-hidden className="transition-transform group-hover:-translate-x-0.5">
               ←
             </span>
-            Escritos
+            Blogs
           </Link>
 
           <div className="mt-10 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] tracking-[0.12em] uppercase">
@@ -97,6 +107,16 @@ export default async function PostPage({ params }: PageProps) {
           <p className="mt-5 max-w-2xl text-xl leading-relaxed text-muted">{post.excerpt}</p>
 
           <p className="mt-6 text-sm text-muted">Por {SITE_AUTHOR}</p>
+
+          {post.coverImage ? (
+            <PostCover
+              src={post.coverImage}
+              alt={`Portada de ${post.title}`}
+              sizes="(min-width: 768px) 720px, 100vw"
+              preload
+              className="mt-8 aspect-[16/9] w-full rounded-panel ring-1 ring-black/[0.04]"
+            />
+          ) : null}
 
           <div className="mt-10 flex max-w-2xl flex-col gap-6 border-t border-line pt-10">
             <ContentBlocks blocks={post.content} schemaVersion={post.contentSchemaVersion} />

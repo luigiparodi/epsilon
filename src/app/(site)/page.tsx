@@ -66,7 +66,7 @@ export default async function HomePage() {
               href="/about"
               className="mt-7 inline-flex h-11 items-center gap-2 rounded-full bg-accent px-5 text-sm font-medium text-white transition-colors hover:bg-accent-strong"
             >
-              Sobre Epsilon
+              Misión
               <span aria-hidden>→</span>
             </Link>
           </section>
@@ -138,7 +138,7 @@ export default async function HomePage() {
         <section aria-labelledby="sobre-epsilon" className="pb-20">
           <div className="rounded-panel bg-ink px-7 py-12 text-white sm:px-12 sm:py-14">
             <p className="text-[12px] font-semibold tracking-[0.14em] text-white/60 uppercase">
-              Sobre Epsilon
+              Misión
             </p>
             <h2
               id="sobre-epsilon"

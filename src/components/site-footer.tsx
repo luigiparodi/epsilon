@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { AuthDialogTrigger } from '@/components/auth/auth-dialog';
 import { Container } from '@/components/container';
 import { SITE_AUTHOR } from '@/lib/site';
 
@@ -33,18 +34,21 @@ export function SiteFooter() {
             <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
               <li>
                 <Link href="/blog" className="transition-colors hover:text-ink">
-                  Escritos
+                  Blogs
                 </Link>
               </li>
               <li>
                 <Link href="/about" className="transition-colors hover:text-ink">
-                  Sobre Epsilon
+                  Misión
                 </Link>
               </li>
               <li>
-                <Link href="/admin/login" className="transition-colors hover:text-ink">
+                <AuthDialogTrigger
+                  mode="login"
+                  className="transition-colors hover:text-ink"
+                >
                   Acceder
-                </Link>
+                </AuthDialogTrigger>
               </li>
             </ul>
           </nav>

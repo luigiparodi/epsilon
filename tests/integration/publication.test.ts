@@ -3,7 +3,7 @@ import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest';
 import { getCollections } from '@/db/collections';
 import { ensureIndexes } from '@/db/indexes';
 import { seedDatabase } from '@/db/seed';
-import { changePostStatus, createPost } from '@/modules/content/admin-write';
+import { changePostStatus, createPost, updatePostContent } from '@/modules/content/admin-write';
 import { findVisiblePostBySlug } from '@/modules/content/repository';
 import {
   describeWithDatabase,
@@ -127,6 +127,7 @@ describeWithDatabase('publicación de entradas', () => {
         excerpt: 'Todavía no tiene contenido.',
         postType: 'article',
         slug: 'borrador-vacio',
+        coverImage: '/images/covers/epsilon.webp',
       },
       now,
     });
@@ -142,6 +143,46 @@ describeWithDatabase('publicación de entradas', () => {
     });
 
     expect(result).toEqual({ ok: false, reason: 'empty_content' });
+  });
+
+  it('no publica una entrada sin portada WebP aunque tenga contenido', async () => {
+    const created = await createPost(db, {
+      authorId,
+      metadata: {
+        title: 'Entrada sin portada',
+        excerpt: 'Tiene contenido, pero la portada no es válida.',
+        postType: 'article',
+        slug: 'entrada-sin-portada',
+        coverImage: '/images/covers/epsilon.webp',
+      },
+      now,
+    });
+
+    if (!created.ok) {
+      throw new Error('No se pudo crear el borrador de prueba.');
+    }
+
+    const postId = new ObjectId(created.id);
+    const { posts } = getCollections(db);
+
+    await updatePostContent(db, {
+      postId,
+      content: [{ type: 'paragraph', spans: [{ text: 'Contenido suficiente para publicar.' }] }],
+      now,
+    });
+
+    await posts.updateOne({ _id: postId }, { $unset: { coverImage: '' } });
+
+    expect(
+      await changePostStatus(db, { postId, action: 'publish', now }),
+    ).toEqual({ ok: false, reason: 'missing_cover' });
+    expect(await posts.findOne({ _id: postId })).toMatchObject({ status: 'draft' });
+
+    await posts.updateOne({ _id: postId }, { $set: { coverImage: '/images/covers/epsilon.png' } });
+
+    expect(
+      await changePostStatus(db, { postId, action: 'publish', now }),
+    ).toEqual({ ok: false, reason: 'missing_cover' });
   });
 
   it('archiva, restaura y republica conservando la fecha original', async () => {

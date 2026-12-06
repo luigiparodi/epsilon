@@ -28,3 +28,24 @@ for (const target of PAGES) {
     ).toEqual([]);
   });
 }
+
+test('modal de acceso: sin violaciones graves de accesibilidad', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Ingresar' }).click();
+
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+
+  const results = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze();
+
+  const blocking = results.violations.filter(
+    (violation) => violation.impact === 'serious' || violation.impact === 'critical',
+  );
+
+  expect(
+    blocking.map((violation) => `${violation.id}: ${violation.help}`),
+    'violaciones graves de axe',
+  ).toEqual([]);
+});

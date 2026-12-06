@@ -1,6 +1,7 @@
 import type { PostStatus } from '@/db/collections';
 import { toRenderableDocument } from './document';
 import { isKnownRichBlock } from './rich-blocks';
+import { isWebpImageSrc } from './url-safety';
 
 export type PublicationAction = 'publish' | 'unpublish' | 'schedule' | 'archive' | 'restore';
 
@@ -43,16 +44,22 @@ export interface PublicationDecisionInput {
   currentPublishedAt?: Date;
   publishedAt?: Date;
   blockCount: number;
+  /** Portada guardada; obligatoria (y WebP) para publicar o programar. */
+  coverImage?: string;
   now: Date;
 }
 
 export type PublicationDecision =
   | { ok: true; status: PostStatus; publishedAt?: Date }
-  | { ok: false; reason: 'invalid_transition' | 'empty_content' | 'invalid_date' };
+  | {
+      ok: false;
+      reason: 'invalid_transition' | 'empty_content' | 'missing_cover' | 'invalid_date';
+    };
 
 /**
  * Resuelve la transición sin tocar la base. Publicar conserva la fecha original
- * si ya existía y era pasada; programar exige una fecha futura.
+ * si ya existía y era pasada; programar exige una fecha futura. Ninguna de las
+ * dos puede completarse sin una portada WebP.
  */
 export function decidePublication(
   input: PublicationDecisionInput,
@@ -66,6 +73,13 @@ export function decidePublication(
     input.blockCount === 0
   ) {
     return { ok: false, reason: 'empty_content' };
+  }
+
+  if (
+    (input.action === 'publish' || input.action === 'schedule') &&
+    !(input.coverImage !== undefined && isWebpImageSrc(input.coverImage))
+  ) {
+    return { ok: false, reason: 'missing_cover' };
   }
 
   if (input.action === 'schedule') {

@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { useActionState, useState } from 'react';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -9,12 +10,14 @@ import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import type { PostType } from '@/db/collections';
 import {
+  COVER_IMAGE_MAX_LENGTH,
   EXCERPT_MAX_LENGTH,
   POST_TYPE_LABELS as TYPE_LABELS,
   TITLE_MAX_LENGTH,
 } from '@/modules/content/labels';
 import type { PostMetadata, PostMetadataState } from '@/modules/content/post-metadata';
 import { MAX_SLUG_LENGTH, normalizeSlug } from '@/modules/content/slug';
+import { isWebpImageSrc } from '@/modules/content/url-safety';
 
 type FormAction = (
   state: PostMetadataState | undefined,
@@ -47,11 +50,14 @@ export function PostMetadataForm({
   const [excerpt, setExcerpt] = useState(initial.excerpt);
   const [postType, setPostType] = useState<PostType>(initial.postType);
   const [slug, setSlug] = useState(initial.slug);
+  const [coverImage, setCoverImage] = useState(initial.coverImage);
   // En una entrada existente el slug no se regenera al cambiar el título: una
   // URL publicada solo cambia si el editor lo decide.
   const [slugEdited, setSlugEdited] = useState(mode === 'edit');
 
   const errors = state?.fieldErrors;
+  const trimmedCover = coverImage.trim();
+  const coverPreview = isWebpImageSrc(trimmedCover) ? trimmedCover : null;
 
   function handleTitleChange(value: string) {
     setTitle(value);
@@ -171,6 +177,43 @@ export function PostMetadataForm({
             </Link>
             . Abre esa entrada para cambiarlo o elige otro slug.
           </p>
+        ) : null}
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="coverImage" className="text-sm font-medium">
+          Portada
+        </label>
+        <Input
+          id="coverImage"
+          name="coverImage"
+          type="text"
+          required
+          spellCheck={false}
+          autoCapitalize="none"
+          maxLength={COVER_IMAGE_MAX_LENGTH}
+          placeholder="/images/covers/mi-entrada.webp"
+          value={coverImage}
+          onChange={(event) => setCoverImage(event.target.value)}
+          aria-invalid={errors?.coverImage ? true : undefined}
+          aria-describedby={errors?.coverImage ? 'coverImage-error' : 'coverImage-hint'}
+        />
+        <p id="coverImage-hint" className="text-xs text-muted">
+          Ruta local en <span className="text-ink">/public</span> o URL absoluta. Debe ser un archivo{' '}
+          <span className="text-ink">.webp</span>. Es obligatoria para publicar.
+        </p>
+        <FieldError id="coverImage-error" message={errors?.coverImage} />
+        {coverPreview ? (
+          <div className="relative mt-2 aspect-[16/9] w-full overflow-hidden rounded-card ring-1 ring-black/5">
+            <Image
+              src={coverPreview}
+              alt="Vista previa de la portada"
+              fill
+              sizes="(min-width: 768px) 42rem, 100vw"
+              unoptimized={coverPreview.startsWith('http')}
+              className="object-cover"
+            />
+          </div>
         ) : null}
       </div>
 

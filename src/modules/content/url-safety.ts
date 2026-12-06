@@ -20,6 +20,19 @@ export function isSafeImageSrc(value: string): boolean {
   }
 }
 
+/** Las portadas solo admiten WebP, con o sin parámetros en la URL. */
+export function isWebpImageSrc(value: string): boolean {
+  if (!isSafeImageSrc(value)) {
+    return false;
+  }
+
+  const path = value.startsWith('/')
+    ? value.split(/[?#]/, 1)[0]
+    : new URL(value).pathname;
+
+  return path?.toLowerCase().endsWith('.webp') === true;
+}
+
 /** Enlaces relativos, anclas o protocolos seguros. */
 export function isSafeLinkHref(value: string): boolean {
   if (value.startsWith('/') || value.startsWith('#')) {

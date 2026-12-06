@@ -26,7 +26,7 @@ export default function RegisterPage() {
 
           <p className="mt-8 text-xs text-muted">
             ¿Ya tienes cuenta?{' '}
-            <Link href="/login" className="underline underline-offset-4 hover:text-ink">
+            <Link href="/admin/login" className="underline underline-offset-4 hover:text-ink">
               Entra
             </Link>
             . También puedes volver a{' '}

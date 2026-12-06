@@ -29,6 +29,8 @@ interface SeedPost {
   excerpt: string;
   postType: PostType;
   status: PostStatus;
+  /** Portada WebP incluida en `public/images/covers`. */
+  coverImage: string;
   featured?: boolean;
   publishedAtOffsetDays?: number;
   contentSchemaVersion?: number;
@@ -193,6 +195,7 @@ const SEED_POSTS: readonly SeedPost[] = [
     excerpt: 'Qué es este sitio, qué vas a encontrar y por qué existe.',
     postType: 'article',
     status: 'published',
+    coverImage: '/images/covers/bienvenida-a-epsilon.webp',
     featured: true,
     publishedAtOffsetDays: -30,
     contentSchemaVersion: RICH_CONTENT_SCHEMA_VERSION,
@@ -204,6 +207,7 @@ const SEED_POSTS: readonly SeedPost[] = [
     excerpt: 'El recorrido desde el contenido estructurado hasta el HTML que lees.',
     postType: 'deep_dive',
     status: 'scheduled',
+    coverImage: '/images/covers/arquitectura-de-la-plataforma.webp',
     publishedAtOffsetDays: 2,
     content: [
       paragraph('Esta entrada se publica automáticamente cuando llega su fecha.'),
@@ -216,6 +220,7 @@ const SEED_POSTS: readonly SeedPost[] = [
     excerpt: 'Una entrada sin publicar para probar el flujo editorial.',
     postType: 'article',
     status: 'draft',
+    coverImage: '/images/covers/borrador-de-ejemplo.webp',
     content: [paragraph('Este borrador no debe aparecer en las rutas públicas.')],
   },
   {
@@ -224,6 +229,7 @@ const SEED_POSTS: readonly SeedPost[] = [
     excerpt: 'Contenido retirado que conserva su URL histórica.',
     postType: 'case_study',
     status: 'archived',
+    coverImage: '/images/covers/entrada-archivada.webp',
     publishedAtOffsetDays: -90,
     content: [paragraph('Una entrada archivada se conserva pero no se lista.')],
   },
@@ -300,6 +306,7 @@ export async function seedDatabase(db: Db, options: SeedOptions): Promise<SeedRe
       excerpt: seedPost.excerpt,
       postType: seedPost.postType,
       status: seedPost.status,
+      coverImage: seedPost.coverImage,
       ...(seedPost.featured ? { featured: true } : {}),
       content: seedPost.content,
       contentSchemaVersion,
@@ -312,6 +319,13 @@ export async function seedDatabase(db: Db, options: SeedOptions): Promise<SeedRe
       { currentSlug: seedPost.slug },
       { $setOnInsert: document },
       { upsert: true },
+    );
+
+    // Las entradas sembradas antes de exigir portada se completan sin tocar la
+    // portada que el editor ya haya elegido a mano.
+    await posts.updateOne(
+      { currentSlug: seedPost.slug, coverImage: { $exists: false } },
+      { $set: { coverImage: seedPost.coverImage } },
     );
 
     // Migra la semilla anterior solo si el contenido sigue exactamente igual.

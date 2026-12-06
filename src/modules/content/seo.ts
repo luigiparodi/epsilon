@@ -11,6 +11,7 @@ export interface ArticleJsonLd {
   inLanguage: string;
   datePublished?: string;
   dateModified: string;
+  image?: string;
   author: { '@type': 'Person'; name: string };
   publisher: { '@type': 'Organization'; name: string; url: string };
 }
@@ -32,6 +33,9 @@ export function buildArticleJsonLd(post: PostDetail, siteUrl: URL): ArticleJsonL
     inLanguage: SITE_LOCALE,
     ...(post.publishedAt ? { datePublished: post.publishedAt.toISOString() } : {}),
     dateModified: post.updatedAt.toISOString(),
+    ...(post.coverImage
+      ? { image: new URL(post.coverImage, siteUrl).toString() }
+      : {}),
     author: { '@type': 'Person', name: SITE_AUTHOR },
     publisher: { '@type': 'Organization', name: SITE_NAME, url: siteUrl.origin },
   };

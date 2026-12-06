@@ -38,6 +38,7 @@ function readMetadata(formData: FormData) {
     excerpt: field(formData, 'excerpt'),
     postType: field(formData, 'postType'),
     slug: field(formData, 'slug'),
+    coverImage: field(formData, 'coverImage'),
   });
 }
 
@@ -191,6 +192,7 @@ const PUBLICATION_ERROR: Record<
   not_found: 'no-existe',
   invalid_transition: 'transicion',
   empty_content: 'contenido',
+  missing_cover: 'portada',
   invalid_date: 'fecha',
 };
 

@@ -34,7 +34,7 @@ export async function requireAccount(): Promise<SessionWithAccount> {
   const session = await getCurrentSession();
 
   if (!session) {
-    redirect('/login');
+    redirect('/admin/login');
   }
 
   return session;

@@ -1,6 +1,9 @@
 import { expect, type Page } from '@playwright/test';
 import { E2E_ADMIN_EMAIL, E2E_NEW_PASSWORD } from './config.ts';
 
+/** Portada WebP de prueba incluida en `public/images/covers`. */
+export const E2E_COVER = '/images/covers/epsilon.webp';
+
 /**
  * Entradas que la semilla crea siempre. La suite las usa como datos estables y
  * no depende de lo que otras pruebas hayan creado.
@@ -32,6 +35,7 @@ export async function createDraft(
   await page.goto('/admin/posts/new');
   await page.getByLabel('Título', { exact: true }).fill(title);
   await page.getByLabel('Resumen', { exact: true }).fill(excerpt);
+  await page.getByLabel('Portada', { exact: true }).fill(E2E_COVER);
   await page.getByRole('button', { name: 'Crear borrador' }).click();
   await expect(page).toHaveURL(/\/admin\/posts\/[0-9a-f]{24}\/edit\?creada=1$/);
 

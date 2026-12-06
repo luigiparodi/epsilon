@@ -2,7 +2,9 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { AuthDialogTrigger } from '@/components/auth/auth-dialog';
+import { SESSION_CHANGED_EVENT } from '@/lib/session-events';
 import { logout } from '@/modules/auth/logout';
 
 interface SessionUser {
@@ -23,10 +25,8 @@ export function SessionNav() {
   const [state, setState] = useState<SessionState>({ status: 'loading' });
   const [leaving, setLeaving] = useState(false);
 
-  useEffect(() => {
-    const controller = new AbortController();
-
-    fetch('/api/session', { cache: 'no-store', signal: controller.signal })
+  const loadSession = useCallback((signal?: AbortSignal) => {
+    fetch('/api/session', { cache: 'no-store', signal })
       .then((response) => (response.ok ? response.json() : { user: null }))
       .then((data: { user: SessionUser | null }) => {
         setState(
@@ -34,13 +34,26 @@ export function SessionNav() {
         );
       })
       .catch(() => {
-        if (!controller.signal.aborted) {
+        if (!signal?.aborted) {
           setState({ status: 'anonymous' });
         }
       });
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    loadSession(controller.signal);
 
     return () => controller.abort();
-  }, [pathname]);
+  }, [loadSession, pathname]);
+
+  // El modal autentica con una acción de servidor y avisa por este evento.
+  useEffect(() => {
+    const handleChange = () => loadSession();
+    window.addEventListener(SESSION_CHANGED_EVENT, handleChange);
+
+    return () => window.removeEventListener(SESSION_CHANGED_EVENT, handleChange);
+  }, [loadSession]);
 
   async function handleLogout() {
     setLeaving(true);
@@ -64,9 +77,9 @@ export function SessionNav() {
   if (state.status === 'anonymous') {
     return (
       <li>
-        <Link href="/admin/login" className={LINK_CLASS}>
+        <AuthDialogTrigger mode="login" className={LINK_CLASS}>
           Ingresar
-        </Link>
+        </AuthDialogTrigger>
       </li>
     );
   }
