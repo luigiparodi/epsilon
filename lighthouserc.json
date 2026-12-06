@@ -9,8 +9,9 @@
         "http://127.0.0.1:3200/blog",
         "http://127.0.0.1:3200/blog/bienvenida-a-epsilon"
       ],
-      "numberOfRuns": 1,
+      "numberOfRuns": 3,
       "settings": {
+        "throttlingMethod": "devtools",
         "chromeFlags": "--no-sandbox --disable-dev-shm-usage"
       }
     },

@@ -114,6 +114,7 @@ export default async function PostPage({ params }: PageProps) {
               alt={`Portada de ${post.title}`}
               sizes="(min-width: 768px) 720px, 100vw"
               preload
+              unoptimized
               className="mt-8 aspect-[16/9] w-full rounded-panel ring-1 ring-black/[0.04]"
             />
           ) : null}

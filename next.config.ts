@@ -17,6 +17,11 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   agentRules: false,
+  experimental: {
+    // Evita una ida y vuelta render-blocking por la hoja global; el CSS es
+    // pequeño y el LCP de las rutas con portada depende de ese viaje.
+    inlineCss: true,
+  },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
   },

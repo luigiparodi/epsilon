@@ -39,6 +39,7 @@ export function PostCover({
           fill
           sizes={sizes}
           preload={preload}
+          fetchPriority={preload ? 'high' : undefined}
           unoptimized={unoptimized || shouldSkipOptimization(src)}
           className="object-cover"
         />

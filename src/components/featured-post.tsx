@@ -73,6 +73,7 @@ export function FeaturedPost({
             alt=""
             sizes="(min-width: 1024px) 40vw, 100vw"
             preload
+            unoptimized
             className="absolute inset-0 h-full w-full"
           />
           <span className="absolute bottom-5 left-6 rounded-full bg-white/70 px-3 py-1 text-[11px] font-medium tracking-[0.18em] text-ink/60 uppercase backdrop-blur-md">
