@@ -25,7 +25,6 @@ export function AdminPostList({
           <PostCover
             src={post.coverImage}
             alt=""
-            sizes="(min-width: 640px) 5.5rem, 100vw"
             className="aspect-[16/10] w-full rounded-lg ring-1 ring-black/[0.04] sm:w-[5.5rem]"
           />
           <div>

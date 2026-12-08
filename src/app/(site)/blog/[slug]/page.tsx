@@ -3,12 +3,15 @@ import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { Container } from '@/components/container';
 import { ContentBlocks } from '@/components/content-blocks';
+import { CommentSection } from '@/components/comments/comment-section';
 import { JsonLd } from '@/components/json-ld';
 import { PostCover } from '@/components/post-cover';
 import { getDb } from '@/db/client';
 import { getEnv } from '@/lib/env';
 import { formatDate } from '@/lib/format';
 import { absoluteUrl, getSiteUrl, SITE_AUTHOR } from '@/lib/site';
+import { getCurrentSession } from '@/modules/auth/guard';
+import { listCommentThreads } from '@/modules/comments/repository';
 import { POST_TYPE_LABELS } from '@/modules/content/labels';
 import { findVisiblePostBySlug } from '@/modules/content/repository';
 import { buildArticleJsonLd } from '@/modules/content/seo';
@@ -71,7 +74,20 @@ export default async function PostPage({ params }: PageProps) {
   }
 
   const { post } = result;
-  const { SITE_TIMEZONE } = getEnv();
+  const { SITE_TIMEZONE, TURNSTILE_SITE_KEY } = getEnv();
+  const [comments, session] = await Promise.all([
+    listCommentThreads(db, post.id),
+    getCurrentSession(),
+  ]);
+  const viewer = session
+    ? {
+        id: session.account._id.toString(),
+        displayName: session.account.displayName,
+        role: session.account.role,
+        verified:
+          session.account.role === 'admin' || session.account.emailVerifiedAt !== undefined,
+      }
+    : null;
   const jsonLd = buildArticleJsonLd(post, getSiteUrl());
 
   return (
@@ -112,9 +128,7 @@ export default async function PostPage({ params }: PageProps) {
             <PostCover
               src={post.coverImage}
               alt={`Portada de ${post.title}`}
-              sizes="(min-width: 768px) 720px, 100vw"
               preload
-              unoptimized
               className="mt-8 aspect-[16/9] w-full rounded-panel ring-1 ring-black/[0.04]"
             />
           ) : null}
@@ -123,13 +137,21 @@ export default async function PostPage({ params }: PageProps) {
             <ContentBlocks blocks={post.content} schemaVersion={post.contentSchemaVersion} />
           </div>
 
+          <CommentSection
+            postId={post.id.toString()}
+            comments={comments}
+            viewer={viewer}
+            timeZone={SITE_TIMEZONE}
+            turnstileSiteKey={TURNSTILE_SITE_KEY}
+          />
+
           <footer className="mt-14 border-t border-line pt-8">
             <Link
               href="/blog"
               className="inline-flex items-center gap-2 text-sm font-medium text-accent transition-colors hover:text-accent-strong"
             >
               <span aria-hidden>←</span>
-              Volver a escritos
+              Volver a los blogs
             </Link>
           </footer>
         </article>

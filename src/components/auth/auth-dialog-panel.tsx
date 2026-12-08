@@ -34,15 +34,17 @@ function FieldError({ id, message }: { id: string; message?: string }) {
   );
 }
 
-function LoginFields({ onAuthenticated }: { onAuthenticated: (redirectTo: string) => void }) {
+function LoginFields({ onAuthenticated }: { onAuthenticated: (redirectTo?: string) => void }) {
   const [state, action, pending] = useActionState(loginFromDialog, undefined);
   const [email, setEmail] = useState('');
 
   useEffect(() => {
     if (state?.redirectTo) {
       onAuthenticated(state.redirectTo);
+    } else if (state?.authenticated) {
+      onAuthenticated();
     }
-  }, [state?.redirectTo, onAuthenticated]);
+  }, [state?.redirectTo, state?.authenticated, onAuthenticated]);
 
   return (
     <form action={action} className="flex flex-col gap-4" noValidate>
@@ -100,7 +102,7 @@ function LoginFields({ onAuthenticated }: { onAuthenticated: (redirectTo: string
 function RegisterFields({
   onCreated,
 }: {
-  onCreated: (displayName: string) => void;
+  onCreated: (displayName: string, verificationDelivered: boolean) => void;
 }) {
   const [state, action, pending] = useActionState(registerFromDialog, undefined);
   // React reinicia los campos al terminar la acción; estos dos se controlan
@@ -110,9 +112,14 @@ function RegisterFields({
 
   useEffect(() => {
     if (state?.created) {
-      onCreated(state.displayName ?? '');
+      onCreated(state.displayName ?? '', state.verificationDelivered === true);
     }
-  }, [state?.created, state?.displayName, onCreated]);
+  }, [
+    state?.created,
+    state?.displayName,
+    state?.verificationDelivered,
+    onCreated,
+  ]);
 
   const invalid = (field: keyof NonNullable<RegisterState['fieldErrors']>) =>
     state?.fieldErrors?.[field] ? true : undefined;
@@ -239,10 +246,13 @@ export function AuthDialogPanel({
 }: AuthDialogPanelProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const router = useRouter();
-  const [createdName, setCreatedName] = useState<string | null>(null);
+  const [created, setCreated] = useState<{
+    name: string;
+    verificationDelivered: boolean;
+  } | null>(null);
 
   const handleClose = useCallback(() => {
-    setCreatedName(null);
+    setCreated(null);
     onClose();
   }, [onClose]);
 
@@ -262,7 +272,7 @@ export function AuthDialogPanel({
     } else if (dialog.open) {
       dialog.close();
     }
-  }, [open, mode, createdName]);
+  }, [open, mode, created]);
 
   useEffect(() => {
     if (!open) {
@@ -278,11 +288,11 @@ export function AuthDialogPanel({
   }, [open]);
 
   const handleAuthenticated = useCallback(
-    (redirectTo: string) => {
+    (redirectTo?: string) => {
       handleClose();
       window.dispatchEvent(new Event(SESSION_CHANGED_EVENT));
 
-      if (redirectTo === window.location.pathname) {
+      if (!redirectTo || redirectTo === window.location.pathname) {
         router.refresh();
       } else {
         router.push(redirectTo);
@@ -292,8 +302,8 @@ export function AuthDialogPanel({
   );
 
   const handleCreated = useCallback(
-    (displayName: string) => {
-      setCreatedName(displayName);
+    (displayName: string, verificationDelivered: boolean) => {
+      setCreated({ name: displayName, verificationDelivered });
       window.dispatchEvent(new Event(SESSION_CHANGED_EVENT));
       router.refresh();
     },
@@ -306,7 +316,7 @@ export function AuthDialogPanel({
     }
   }
 
-  const title = createdName
+  const title = created
     ? 'Cuenta creada'
     : mode === 'login'
       ? 'Entrar a Epsilon'
@@ -345,7 +355,7 @@ export function AuthDialogPanel({
               </button>
             </div>
 
-            {createdName === null ? (
+            {created === null ? (
               <>
                 <div
                   role="group"
@@ -392,7 +402,7 @@ export function AuthDialogPanel({
                   >
                     {mode === 'login'
                       ? 'Usa tu cuenta para comentar. El autor también entra al panel desde aquí.'
-                      : 'Una cuenta para comentar y seguir las entradas. No pedimos nada más.'}
+                      : 'Una cuenta para comentar y responder. Te pediremos verificar el correo antes de publicar.'}
                   </p>
                 </div>
 
@@ -427,8 +437,10 @@ export function AuthDialogPanel({
                   id="auth-dialog-description"
                   className="mx-auto mt-2 max-w-xs text-[14px] leading-relaxed text-muted"
                 >
-                  Bienvenido{createdName ? `, ${createdName}` : ''}. Tu sesión ya está abierta y
-                  podrás comentar cuando los comentarios estén disponibles.
+                  Bienvenido{created.name ? `, ${created.name}` : ''}. Tu sesión ya está abierta.
+                  {created.verificationDelivered
+                    ? ' Te enviamos un enlace para verificar tu correo; cuando lo confirmes podrás comentar.'
+                    : ' Verifica tu correo desde tu cuenta para poder comentar.'}
                 </p>
                 <Button
                   type="button"

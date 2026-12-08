@@ -1,4 +1,3 @@
-import Image from 'next/image';
 import { Fragment, type ReactNode } from 'react';
 import { toRenderableDocument } from '@/modules/content/document';
 import { createHeadingIdGenerator, inlineText } from '@/modules/content/headings';
@@ -170,20 +169,17 @@ export function CalloutBlockView({ block }: { block: CalloutBlock }) {
   );
 }
 
-function shouldSkipOptimization(src: string): boolean {
-  return src.startsWith('http') || src.endsWith('.svg');
-}
-
 export function ImageBlockView({ block }: { block: ImageBlock }) {
   return (
     <figure className="my-0 flex flex-col gap-3">
-      <Image
+      {/* eslint-disable-next-line @next/next/no-img-element -- Las imágenes del contenido ya vienen dimensionadas y sin transformación. */}
+      <img
         src={block.src}
         alt={block.alt}
         width={block.width}
         height={block.height}
-        sizes="(min-width: 768px) 720px, 100vw"
-        unoptimized={shouldSkipOptimization(block.src)}
+        loading="lazy"
+        decoding="async"
         className="h-auto w-full rounded-sm border border-line bg-surface-raised"
       />
       {block.caption ? (

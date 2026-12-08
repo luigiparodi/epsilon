@@ -1,8 +1,12 @@
-import { MongoClient } from 'mongodb';
+import { hash } from '@node-rs/argon2';
+import { MongoClient, ObjectId } from 'mongodb';
+import { ensureIndexes } from '../../src/db/indexes.ts';
 import { seedDatabase } from '../../src/db/seed.ts';
 import {
   E2E_ADMIN_EMAIL,
   E2E_ADMIN_PASSWORD,
+  E2E_MEMBER_EMAIL,
+  E2E_MEMBER_PASSWORD,
   E2E_MONGODB_DB,
 } from './config.ts';
 
@@ -30,6 +34,28 @@ try {
   await seedDatabase(db, {
     adminEmail: E2E_ADMIN_EMAIL,
     adminPassword: E2E_ADMIN_PASSWORD,
+  });
+  await ensureIndexes(db);
+
+  // Miembro verificado para probar comentarios sin depender del proveedor de
+  // correo. El registro y la verificación se cubren en las pruebas de Vitest.
+  const now = new Date();
+  await db.collection('accounts').insertOne({
+    _id: new ObjectId(),
+    email: E2E_MEMBER_EMAIL,
+    emailKey: E2E_MEMBER_EMAIL,
+    passwordHash: await hash(E2E_MEMBER_PASSWORD, {
+      memoryCost: 19_456,
+      timeCost: 2,
+      parallelism: 1,
+    }),
+    role: 'member',
+    status: 'active',
+    displayName: 'Miembro de Prueba',
+    mustChangePassword: false,
+    emailVerifiedAt: now,
+    createdAt: now,
+    updatedAt: now,
   });
 
   console.log(`Base "${E2E_MONGODB_DB}" recreada y sembrada para Playwright.`);

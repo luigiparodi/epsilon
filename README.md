@@ -91,6 +91,10 @@ orquestan.
 | `SITE_TIMEZONE` | No | Zona horaria; por defecto `UTC` |
 | `APP_VERSION` | No | Versión que expone `/api/health`; por defecto la de `package.json` |
 | `MONGODB_TEST_URI` | No | Base aislada para pruebas de integración |
+| `RESEND_API_KEY` | En producción | Clave de Resend para el correo de verificación |
+| `EMAIL_FROM` | En producción | Remitente verificado; debe configurarse junto con la clave |
+| `TURNSTILE_SITE_KEY` | No | Clave pública de Cloudflare Turnstile; configurar ambas o ninguna |
+| `TURNSTILE_SECRET_KEY` | No | Clave secreta de Turnstile; sin claves se usan honeypot y límites |
 | `SENTRY_DSN` | No | Sin DSN, Sentry queda desactivado y no envía nada |
 | `SENTRY_ENVIRONMENT` | No | Entorno del evento; por defecto `APP_ENV` |
 | `SENTRY_RELEASE` | No | Release explícito; si falta se usa el SHA de Vercel o GitHub |
@@ -106,7 +110,9 @@ orquestan.
   índices ni ejecuta trabajo de inicialización.
 - En Vercel, activa **Deployment Protection** para los previews. El código no
   sustituye esa configuración: evita que un preview público exponga el login.
-- Producción exige `MONGODB_URI` y una `ADMIN_PASSWORD` de al menos 12
-  caracteres. Un arranque con la contraseña de prueba falla de forma explícita.
+- Producción exige `MONGODB_URI`, una `ADMIN_PASSWORD` de al menos 12
+  caracteres y el par `RESEND_API_KEY`/`EMAIL_FROM`. Un arranque sin esas
+  variables falla de forma explícita. Sin proveedor de correo en desarrollo, el
+  enlace de verificación se imprime en la consola del servidor.
 - La suite de navegador recrea una base terminada en `_e2e`; nunca reutiliza la
   base de desarrollo.

@@ -10,6 +10,7 @@ import { logout } from '@/modules/auth/logout';
 const LINKS = [
   { href: '/admin', label: 'Panel', exact: true },
   { href: '/admin/posts', label: 'Entradas', exact: false },
+  { href: '/admin/comments', label: 'Comentarios', exact: false },
   { href: '/admin/change-password', label: 'Cuenta', exact: false },
 ] as const;
 

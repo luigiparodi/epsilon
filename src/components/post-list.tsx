@@ -30,9 +30,7 @@ export function PostList({
               <PostCover
                 src={post.coverImage}
                 alt=""
-                sizes="(min-width: 640px) 10rem, 100vw"
                 preload={preloadFirst && index === 0}
-                unoptimized
                 className="aspect-[16/10] w-full rounded-[0.9rem] ring-1 ring-black/[0.04] sm:w-40"
               />
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-muted">

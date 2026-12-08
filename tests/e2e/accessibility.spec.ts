@@ -6,6 +6,8 @@ const PAGES = [
   { name: 'listado', path: '/blog' },
   { name: 'detalle', path: '/blog/bienvenida-a-epsilon' },
   { name: 'sobre', path: '/about' },
+  { name: 'cuenta', path: '/account' },
+  { name: 'verificar', path: '/verify-email' },
   { name: 'login', path: '/admin/login' },
 ] as const;
 

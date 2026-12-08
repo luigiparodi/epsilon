@@ -266,11 +266,19 @@ async function ensureAdmin(
         displayName: 'Luigi Parodi',
         // Una contraseña corta se considera inicial: se exige cambiarla al entrar.
         mustChangePassword: options.adminPassword.length < 12,
+        emailVerifiedAt: now,
         createdAt: now,
         updatedAt: now,
       },
     },
     { upsert: true },
+  );
+
+  // Las cuentas de administrador creadas antes de la verificación se marcan
+  // como verificadas: el correo del autor no pasa por el flujo de miembros.
+  await accounts.updateOne(
+    { emailKey: email, emailVerifiedAt: { $exists: false } },
+    { $set: { emailVerifiedAt: now, updatedAt: now } },
   );
 
   const created = await accounts.findOne({ emailKey: email });

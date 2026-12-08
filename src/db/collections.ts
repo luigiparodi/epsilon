@@ -10,6 +10,9 @@ export const COLLECTIONS = {
   posts: 'posts',
   slugs: 'slugs',
   loginAttempts: 'loginAttempts',
+  accountTokens: 'accountTokens',
+  comments: 'comments',
+  rateLimits: 'rateLimits',
 } as const;
 
 export type AccountRole = 'admin' | 'member';
@@ -17,6 +20,8 @@ export type AccountStatus = 'active' | 'suspended' | 'deleted';
 export type PostStatus = 'draft' | 'scheduled' | 'published' | 'archived';
 export type PostType = 'article' | 'case_study' | 'deep_dive';
 export type SlugKind = 'current' | 'historical';
+export type AccountTokenPurpose = 'email_verification';
+export type CommentStatus = 'visible' | 'hidden' | 'deleted';
 
 export interface AccountDoc {
   _id: ObjectId;
@@ -84,12 +89,57 @@ export interface LoginAttemptDoc {
   expiresAt: Date;
 }
 
+export interface AccountTokenDoc {
+  _id: ObjectId;
+  accountId: ObjectId;
+  purpose: AccountTokenPurpose;
+  /** Solo se guarda el SHA-256; el token en claro viaja únicamente por correo. */
+  tokenHash: string;
+  createdAt: Date;
+  expiresAt: Date;
+  consumedAt?: Date;
+}
+
+/**
+ * Los comentarios tienen un solo nivel de respuesta. La raíz no lleva
+ * `parentId` y `depth` es 0; cada respuesta apunta a una raíz y usa `depth` 1.
+ */
+export interface CommentDoc {
+  _id: ObjectId;
+  postId: ObjectId;
+  authorId: ObjectId;
+  parentId?: ObjectId;
+  depth: 0 | 1;
+  body: string;
+  status: CommentStatus;
+  createdAt: Date;
+  updatedAt: Date;
+  editedAt?: Date;
+  deletedAt?: Date;
+  hiddenAt?: Date;
+  /** Cuenta del administrador que aplicó la última moderación. */
+  moderatedBy?: ObjectId;
+  moderatedAt?: Date;
+}
+
+/** Ventana fija reutilizable para limitar comentarios y reenvíos. */
+export interface RateLimitDoc {
+  _id: ObjectId;
+  key: string;
+  windowStart: Date;
+  count: number;
+  expiresAt: Date;
+}
+
 export interface Collections {
   accounts: Collection<AccountDoc>;
   sessions: Collection<SessionDoc>;
   posts: Collection<PostDoc>;
   slugs: Collection<SlugDoc>;
   loginAttempts: Collection<LoginAttemptDoc>;
+  accountTokens: Collection<AccountTokenDoc>;
+  comments: Collection<CommentDoc>;
+  rateLimits: Collection<RateLimitDoc>;
 }
 
 export function getCollections(db: Db): Collections {
@@ -99,5 +149,8 @@ export function getCollections(db: Db): Collections {
     posts: db.collection<PostDoc>(COLLECTIONS.posts),
     slugs: db.collection<SlugDoc>(COLLECTIONS.slugs),
     loginAttempts: db.collection<LoginAttemptDoc>(COLLECTIONS.loginAttempts),
+    accountTokens: db.collection<AccountTokenDoc>(COLLECTIONS.accountTokens),
+    comments: db.collection<CommentDoc>(COLLECTIONS.comments),
+    rateLimits: db.collection<RateLimitDoc>(COLLECTIONS.rateLimits),
   };
 }

@@ -11,6 +11,8 @@ import { attemptLogin, requestOrigin } from './login';
 import { MIN_PASSWORD_LENGTH } from './policy';
 import { createMemberAccount } from './register';
 import { createSession } from './session';
+import { issueEmailVerificationToken } from './verification';
+import { sendVerificationEmail } from './verification-email';
 
 const loginSchema = z.object({
   email: z.string().trim().min(1, 'Ingresa tu correo.').email('Ingresa un correo válido.'),
@@ -25,6 +27,8 @@ export interface LoginState {
   };
   /** Solo en el modal: destino al que debe navegar el cliente al autenticarse. */
   redirectTo?: string;
+  /** Solo en el modal de miembro: la sesión quedó abierta en la página actual. */
+  authenticated?: boolean;
 }
 
 const registerSchema = z
@@ -57,6 +61,8 @@ export interface RegisterState {
   /** Solo en el modal: la cuenta quedó creada y la sesión está abierta. */
   created?: boolean;
   displayName?: string;
+  /** Indica si el proveedor de correo aceptó el enlace de verificación. */
+  verificationDelivered?: boolean;
 }
 
 async function authenticate(
@@ -114,7 +120,11 @@ async function authenticate(
         : '/admin';
 
   if (options.modal) {
-    return { redirectTo };
+    // El miembro que entra desde una nota se queda donde está: el modal solo
+    // abre la sesión y la página se refresca para mostrar el formulario.
+    return result.account.role === 'admin'
+      ? { redirectTo }
+      : { authenticated: true };
   }
 
   redirect(redirectTo);
@@ -186,8 +196,19 @@ async function createAccount(
   const session = await createSession(db, result.account._id, { userAgent });
   await writeSessionCookie(session.token, session.expiresAt);
 
+  const verificationToken = await issueEmailVerificationToken(db, result.account._id);
+  const delivery = await sendVerificationEmail({
+    to: result.account.email,
+    displayName: result.account.displayName,
+    token: verificationToken,
+  });
+
   if (options.modal) {
-    return { created: true, displayName: result.account.displayName };
+    return {
+      created: true,
+      displayName: result.account.displayName,
+      verificationDelivered: delivery.delivered,
+    };
   }
 
   redirect('/register/success');

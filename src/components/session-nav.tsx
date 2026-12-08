@@ -103,11 +103,18 @@ export function SessionNav() {
           </li>
         </>
       ) : (
-        <li className="hidden sm:block">
-          <span className="block max-w-28 truncate text-ink" title={user.displayName}>
-            {firstName}
-          </span>
-        </li>
+        <>
+          <li className="hidden sm:block">
+            <span className="block max-w-28 truncate text-ink" title={user.displayName}>
+              {firstName}
+            </span>
+          </li>
+          <li>
+            <Link href="/account" className={LINK_CLASS}>
+              Cuenta
+            </Link>
+          </li>
+        </>
       )}
 
       <li>

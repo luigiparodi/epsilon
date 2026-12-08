@@ -90,6 +90,54 @@ export const INDEX_SPECS: readonly IndexSpec[] = [
     keys: { expiresAt: 1 },
     options: { name: 'loginAttempts_expiresAt_ttl', expireAfterSeconds: 0 },
   },
+  {
+    collection: COLLECTIONS.accountTokens,
+    keys: { tokenHash: 1 },
+    options: { name: 'accountTokens_tokenHash_unique', unique: true },
+  },
+  {
+    collection: COLLECTIONS.accountTokens,
+    keys: { accountId: 1, purpose: 1, createdAt: -1 },
+    options: { name: 'accountTokens_account_purpose_createdAt' },
+  },
+  {
+    collection: COLLECTIONS.accountTokens,
+    keys: { expiresAt: 1 },
+    options: { name: 'accountTokens_expiresAt_ttl', expireAfterSeconds: 0 },
+  },
+  {
+    collection: COLLECTIONS.comments,
+    keys: { postId: 1, depth: 1, status: 1, createdAt: -1 },
+    options: { name: 'comments_post_depth_status_createdAt' },
+  },
+  {
+    collection: COLLECTIONS.comments,
+    keys: { parentId: 1, createdAt: 1 },
+    options: {
+      name: 'comments_parentId_createdAt',
+      partialFilterExpression: { parentId: { $exists: true } },
+    },
+  },
+  {
+    collection: COLLECTIONS.comments,
+    keys: { authorId: 1, createdAt: -1 },
+    options: { name: 'comments_authorId_createdAt' },
+  },
+  {
+    collection: COLLECTIONS.comments,
+    keys: { postId: 1, createdAt: -1 },
+    options: { name: 'comments_postId_createdAt' },
+  },
+  {
+    collection: COLLECTIONS.rateLimits,
+    keys: { key: 1, windowStart: 1 },
+    options: { name: 'rateLimits_key_windowStart_unique', unique: true },
+  },
+  {
+    collection: COLLECTIONS.rateLimits,
+    keys: { expiresAt: 1 },
+    options: { name: 'rateLimits_expiresAt_ttl', expireAfterSeconds: 0 },
+  },
 ];
 
 export async function ensureIndexes(db: Db): Promise<void> {

@@ -19,13 +19,14 @@ export default async function AdminPage({
 }) {
   const { account } = await requireAdmin();
   const params = await searchParams;
-  const { posts } = getCollections(await getDb());
+  const { posts, comments } = getCollections(await getDb());
 
-  const [published, scheduled, drafts, archived] = await Promise.all([
+  const [published, scheduled, drafts, archived, pendingComments] = await Promise.all([
     posts.countDocuments({ status: 'published' }),
     posts.countDocuments({ status: 'scheduled' }),
     posts.countDocuments({ status: 'draft' }),
     posts.countDocuments({ status: 'archived' }),
+    comments.countDocuments({ status: 'visible' }),
   ]);
 
   const counts = [
@@ -78,6 +79,17 @@ export default async function AdminPage({
           >
             Gestionar entradas
             <span aria-hidden>→</span>
+          </Link>
+          <Link
+            href="/admin/comments"
+            className={buttonStyles({ variant: 'ghost', size: 'md' })}
+          >
+            Moderar comentarios
+            {pendingComments > 0 ? (
+              <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[12px] text-accent tabular-nums">
+                {pendingComments}
+              </span>
+            ) : null}
           </Link>
           <p className="max-w-prose text-sm leading-relaxed text-muted">
             Revisa el estado del contenido y abre cualquier entrada para editar sus metadatos.

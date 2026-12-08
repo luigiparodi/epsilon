@@ -17,7 +17,8 @@ export default function RegisterPage() {
           <p className="text-xs tracking-[0.25em] text-accent uppercase">Registro</p>
           <h1 className="mt-4 text-4xl tracking-tight">Crear cuenta</h1>
           <p className="mt-3 text-sm leading-relaxed text-muted">
-            Una cuenta para comentar y seguir las entradas. No pedimos nada más.
+            Una cuenta para comentar y responder en los blogs. Te pediremos verificar el correo
+            antes de publicar tu primer mensaje.
           </p>
 
           <div className="mt-8">

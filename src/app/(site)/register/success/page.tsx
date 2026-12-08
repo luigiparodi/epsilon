@@ -16,8 +16,14 @@ export default function RegisteredPage() {
           <p className="text-xs tracking-[0.25em] text-accent uppercase">Listo</p>
           <h1 className="mt-4 text-4xl tracking-tight">Cuenta creada</h1>
           <p className="mt-3 text-sm leading-relaxed text-muted">
-            Tu cuenta está activa y la sesión ya está abierta. Cuando los comentarios estén
-            disponibles, podrás participar con este mismo acceso.
+            Tu cuenta está activa y la sesión ya está abierta. Te enviamos un enlace para
+            verificar tu correo; cuando lo confirmes, podrás comentar en los blogs.
+          </p>
+
+          <p className="mt-6 text-sm">
+            <Link href="/account" className="font-medium text-accent hover:underline">
+              Ir a mi cuenta
+            </Link>
           </p>
 
           <p className="mt-8 text-xs text-muted">

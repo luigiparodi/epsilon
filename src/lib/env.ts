@@ -25,9 +25,32 @@ const baseSchema = z.object({
   SENTRY_DSN: z.preprocess(emptyToUndefined, z.string().url().optional()),
   SENTRY_ENVIRONMENT: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
   SENTRY_RELEASE: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
+  // Correo transaccional (Resend). Sin las dos variables, el enlace de
+  // verificación solo se imprime en la consola fuera de producción.
+  RESEND_API_KEY: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
+  EMAIL_FROM: z.preprocess(emptyToUndefined, z.string().min(3).optional()),
+  // Cloudflare Turnstile es opcional; si se configura, exige las dos claves.
+  TURNSTILE_SITE_KEY: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
+  TURNSTILE_SECRET_KEY: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
 });
 
 export const envSchema = baseSchema.superRefine((value, ctx) => {
+  if (Boolean(value.RESEND_API_KEY) !== Boolean(value.EMAIL_FROM)) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['RESEND_API_KEY'],
+      message: 'RESEND_API_KEY y EMAIL_FROM deben configurarse juntas',
+    });
+  }
+
+  if (Boolean(value.TURNSTILE_SITE_KEY) !== Boolean(value.TURNSTILE_SECRET_KEY)) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['TURNSTILE_SITE_KEY'],
+      message: 'TURNSTILE_SITE_KEY y TURNSTILE_SECRET_KEY deben configurarse juntas',
+    });
+  }
+
   if (value.APP_ENV !== 'production') {
     return;
   }
@@ -40,6 +63,14 @@ export const envSchema = baseSchema.superRefine((value, ctx) => {
     });
   }
 
+  if (!value.RESEND_API_KEY || !value.EMAIL_FROM) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['RESEND_API_KEY'],
+      message: 'El correo transaccional es obligatorio en producción para verificar cuentas',
+    });
+  }
+
   if (!value.ADMIN_PASSWORD) {
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
@@ -49,7 +80,7 @@ export const envSchema = baseSchema.superRefine((value, ctx) => {
     return;
   }
 
-  // La contraseña de prueba histórica tiene 9 caracteres, así que esta regla la
+  // La contraseña de prueba histórica tiene 8 caracteres, así que esta regla la
   // rechaza sin necesidad de nombrarla en el código.
   if (value.ADMIN_PASSWORD.length < 12) {
     ctx.addIssue({

@@ -1,29 +1,21 @@
-import Image from 'next/image';
-
-function shouldSkipOptimization(src: string): boolean {
-  return src.startsWith('http') || src.endsWith('.svg');
-}
-
 /**
  * Portada de una entrada con un respaldo visual para los documentos anteriores
  * a la regla de portada obligatoria. El contenedor decide el tamaño y el
  * redondeo; la imagen siempre lo cubre sin deformarse.
+ *
+ * Usa `<img>` en lugar de `next/image`: las portadas son WebP locales ya
+ * dimensionados y así el detalle no descarga el runtime de optimización.
  */
 export function PostCover({
   src,
   alt,
-  sizes,
   preload = false,
-  unoptimized = false,
   className,
 }: {
   src?: string;
   alt: string;
-  sizes: string;
   /** Solo la portada que probablemente sea el LCP de la página. */
   preload?: boolean;
-  /** Sirve el archivo tal cual; útil cuando ya es un WebP pequeño. */
-  unoptimized?: boolean;
   className?: string;
 }) {
   return (
@@ -33,15 +25,14 @@ export function PostCover({
       }`}
     >
       {src ? (
-        <Image
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
           src={src}
           alt={alt}
-          fill
-          sizes={sizes}
-          preload={preload}
           fetchPriority={preload ? 'high' : undefined}
-          unoptimized={unoptimized || shouldSkipOptimization(src)}
-          className="object-cover"
+          loading={preload ? 'eager' : 'lazy'}
+          decoding="async"
+          className="absolute inset-0 size-full object-cover"
         />
       ) : (
         <div aria-hidden className="absolute inset-0 flex items-center justify-center">
