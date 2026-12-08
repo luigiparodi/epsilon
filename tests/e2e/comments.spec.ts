@@ -101,8 +101,17 @@ test.describe('comentarios', () => {
     await dialog.getByLabel('Repetir contraseña', { exact: true }).fill('clave-nueva-2026');
     await dialog.locator('form').getByRole('button', { name: 'Crear cuenta' }).click();
 
-    await expect(dialog.getByText(/Tu sesión ya está abierta/)).toBeVisible();
+    await expect(dialog.getByRole('heading', { name: 'Revisa tu correo' })).toBeVisible();
+    await expect(dialog.getByText(/Si la dirección puede registrarse/)).toBeVisible();
     await dialog.getByRole('button', { name: 'Continuar' }).click();
+    await expect(dialog).toHaveCount(0);
+
+    // El registro no abre sesión: hay que entrar con las credenciales nuevas.
+    await expect(page.getByRole('button', { name: 'Ingresar' }).first()).toBeVisible();
+    await page.getByRole('button', { name: 'Ingresar' }).first().click();
+    await dialog.getByLabel('Correo', { exact: true }).fill(`nuevo-${stamp}@example.com`);
+    await dialog.getByLabel('Contraseña', { exact: true }).fill('clave-nueva-2026');
+    await dialog.locator('form').getByRole('button', { name: 'Entrar' }).click();
     await expect(dialog).toHaveCount(0);
 
     await expect(

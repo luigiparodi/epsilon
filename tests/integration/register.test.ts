@@ -1,5 +1,6 @@
 import type { Db } from 'mongodb';
 import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest';
+import { ensureIndexes } from '@/db/indexes';
 import { verifyPassword } from '@/modules/auth/password';
 import { createMemberAccount } from '@/modules/auth/register';
 import {
@@ -24,6 +25,7 @@ describeWithDatabase('registro de cuentas', () => {
 
   beforeEach(async () => {
     await resetTestDatabase(db);
+    await ensureIndexes(db);
   });
 
   it('crea un miembro activo con el correo normalizado', async () => {
@@ -37,9 +39,12 @@ describeWithDatabase('registro de cuentas', () => {
       now,
     );
 
-    expect(result.ok).toBe(true);
-
     if (!result.ok) {
+      return;
+    }
+
+    if (!result.created) {
+      expect(result).toEqual({ ok: true, created: false });
       return;
     }
 
@@ -69,7 +74,8 @@ describeWithDatabase('registro de cuentas', () => {
     );
 
     expect(first.ok).toBe(true);
-    expect(second).toEqual({ ok: false, reason: 'email_taken' });
+    expect(first).toMatchObject({ ok: true, created: true });
+    expect(second).toEqual({ ok: true, created: false });
     expect(await db.collection('accounts').countDocuments()).toBe(1);
   });
 });

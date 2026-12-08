@@ -34,7 +34,13 @@ function FieldError({ id, message }: { id: string; message?: string }) {
   );
 }
 
-function LoginFields({ onAuthenticated }: { onAuthenticated: (redirectTo?: string) => void }) {
+function LoginFields({
+  onAuthenticated,
+  onClose,
+}: {
+  onAuthenticated: (redirectTo?: string) => void;
+  onClose: () => void;
+}) {
   const [state, action, pending] = useActionState(loginFromDialog, undefined);
   const [email, setEmail] = useState('');
 
@@ -92,6 +98,16 @@ function LoginFields({ onAuthenticated }: { onAuthenticated: (redirectTo?: strin
         <FieldError id="auth-login-password-error" message={state?.fieldErrors?.password} />
       </div>
 
+      <div className="-mt-1 text-right">
+        <a
+          href="/forgot-password"
+          onClick={onClose}
+          className="text-[12px] font-medium text-accent hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
+        >
+          ¿Olvidaste tu contraseña?
+        </a>
+      </div>
+
       <Button type="submit" size="lg" disabled={pending} className="mt-1 w-full">
         {pending ? 'Entrando…' : 'Entrar'}
       </Button>
@@ -99,11 +115,7 @@ function LoginFields({ onAuthenticated }: { onAuthenticated: (redirectTo?: strin
   );
 }
 
-function RegisterFields({
-  onCreated,
-}: {
-  onCreated: (displayName: string, verificationDelivered: boolean) => void;
-}) {
+function RegisterFields({ onSubmitted }: { onSubmitted: () => void }) {
   const [state, action, pending] = useActionState(registerFromDialog, undefined);
   // React reinicia los campos al terminar la acción; estos dos se controlan
   // para que un error de validación no borre lo que la persona escribió.
@@ -111,15 +123,10 @@ function RegisterFields({
   const [email, setEmail] = useState('');
 
   useEffect(() => {
-    if (state?.created) {
-      onCreated(state.displayName ?? '', state.verificationDelivered === true);
+    if (state?.submitted) {
+      onSubmitted();
     }
-  }, [
-    state?.created,
-    state?.displayName,
-    state?.verificationDelivered,
-    onCreated,
-  ]);
+  }, [state?.submitted, onSubmitted]);
 
   const invalid = (field: keyof NonNullable<RegisterState['fieldErrors']>) =>
     state?.fieldErrors?.[field] ? true : undefined;
@@ -246,13 +253,10 @@ export function AuthDialogPanel({
 }: AuthDialogPanelProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const router = useRouter();
-  const [created, setCreated] = useState<{
-    name: string;
-    verificationDelivered: boolean;
-  } | null>(null);
+  const [submitted, setSubmitted] = useState(false);
 
   const handleClose = useCallback(() => {
-    setCreated(null);
+    setSubmitted(false);
     onClose();
   }, [onClose]);
 
@@ -272,7 +276,7 @@ export function AuthDialogPanel({
     } else if (dialog.open) {
       dialog.close();
     }
-  }, [open, mode, created]);
+  }, [open, mode, submitted]);
 
   useEffect(() => {
     if (!open) {
@@ -301,14 +305,9 @@ export function AuthDialogPanel({
     [handleClose, router],
   );
 
-  const handleCreated = useCallback(
-    (displayName: string, verificationDelivered: boolean) => {
-      setCreated({ name: displayName, verificationDelivered });
-      window.dispatchEvent(new Event(SESSION_CHANGED_EVENT));
-      router.refresh();
-    },
-    [router],
-  );
+  const handleSubmitted = useCallback(() => {
+    setSubmitted(true);
+  }, []);
 
   function handleBackdropClick(event: ReactMouseEvent<HTMLDialogElement>) {
     if (event.target === event.currentTarget) {
@@ -316,8 +315,8 @@ export function AuthDialogPanel({
     }
   }
 
-  const title = created
-    ? 'Cuenta creada'
+  const title = submitted
+    ? 'Revisa tu correo'
     : mode === 'login'
       ? 'Entrar a Epsilon'
       : 'Crear cuenta';
@@ -355,7 +354,7 @@ export function AuthDialogPanel({
               </button>
             </div>
 
-            {created === null ? (
+            {!submitted ? (
               <>
                 <div
                   role="group"
@@ -408,9 +407,12 @@ export function AuthDialogPanel({
 
                 <div className="mt-6">
                   {mode === 'login' ? (
-                    <LoginFields onAuthenticated={handleAuthenticated} />
+                    <LoginFields
+                      onAuthenticated={handleAuthenticated}
+                      onClose={handleClose}
+                    />
                   ) : (
-                    <RegisterFields onCreated={handleCreated} />
+                    <RegisterFields onSubmitted={handleSubmitted} />
                   )}
                 </div>
               </>
@@ -431,16 +433,14 @@ export function AuthDialogPanel({
                   id="auth-dialog-title"
                   className="mt-5 text-[28px] leading-tight font-semibold tracking-[-0.03em]"
                 >
-                  Cuenta creada
+                  Revisa tu correo
                 </h2>
                 <p
                   id="auth-dialog-description"
                   className="mx-auto mt-2 max-w-xs text-[14px] leading-relaxed text-muted"
                 >
-                  Bienvenido{created.name ? `, ${created.name}` : ''}. Tu sesión ya está abierta.
-                  {created.verificationDelivered
-                    ? ' Te enviamos un enlace para verificar tu correo; cuando lo confirmes podrás comentar.'
-                    : ' Verifica tu correo desde tu cuenta para poder comentar.'}
+                  Si la dirección puede registrarse, te enviamos un enlace para confirmarla.
+                  Ábrelo para verificar tu correo y poder comentar.
                 </p>
                 <Button
                   type="button"

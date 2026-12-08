@@ -11,7 +11,7 @@ export default async function ProtectedAdminLayout({ children }: { children: Rea
   return (
     <div className="admin-theme flex min-h-dvh flex-col">
       <SkipLink />
-      <AdminNav displayName={account.displayName} email={account.email} />
+      <AdminNav displayName={account.displayName} email={account.email ?? ''} />
       <div className="flex-1">{children}</div>
     </div>
   );

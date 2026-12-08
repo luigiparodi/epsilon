@@ -106,6 +106,16 @@ export const INDEX_SPECS: readonly IndexSpec[] = [
     options: { name: 'accountTokens_expiresAt_ttl', expireAfterSeconds: 0 },
   },
   {
+    collection: COLLECTIONS.accountEvents,
+    keys: { type: 1, createdAt: -1 },
+    options: { name: 'accountEvents_type_createdAt' },
+  },
+  {
+    collection: COLLECTIONS.accountEvents,
+    keys: { accountId: 1, createdAt: -1 },
+    options: { name: 'accountEvents_accountId_createdAt' },
+  },
+  {
     collection: COLLECTIONS.comments,
     keys: { postId: 1, depth: 1, status: 1, createdAt: -1 },
     options: { name: 'comments_post_depth_status_createdAt' },

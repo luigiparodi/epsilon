@@ -4,11 +4,15 @@ import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { getDb } from '@/db/client';
+import { getCollections } from '@/db/collections';
+import { consumeRateLimit } from '@/lib/rate-limit';
 import { writeSessionCookie } from './cookie';
 import { domainAcceptsMail } from './email-dns';
 import { DOMAIN_ERROR, emailDomain, isAllowedEmailDomain, normalizeEmail } from './email';
-import { attemptLogin, requestOrigin } from './login';
+import { recordAccountEventSafely } from './events';
+import { attemptKey, attemptLogin, requestOrigin } from './login';
 import { MIN_PASSWORD_LENGTH } from './policy';
+import { sendExistingAccountNotice } from './recovery-email';
 import { createMemberAccount } from './register';
 import { createSession } from './session';
 import { issueEmailVerificationToken } from './verification';
@@ -58,11 +62,8 @@ export interface RegisterState {
     password?: string;
     confirmPassword?: string;
   };
-  /** Solo en el modal: la cuenta quedó creada y la sesión está abierta. */
-  created?: boolean;
-  displayName?: string;
-  /** Indica si el proveedor de correo aceptó el enlace de verificación. */
-  verificationDelivered?: boolean;
+  /** La solicitud se aceptó; el mensaje es el mismo exista o no la cuenta. */
+  submitted?: boolean;
 }
 
 async function authenticate(
@@ -100,6 +101,10 @@ async function authenticate(
   });
 
   if (!result.ok) {
+    if (result.reason === 'invalid') {
+      await recordAccountEventSafely(db, { type: 'login_failed' });
+    }
+
     return {
       error:
         result.reason === 'rate_limited'
@@ -184,31 +189,44 @@ async function createAccount(
     password: parsed.data.password,
   });
 
-  if (!result.ok) {
-    return {
-      fieldErrors: {
-        email: 'Ya existe una cuenta con ese correo. Inicia sesión con esa dirección.',
-      },
-    };
+  if (result.created) {
+    const verificationToken = await issueEmailVerificationToken(db, result.account._id);
+    await sendVerificationEmail({
+      to: result.account.email ?? email,
+      displayName: result.account.displayName,
+      token: verificationToken,
+    });
+
+    await recordAccountEventSafely(db, {
+      type: 'registration',
+      accountId: result.account._id,
+    });
+  } else {
+    // El correo ya existe: se avisa al titular, nunca al solicitante. El límite
+    // evita usar el registro para llenar de correo un buzón ajeno.
+    const { accounts } = getCollections(db);
+    const existing = await accounts.findOne({ emailKey: email });
+
+    if (existing) {
+      const limit = await consumeRateLimit(db, {
+        key: `register-notice:${attemptKey('account', email)}`,
+        windowMs: 60 * 60 * 1_000,
+        max: 3,
+      });
+
+      if (limit.allowed) {
+        await sendExistingAccountNotice({
+          to: email,
+          displayName: existing.displayName,
+        });
+      }
+    }
   }
 
-  const userAgent = (await headers()).get('user-agent') ?? undefined;
-  const session = await createSession(db, result.account._id, { userAgent });
-  await writeSessionCookie(session.token, session.expiresAt);
-
-  const verificationToken = await issueEmailVerificationToken(db, result.account._id);
-  const delivery = await sendVerificationEmail({
-    to: result.account.email,
-    displayName: result.account.displayName,
-    token: verificationToken,
-  });
-
+  // La respuesta no depende de si la cuenta existía ni de si el correo salió:
+  // cualquier diferencia sería un oráculo de enumeración.
   if (options.modal) {
-    return {
-      created: true,
-      displayName: result.account.displayName,
-      verificationDelivered: delivery.delivered,
-    };
+    return { submitted: true };
   }
 
   redirect('/register/success');

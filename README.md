@@ -51,6 +51,29 @@ El [runbook](docs/runbook.md) describe el despliegue, la reversión, el tratamie
 fallida y la rotación de credenciales. `/api/health` devuelve la versión y el commit del despliegue
 activo.
 
+## Cuentas de miembro
+
+Los miembros entran desde el modal de acceso o desde `/account`. El registro no abre sesión: envía
+un enlace de verificación y la persona inicia sesión después, de modo que la respuesta no revela si
+el correo ya tenía una cuenta. Hasta verificar el correo se puede entrar y editar el perfil, pero no
+comentar.
+
+| Flujo | Ruta | Notas |
+| :--- | :--- | :--- |
+| Recuperar acceso | `/forgot-password` → `/reset-password` | La solicitud responde igual exista o no la cuenta; el enlace caduca en 60 min y cierra las sesiones anteriores |
+| Cambiar correo | `/account/email` → `/email-change` | Pide la contraseña actual; el cambio se aplica al confirmar la dirección nueva y avisa a la anterior |
+| Cerrar sesiones | `/account/security` | Lista las sesiones activas; permite cerrar las demás o todas |
+| Eliminar cuenta | `/account/delete` | Inmediata e irreversible: contraseña actual, frase `ELIMINAR` y anonimización de comentarios |
+| Confirmar verificación | `/verify-email` | Enlace de 24 h; solo cuentas con correo verificado pueden comentar |
+
+La baja usa una transacción de MongoDB: comentarios anonimizados como «Comentario eliminado»,
+sesiones y tokens borrados, y la cuenta reducida a un tombstone sin datos personales. El correo
+queda libre para un registro nuevo. La cuenta administradora no puede eliminarse por esta vía.
+
+Los enlaces de recuperación y cambio de correo solo se consumen al enviar el formulario, no al
+abrirlos, para que un escáner de correo no queme el token. Sin `RESEND_API_KEY`/`EMAIL_FROM`, fuera
+de producción el contenido se imprime en la consola del servidor.
+
 ## Estructura
 
 El código, las carpetas y las rutas usan inglés. Los textos visibles para las
@@ -64,6 +87,10 @@ src/app/                       Rutas y layouts (App Router)
       change-password/         Cambio obligatorio de la contraseña inicial
       (dashboard)/             Panel editorial en /admin
   register/                    Registro de miembros y confirmación
+  account/                     Cuenta, correo, seguridad y baja
+  forgot-password/             Solicitud de recuperación
+  reset-password/              Nueva contraseña con token
+  email-change/                Confirmación del correo nuevo
   blog/                        Listado y detalle público
   api/session/                 Estado de sesión para la navegación
 src/components/                UI compartida y componentes de presentación
@@ -91,7 +118,7 @@ orquestan.
 | `SITE_TIMEZONE` | No | Zona horaria; por defecto `UTC` |
 | `APP_VERSION` | No | Versión que expone `/api/health`; por defecto la de `package.json` |
 | `MONGODB_TEST_URI` | No | Base aislada para pruebas de integración |
-| `RESEND_API_KEY` | En producción | Clave de Resend para el correo de verificación |
+| `RESEND_API_KEY` | En producción | Clave de Resend para los correos transaccionales |
 | `EMAIL_FROM` | En producción | Remitente verificado; debe configurarse junto con la clave |
 | `TURNSTILE_SITE_KEY` | No | Clave pública de Cloudflare Turnstile; configurar ambas o ninguna |
 | `TURNSTILE_SECRET_KEY` | No | Clave secreta de Turnstile; sin claves se usan honeypot y límites |
@@ -112,7 +139,8 @@ orquestan.
   sustituye esa configuración: evita que un preview público exponga el login.
 - Producción exige `MONGODB_URI`, una `ADMIN_PASSWORD` de al menos 12
   caracteres y el par `RESEND_API_KEY`/`EMAIL_FROM`. Un arranque sin esas
-  variables falla de forma explícita. Sin proveedor de correo en desarrollo, el
-  enlace de verificación se imprime en la consola del servidor.
+  variables falla de forma explícita. Sin proveedor de correo en desarrollo, los
+  enlaces de verificación, recuperación y cambio de correo se imprimen en la
+  consola del servidor.
 - La suite de navegador recrea una base terminada en `_e2e`; nunca reutiliza la
   base de desarrollo.

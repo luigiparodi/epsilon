@@ -91,6 +91,10 @@ export async function resendVerificationEmail(
     return { ok: true, message: 'Tu correo ya está verificado.' };
   }
 
+  if (!account.email) {
+    return { error: 'La cuenta no tiene un correo asociado.' };
+  }
+
   const db = await getDb();
   const limit = await consumeRateLimit(db, {
     key: `verification:${account._id.toString()}`,

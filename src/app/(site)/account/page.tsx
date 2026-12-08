@@ -6,8 +6,10 @@ import { AuthDialogTrigger } from '@/components/auth/auth-dialog';
 import { Container } from '@/components/container';
 import { Alert } from '@/components/ui/alert';
 import { buttonStyles } from '@/components/ui/button';
+import { getDb } from '@/db/client';
 import { getEnv } from '@/lib/env';
-import { formatDate } from '@/lib/format';
+import { formatDate, formatDateTime } from '@/lib/format';
+import { findPendingEmailChange } from '@/modules/auth/email-change';
 import { getCurrentSession } from '@/modules/auth/guard';
 
 export const metadata: Metadata = {
@@ -17,6 +19,7 @@ export const metadata: Metadata = {
 
 type SearchParams = {
   verificado?: string | string[];
+  restablecido?: string | string[];
 };
 
 export default async function AccountPage({
@@ -29,6 +32,9 @@ export default async function AccountPage({
   const verifiedParam = Array.isArray(params.verificado)
     ? params.verificado[0]
     : params.verificado;
+  const resetParam = Array.isArray(params.restablecido)
+    ? params.restablecido[0]
+    : params.restablecido;
 
   if (!session) {
     return (
@@ -63,6 +69,7 @@ export default async function AccountPage({
   const { SITE_TIMEZONE } = getEnv();
   const isAdmin = account.role === 'admin';
   const verified = isAdmin || account.emailVerifiedAt !== undefined;
+  const pendingEmail = await findPendingEmailChange(await getDb(), account._id);
 
   return (
     <main id="main">
@@ -83,10 +90,34 @@ export default async function AccountPage({
           </div>
         ) : null}
 
+        {resetParam === '1' ? (
+          <div className="mt-6">
+            <Alert tone="success">
+              Contraseña actualizada. Cerramos todas las sesiones anteriores; esta es la única
+              abierta.
+            </Alert>
+          </div>
+        ) : null}
+
+        {pendingEmail ? (
+          <div className="mt-6 rounded-card border border-accent/20 bg-accent-soft/60 p-5 text-[13px] leading-relaxed text-ink-soft sm:p-6">
+            Hay un cambio de correo pendiente a{' '}
+            <strong className="text-ink">{pendingEmail.email}</strong>. Caduca el{' '}
+            {formatDateTime(pendingEmail.expiresAt, SITE_TIMEZONE)}.{' '}
+            <Link
+              href="/account/email"
+              className="font-medium text-accent hover:underline"
+            >
+              Ver el cambio
+            </Link>
+            .
+          </div>
+        ) : null}
+
         <dl className="mt-8 grid gap-3 rounded-card bg-surface-raised p-5 text-[13px] shadow-card ring-1 ring-black/[0.04] sm:grid-cols-2 sm:p-6">
           <div>
             <dt className="font-medium text-muted">Correo</dt>
-            <dd className="mt-1 break-all text-ink">{account.email}</dd>
+            <dd className="mt-1 break-all text-ink">{account.email ?? 'Sin correo'}</dd>
           </div>
           <div>
             <dt className="font-medium text-muted">Estado</dt>
@@ -104,7 +135,7 @@ export default async function AccountPage({
           </div>
         </dl>
 
-        {!verified ? (
+        {!verified && account.email ? (
           <section className="mt-8 rounded-card border border-warning/20 bg-warning-soft/70 p-5 sm:p-6">
             <h2 className="text-lg font-semibold tracking-tight">Verifica tu correo</h2>
             <p className="mt-1 text-[13px] leading-relaxed text-muted">
@@ -122,6 +153,48 @@ export default async function AccountPage({
             blog.
           </p>
           <ProfileForm displayName={account.displayName} bio={account.bio} />
+        </section>
+
+        <section className="mt-8 rounded-card bg-surface-raised p-5 shadow-card ring-1 ring-black/[0.04] sm:p-6">
+          <h2 className="text-lg font-semibold tracking-tight">Seguridad y acceso</h2>
+          <p className="mt-1 text-[13px] leading-relaxed text-muted">
+            Cambia el correo con el que entras, revisa las sesiones abiertas o elimina tu cuenta.
+          </p>
+          <ul className="mt-4 flex flex-col divide-y divide-line/70 text-[14px]">
+            <li>
+              <Link
+                href="/account/email"
+                className="flex items-center justify-between gap-4 py-3 text-ink transition-colors hover:text-accent"
+              >
+                Cambiar correo
+                <span aria-hidden className="text-muted">
+                  →
+                </span>
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="/account/security"
+                className="flex items-center justify-between gap-4 py-3 text-ink transition-colors hover:text-accent"
+              >
+                Sesiones abiertas
+                <span aria-hidden className="text-muted">
+                  →
+                </span>
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="/account/delete"
+                className="flex items-center justify-between gap-4 py-3 text-ink transition-colors hover:text-accent"
+              >
+                Eliminar mi cuenta
+                <span aria-hidden className="text-muted">
+                  →
+                </span>
+              </Link>
+            </li>
+          </ul>
         </section>
 
         {isAdmin ? (

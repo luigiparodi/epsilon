@@ -27,8 +27,25 @@ export async function login(page: Page, password: string = E2E_NEW_PASSWORD): Pr
   await expect(page).toHaveURL(/\/admin$/);
 }
 
-/** Crea un borrador por la interfaz y devuelve la ruta de su ficha de edición. */
-export async function createDraft(
+/**
+ * Inicia sesión desde el modal público. Se usa en las cuentas sembradas de las
+ * pruebas de recuperación, cambio de correo, sesiones y baja.
+ */
+export async function loginFromModal(
+  page: Page,
+  email: string,
+  password: string,
+): Promise<void> {
+  await page.getByRole('button', { name: 'Ingresar' }).first().click();
+  const dialog = page.getByRole('dialog');
+
+  await dialog.getByLabel('Correo', { exact: true }).fill(email);
+  await dialog.getByLabel('Contraseña', { exact: true }).fill(password);
+  await dialog.locator('form').getByRole('button', { name: 'Entrar', exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+}
+
+/** Crea un borrador por la interfaz y devuelve la ruta de su ficha de edición. */export async function createDraft(
   page: Page,
   { title, excerpt }: { title: string; excerpt: string },
 ): Promise<string> {

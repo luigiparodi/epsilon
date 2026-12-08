@@ -1,4 +1,4 @@
-import { ObjectId, type Db } from 'mongodb';
+import { ObjectId, type ClientSession, type Db } from 'mongodb';
 import { getCollections, type CommentDoc, type CommentStatus } from '@/db/collections';
 import { COMMENT_MAX_DEPTH, COMMENT_ROOT_LIMIT } from './comment';
 
@@ -233,6 +233,40 @@ export async function deleteOwnComment(
     },
     { returnDocument: 'after' },
   );
+}
+
+/**
+ * Anonimiza todos los comentarios de una cuenta que se da de baja. Conserva el
+ * documento y la posición en el hilo, pero vacía el cuerpo y las marcas de
+ * edición o moderación para no dejar rastro de la identidad.
+ */
+export async function anonymizeCommentsByAuthor(
+  db: Db,
+  authorId: ObjectId,
+  now: Date = new Date(),
+  session?: ClientSession,
+): Promise<number> {
+  const { comments } = getCollections(db);
+  const result = await comments.updateMany(
+    { authorId },
+    {
+      $set: {
+        body: '',
+        status: 'deleted',
+        deletedAt: now,
+        updatedAt: now,
+      },
+      $unset: {
+        editedAt: '',
+        hiddenAt: '',
+        moderatedBy: '',
+        moderatedAt: '',
+      },
+    },
+    session ? { session } : undefined,
+  );
+
+  return result.modifiedCount;
 }
 
 export type ModerationAction = 'hide' | 'unhide' | 'delete';

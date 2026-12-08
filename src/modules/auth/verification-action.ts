@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { getDb } from '@/db/client';
+import { recordAccountEventSafely } from './events';
 import { consumeEmailVerificationToken } from './verification';
 
 const TOKEN_SHAPE = /^[A-Za-z0-9_-]{20,200}$/;
@@ -31,6 +32,11 @@ export async function confirmEmailVerification(formData: FormData): Promise<void
   if (!result.ok) {
     redirect(`/verify-email?estado=${result.reason}`);
   }
+
+  await recordAccountEventSafely(await getDb(), {
+    type: 'email_verified',
+    accountId: result.account._id,
+  });
 
   revalidatePath('/account');
   redirect('/verify-email?estado=ok');

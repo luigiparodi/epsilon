@@ -1,8 +1,12 @@
 import { ObjectId, type Db } from 'mongodb';
 import { getCollections, type AccountDoc } from '@/db/collections';
-import { createToken, hashToken } from './tokens';
+import {
+  ACCOUNT_TOKEN_TTL_MS,
+  consumeAccountToken,
+  issueAccountToken,
+} from './account-tokens';
 
-export const EMAIL_VERIFICATION_TTL_MS = 24 * 60 * 60 * 1_000;
+export const EMAIL_VERIFICATION_TTL_MS = ACCOUNT_TOKEN_TTL_MS.email_verification;
 
 export type ConsumeVerificationResult =
   | { ok: true; account: AccountDoc }
@@ -17,25 +21,7 @@ export async function issueEmailVerificationToken(
   accountId: ObjectId,
   now: Date = new Date(),
 ): Promise<string> {
-  const { accountTokens } = getCollections(db);
-  const token = createToken();
-
-  await accountTokens.deleteMany({
-    accountId,
-    purpose: 'email_verification',
-    consumedAt: { $exists: false },
-  });
-
-  await accountTokens.insertOne({
-    _id: new ObjectId(),
-    accountId,
-    purpose: 'email_verification',
-    tokenHash: hashToken(token),
-    createdAt: now,
-    expiresAt: new Date(now.getTime() + EMAIL_VERIFICATION_TTL_MS),
-  });
-
-  return token;
+  return issueAccountToken(db, { accountId, purpose: 'email_verification', now });
 }
 
 /**
@@ -47,33 +33,16 @@ export async function consumeEmailVerificationToken(
   rawToken: string,
   now: Date = new Date(),
 ): Promise<ConsumeVerificationResult> {
-  const { accounts, accountTokens } = getCollections(db);
-  const tokenHash = hashToken(rawToken);
+  const { accounts } = getCollections(db);
+  const consumed = await consumeAccountToken(db, rawToken, 'email_verification', now);
 
-  const token = await accountTokens.findOneAndUpdate(
-    {
-      tokenHash,
-      purpose: 'email_verification',
-      consumedAt: { $exists: false },
-      expiresAt: { $gt: now },
-    },
-    { $set: { consumedAt: now } },
-    { returnDocument: 'after' },
-  );
-
-  if (!token) {
-    const existing = await accountTokens.findOne({ tokenHash });
-
-    if (!existing) {
-      return { ok: false, reason: 'invalid' };
-    }
-
-    return { ok: false, reason: existing.consumedAt ? 'used' : 'expired' };
+  if (!consumed.ok) {
+    return consumed;
   }
 
   const account = await accounts.findOneAndUpdate(
     {
-      _id: token.accountId,
+      _id: consumed.token.accountId,
       status: 'active',
       emailVerifiedAt: { $exists: false },
     },
@@ -85,7 +54,7 @@ export async function consumeEmailVerificationToken(
     return { ok: true, account };
   }
 
-  const current = await accounts.findOne({ _id: token.accountId, status: 'active' });
+  const current = await accounts.findOne({ _id: consumed.token.accountId, status: 'active' });
 
   if (!current) {
     return { ok: false, reason: 'invalid' };

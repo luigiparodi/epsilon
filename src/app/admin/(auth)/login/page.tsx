@@ -37,6 +37,14 @@ export default async function LoginPage() {
 
           <div className="mt-8 rounded-card bg-surface-raised p-6 shadow-card ring-1 ring-black/5 sm:p-8">
             <LoginForm />
+            <p className="mt-4 text-center text-[12px] text-muted">
+              <Link
+                href="/forgot-password"
+                className="text-accent underline underline-offset-4 hover:text-accent-strong"
+              >
+                ¿Olvidaste tu contraseña?
+              </Link>
+            </p>
           </div>
 
           <p className="mt-8 text-[13px] text-muted">

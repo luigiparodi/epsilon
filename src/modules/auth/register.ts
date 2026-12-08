@@ -10,12 +10,14 @@ export interface RegisterInput {
 }
 
 export type RegisterResult =
-  | { ok: true; account: AccountDoc }
-  | { ok: false; reason: 'email_taken' };
+  | { ok: true; created: true; account: AccountDoc }
+  | { ok: true; created: false };
 
 /**
- * Crea una cuenta de miembro activa. La verificación de propiedad del correo
- * queda pendiente: se marca `emailVerifiedAt` cuando exista el envío de correo.
+ * Crea una cuenta de miembro activa. El hash se calcula antes de insertar para
+ * que el coste sea el mismo exista o no el correo, y el índice único resuelve
+ * la carrera. Nunca se abre sesión aquí: la respuesta no debe revelar si la
+ * cuenta ya existía.
  */
 export async function createMemberAccount(
   db: Db,
@@ -24,17 +26,13 @@ export async function createMemberAccount(
 ): Promise<RegisterResult> {
   const { accounts } = getCollections(db);
   const email = normalizeEmail(input.email);
-  const existing = await accounts.findOne({ emailKey: email });
-
-  if (existing) {
-    return { ok: false, reason: 'email_taken' };
-  }
+  const passwordHash = await hashPassword(input.password);
 
   const account: AccountDoc = {
     _id: new ObjectId(),
     email,
     emailKey: email,
-    passwordHash: await hashPassword(input.password),
+    passwordHash,
     role: 'member',
     status: 'active',
     displayName: input.displayName.replace(/\s+/g, ' ').trim(),
@@ -48,11 +46,11 @@ export async function createMemberAccount(
   } catch (error) {
     // Dos registros simultáneos con el mismo correo compiten por el índice único.
     if (error instanceof MongoServerError && error.code === 11000) {
-      return { ok: false, reason: 'email_taken' };
+      return { ok: true, created: false };
     }
 
     throw error;
   }
 
-  return { ok: true, account };
+  return { ok: true, created: true, account };
 }

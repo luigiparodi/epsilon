@@ -13,7 +13,7 @@ el CI falla cuando alguno se excede.
 | CLS | ≤ 0.1 | Las mismas tres rutas |
 | TBT | ≤ 200 ms | Las mismas tres rutas |
 | JS de primera carga | ≤ 150 KB gzip | Detalle de una entrada |
-| Accesibilidad | 0 violaciones graves o críticas | Portada, listado, detalle, login y modal |
+| Accesibilidad | 0 violaciones graves o críticas | Portada, listado, detalle, cuenta, recuperación, cambio de correo, seguridad, baja y modal |
 
 El detalle elegido es `/blog/bienvenida-a-epsilon` porque la semilla lo deja con
 todos los bloques v2, portada WebP e imágenes: es la página más pesada y sirve
@@ -65,8 +65,8 @@ que se vean directamente en GitHub Actions.
   archivo que ya está listo.
 - El resto de las imágenes conserva la optimización normal de Next.
 
-Mediana local con estas decisiones: LCP 994 ms en `/`, 1427 ms en `/blog` y
-1405 ms en el detalle; TBT 85/41/96 ms; CLS 0.00015 en las tres rutas.
+Mediana local con estas decisiones: LCP 1000 ms en `/`, 1379 ms en `/blog` y
+1429 ms en el detalle; TBT 93/16/85 ms; CLS 0.00015 en las tres rutas.
 
 ## Presupuesto de JavaScript
 
@@ -82,13 +82,15 @@ npx playwright test tests/e2e/performance.spec.ts
 
 El modal de acceso se carga con `next/dynamic` y `ssr: false` solo al abrir o
 precargar el disparador. Por eso el formulario no entra en la primera carga del
-sitio público. La última medición local fue 148.3 KB.
+sitio público. La última medición local fue 143.3 KB.
 
 ## Accesibilidad con axe
 
 `tests/e2e/accessibility.spec.ts` ejecuta `@axe-core/playwright` sobre portada,
-listado, detalle, login y el modal abierto. La prueba falla si aparece una
-violación de impacto `serious` o `critical`.
+listado, detalle, cuenta, cuenta eliminada, verificación, recuperación, nueva
+contraseña, cambio de correo, seguridad, baja y el modal abierto. Las páginas que
+requieren sesión se auditan con un miembro sembrado. La prueba falla si aparece
+una violación de impacto `serious` o `critical`.
 
 ```bash
 npx playwright test tests/e2e/accessibility.spec.ts
