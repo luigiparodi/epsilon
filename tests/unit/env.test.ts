@@ -12,6 +12,13 @@ describe('parseEnv', () => {
     expect(env.ADMIN_EMAIL).toBeUndefined();
   });
 
+  it('normaliza APP_ENV vacío, con espacios, comillas o mayúsculas', () => {
+    expect(parseEnv({ ...base, APP_ENV: '' }).APP_ENV).toBe('development');
+    expect(parseEnv({ ...base, APP_ENV: '   ' }).APP_ENV).toBe('development');
+    expect(parseEnv({ ...base, APP_ENV: ' Preview ' }).APP_ENV).toBe('preview');
+    expect(parseEnv({ ...base, APP_ENV: '"preview"' }).APP_ENV).toBe('preview');
+  });
+
   it('normaliza cadenas vacías a undefined', () => {
     const env = parseEnv({
       ...base,

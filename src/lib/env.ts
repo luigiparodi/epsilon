@@ -3,9 +3,26 @@ import { z } from 'zod';
 const emptyToUndefined = (value: unknown) =>
   typeof value === 'string' && value.trim() === '' ? undefined : value;
 
+/**
+ * Los paneles de despliegue aceptan texto libre: llegan valores como
+ * `Production`, ` production ` o `"production"`. Se normalizan antes de
+ * validar para que una mayúscula o unas comillas no tumben el build.
+ */
+const normalizeAppEnv = (value: unknown) => {
+  if (typeof value !== 'string') {
+    return value;
+  }
+
+  const trimmed = value.trim().replace(/^(['"])(.*)\1$/, '$2').trim().toLowerCase();
+  return trimmed || undefined;
+};
+
 const baseSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
-  APP_ENV: z.enum(['development', 'test', 'preview', 'production']).default('development'),
+  APP_ENV: z.preprocess(
+    normalizeAppEnv,
+    z.enum(['development', 'test', 'preview', 'production']).default('development'),
+  ),
   SITE_URL: z.string().url().default('http://localhost:3000'),
   SITE_TIMEZONE: z.string().min(1).default('UTC'),
   MONGODB_URI: z
