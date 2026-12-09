@@ -10,6 +10,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 ### Añadido
 
 - Licencia MIT.
+- Notas de la versión en `RELEASE.md`.
+- `.vercelignore` para no subir archivos `.env` en despliegues por CLI.
 
 ## [0.1.0] - 2026-12-09
 

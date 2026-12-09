@@ -1,0 +1,5 @@
+# Archivos que nunca deben subirse a un deploy de Vercel.
+# Las variables reales se cargan en el panel del proyecto.
+.env
+.env.*
+!.env.example

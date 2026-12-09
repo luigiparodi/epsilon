@@ -3,7 +3,7 @@
 Blog personal sobre ingeniería de software y producto. Next.js con App Router, TypeScript,
 Tailwind CSS y MongoDB Atlas. Incluye panel editorial, cuentas de miembro y comentarios.
 
-**Versión:** 0.1.0 · **Licencia:** MIT · [Changelog](CHANGELOG.md)
+**Versión:** 0.1.0 · **Licencia:** MIT · [Release](RELEASE.md) · [Changelog](CHANGELOG.md)
 
 ## Qué incluye
 
@@ -362,8 +362,8 @@ El proyecto usa [Versionado Semántico](https://semver.org/lang/es/):
 - **MINOR**: funcionalidad nueva compatible.
 - **PATCH**: correcciones compatibles.
 
-La versión vive en `package.json` y el historial en [CHANGELOG.md](CHANGELOG.md). La versión inicial
-publicada es **0.1.0**.
+La versión vive en `package.json`, el historial en [CHANGELOG.md](CHANGELOG.md) y las notas de la
+versión actual en [RELEASE.md](RELEASE.md). La versión inicial publicada es **0.1.0**.
 
 Para publicar una versión nueva:
 
