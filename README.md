@@ -8,21 +8,64 @@ Tailwind CSS y MongoDB Atlas.
 - Node.js 24 o superior
 - Una base de datos en MongoDB Atlas
 
-## Puesta en marcha
+## Configuración
+
+### Local
 
 ```bash
 npm install
-cp .env.example .env
+cp .env.example .env   # completar MONGODB_URI, MONGODB_DB y credenciales del admin
+npm run db:check       # verifica la conexión sin imprimir credenciales
+npm run db:seed        # crea el administrador y cuatro entradas de ejemplo
+npm run dev            # http://localhost:3000
 ```
 
-Completá `.env` con la cadena de conexión de Atlas y las credenciales iniciales del
-administrador. El archivo `.env` no se versiona.
+`.env` no se versiona. Sin Resend configurado, los enlaces de verificación, recuperación y cambio
+de correo se imprimen en la consola del servidor.
+
+### MongoDB Atlas
+
+1. Crear el clúster y un usuario con rol `readWrite` solo sobre la base de la app.
+2. Permitir el acceso desde Vercel en *Network Access*. Las IPs de salida son dinámicas: usar
+   `0.0.0.0/0` o peering.
+3. Usar una base por entorno: `epsilon_dev`, `epsilon_preview` y `epsilon_prod`.
+
+No hay que crear colecciones ni índices a mano: `ensureIndexes` los crea en el primer acceso.
+
+### Resend
+
+Obligatorio en producción.
+
+1. Verificar el dominio de envío con los registros DNS que entrega Resend (SPF y DKIM; DMARC
+   recomendable).
+2. Crear un API key con permiso de envío.
+3. Definir `RESEND_API_KEY` y `EMAIL_FROM`, con un remitente del dominio verificado.
+
+`onboarding@resend.dev` solo sirve para pruebas contra tu propio correo. Si falta una de las dos
+variables en producción, el arranque falla.
+
+### Variables
+
+Cargar la tabla de [Variables de entorno](#variables-de-entorno) en Vercel por entorno (Production,
+Preview y Development). `APP_ENV=production` solo en producción y `SITE_URL` con la URL pública real.
+
+### Semilla
 
 ```bash
-npm run db:check   # verifica la conexión sin imprimir credenciales
-npm run db:seed    # crea el administrador y cuatro entradas de ejemplo
-npm run dev        # http://localhost:3000
+npm run db:seed
 ```
+
+Crea el administrador y cuatro entradas de ejemplo (una publicada). Es idempotente por correo y
+slug. Cambiar `ADMIN_PASSWORD` después no rota la contraseña ya creada: para eso se usa la
+recuperación de acceso.
+
+### Opcionales
+
+- **Turnstile:** crear el widget con el hostname de producción y cargar `TURNSTILE_SITE_KEY` y
+  `TURNSTILE_SECRET_KEY` juntas.
+- **Sentry:** cargar `SENTRY_DSN`; para mapas de fuente, también `SENTRY_ORG`, `SENTRY_PROJECT` y
+  `SENTRY_AUTH_TOKEN`.
+- **Respaldos:** activar los snapshots programados de Atlas.
 
 ## Scripts
 
@@ -110,6 +153,7 @@ orquestan.
 
 | Variable | Obligatoria | Descripción |
 | :--- | :--- | :--- |
+| `APP_ENV` | No | `production` habilita la indexación; el resto deja `noindex` |
 | `MONGODB_URI` | Sí | Cadena de conexión de MongoDB Atlas |
 | `MONGODB_DB` | No | Nombre de la base; por defecto `epsilon_dev` |
 | `ADMIN_EMAIL` | Para la semilla | Correo de la cuenta administradora |
@@ -125,6 +169,7 @@ orquestan.
 | `SENTRY_DSN` | No | Sin DSN, Sentry queda desactivado y no envía nada |
 | `SENTRY_ENVIRONMENT` | No | Entorno del evento; por defecto `APP_ENV` |
 | `SENTRY_RELEASE` | No | Release explícito; si falta se usa el SHA de Vercel o GitHub |
+| `SENTRY_ORG` / `SENTRY_PROJECT` | No | Solo en el build: proyecto al que se suben los mapas de fuente |
 | `SENTRY_AUTH_TOKEN` | No | Solo en el build: activa la subida de mapas de fuente |
 
 ## Previews y producción
@@ -137,10 +182,5 @@ orquestan.
   índices ni ejecuta trabajo de inicialización.
 - En Vercel, activa **Deployment Protection** para los previews. El código no
   sustituye esa configuración: evita que un preview público exponga el login.
-- Producción exige `MONGODB_URI`, una `ADMIN_PASSWORD` de al menos 12
-  caracteres y el par `RESEND_API_KEY`/`EMAIL_FROM`. Un arranque sin esas
-  variables falla de forma explícita. Sin proveedor de correo en desarrollo, los
-  enlaces de verificación, recuperación y cambio de correo se imprimen en la
-  consola del servidor.
 - La suite de navegador recrea una base terminada en `_e2e`; nunca reutiliza la
   base de desarrollo.
