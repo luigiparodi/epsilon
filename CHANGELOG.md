@@ -1,0 +1,40 @@
+# Changelog
+
+Todos los cambios relevantes de Epsilon se documentan en este archivo.
+
+El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa
+[Versionado Semántico](https://semver.org/lang/es/).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-09
+
+Primera versión publicada. Es una plantilla funcional de blog personal.
+
+### Añadido
+
+- Sitio público con portada, listado y detalle de entradas.
+- Contenido estructurado en bloques JSON, portadas WebP y soporte de H2/H3.
+- Panel editorial con borradores, programación, publicación y archivo de entradas.
+- Cuentas de miembro con registro abierto, perfil editable y sesiones persistentes.
+- Comentarios y respuestas de un nivel para cuentas autenticadas.
+- Edición y eliminación de comentarios propios; moderación desde el panel.
+- Baja de cuenta inmediata e irreversible, con anonimización de comentarios.
+- Protección antispam con límites de frecuencia, honeypot y Cloudflare Turnstile opcional.
+- Cambio de contraseña y cierre de sesiones desde `/account/security`.
+- Sitemap, robots, metadatos y endpoint `/api/health`.
+- Integración opcional con Sentry.
+- Pruebas unitarias, de integración, de navegador y de accesibilidad.
+- Presupuestos de rendimiento con Lighthouse CI.
+- Documentación de configuración, despliegue y operación.
+
+### Cambiado
+
+- El registro crea la cuenta y abre la sesión en el mismo paso.
+- No hay correo transaccional: se retiraron verificación, recuperación y cambio de correo.
+- La contraseña se cambia desde la cuenta con la contraseña actual.
+- Node.js queda fijado en la rama `24.x`.
+
+### Eliminado
+
+- Dependencias y flujos de correo (`nodemailer`, SMTP y tokens de cuenta).
