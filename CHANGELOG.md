@@ -7,6 +7,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+### Añadido
+
+- Licencia MIT.
+
 ## [0.1.0] - 2026-12-09
 
 Primera versión publicada. Es una plantilla funcional de blog personal.

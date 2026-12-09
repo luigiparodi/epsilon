@@ -3,7 +3,7 @@
 Blog personal sobre ingeniería de software y producto. Next.js con App Router, TypeScript,
 Tailwind CSS y MongoDB Atlas. Incluye panel editorial, cuentas de miembro y comentarios.
 
-**Versión:** 0.1.0 · [Changelog](CHANGELOG.md)
+**Versión:** 0.1.0 · **Licencia:** MIT · [Changelog](CHANGELOG.md)
 
 ## Qué incluye
 
@@ -385,3 +385,9 @@ Para publicar una versión nueva:
 Vercel despliega los cambios de `main`; la etiqueta sirve como referencia reproducible del release.
 `/api/health` y Sentry usan el SHA del despliegue, y puedes fijar `APP_VERSION` si quieres exponer la
 versión semántica.
+
+## Licencia
+
+Distribuido bajo la licencia **MIT**. Consulta [LICENSE](LICENSE).
+
+Copyright (c) 2026 Luigi Parodi.
