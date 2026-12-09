@@ -127,10 +127,9 @@ describeWithDatabase('índices', () => {
     await expect(db.collection('slugs').insertOne(slug)).rejects.toMatchObject({ code: 11000 });
   });
 
-  it('declara TTL sobre sesiones, intentos, tokens y límites', async () => {
+  it('declara TTL sobre sesiones, intentos y límites', async () => {
     const sessions = await db.collection('sessions').indexes();
     const attempts = await db.collection('loginAttempts').indexes();
-    const tokens = await db.collection('accountTokens').indexes();
     const limits = await db.collection('rateLimits').indexes();
 
     expect(sessions.find((index) => index.name === 'sessions_expiresAt_ttl')?.expireAfterSeconds).toBe(0);
@@ -138,27 +137,7 @@ describeWithDatabase('índices', () => {
       attempts.find((index) => index.name === 'loginAttempts_expiresAt_ttl')?.expireAfterSeconds,
     ).toBe(0);
     expect(
-      tokens.find((index) => index.name === 'accountTokens_expiresAt_ttl')?.expireAfterSeconds,
-    ).toBe(0);
-    expect(
       limits.find((index) => index.name === 'rateLimits_expiresAt_ttl')?.expireAfterSeconds,
     ).toBe(0);
-  });
-
-  it('rechaza dos comentarios con el mismo token de cuenta', async () => {
-    const accountId = new ObjectId();
-    const token = {
-      accountId,
-      purpose: 'email_verification',
-      tokenHash: 'hash',
-      createdAt: now,
-      expiresAt: new Date(now.getTime() + 60_000),
-    };
-    const tokens = db.collection('accountTokens');
-
-    await tokens.insertOne(token);
-    await expect(tokens.insertOne({ ...token, accountId: new ObjectId() })).rejects.toMatchObject({
-      code: 11000,
-    });
   });
 });

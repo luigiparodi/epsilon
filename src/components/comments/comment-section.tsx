@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { AuthDialogTrigger } from '@/components/auth/auth-dialog';
 import { buttonStyles } from '@/components/ui/button';
 import type { CommentThreadList } from '@/modules/comments/repository';
@@ -33,24 +32,6 @@ function SignInPrompt() {
   );
 }
 
-function VerificationPrompt() {
-  return (
-    <div className="rounded-card border border-warning/20 bg-warning-soft/70 p-5 sm:p-6">
-      <p className="text-[15px] font-medium text-ink">Verifica tu correo para comentar</p>
-      <p className="mt-1 text-[13px] leading-relaxed text-muted">
-        Te enviamos un enlace al crear la cuenta. Si no lo encuentras, puedes pedir otro desde tu
-        cuenta.
-      </p>
-      <Link
-        href="/account"
-        className={`${buttonStyles({ size: 'sm', variant: 'primary' })} mt-4`}
-      >
-        Ir a mi cuenta
-      </Link>
-    </div>
-  );
-}
-
 export function CommentSection({
   postId,
   comments,
@@ -75,20 +56,18 @@ export function CommentSection({
         </p>
       </div>
       <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-muted">
-        Conversación abierta para personas con cuenta verificada. Responde con respeto; puedes
-        editar o eliminar tus mensajes.
+        Conversación abierta para personas con cuenta. Responde con respeto; puedes editar o
+        eliminar tus mensajes.
       </p>
 
       <div className="mt-6">
         {viewer === null ? (
           <SignInPrompt />
-        ) : viewer.verified ? (
+        ) : (
           <CommentComposerLoader
             postId={postId}
             turnstileSiteKey={turnstileSiteKey}
           />
-        ) : (
-          <VerificationPrompt />
         )}
       </div>
 

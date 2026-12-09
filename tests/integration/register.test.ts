@@ -53,7 +53,6 @@ describeWithDatabase('registro de cuentas', () => {
     expect(result.account.email).toBe('ana@ejemplo.com');
     expect(result.account.displayName).toBe('Ana María');
     expect(result.account.mustChangePassword).toBe(false);
-    expect(result.account.emailVerifiedAt).toBeUndefined();
     expect(await verifyPassword(result.account.passwordHash, 'clave-larga-y-propia')).toBe(true);
 
     const stored = await db.collection('accounts').findOne({ emailKey: 'ana@ejemplo.com' });

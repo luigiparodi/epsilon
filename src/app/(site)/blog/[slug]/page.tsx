@@ -84,8 +84,6 @@ export default async function PostPage({ params }: PageProps) {
         id: session.account._id.toString(),
         displayName: session.account.displayName,
         role: session.account.role,
-        verified:
-          session.account.role === 'admin' || session.account.emailVerifiedAt !== undefined,
       }
     : null;
   const jsonLd = buildArticleJsonLd(post, getSiteUrl());

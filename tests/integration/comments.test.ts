@@ -29,7 +29,6 @@ async function createAccount(db: Db, name: string) {
     status: 'active',
     displayName: name,
     mustChangePassword: false,
-    emailVerifiedAt: now,
     createdAt: now,
     updatedAt: now,
   });

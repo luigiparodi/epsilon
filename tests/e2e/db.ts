@@ -1,4 +1,4 @@
-import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { hash } from '@node-rs/argon2';
 import { MongoClient, ObjectId, type Db } from 'mongodb';
@@ -7,9 +7,8 @@ import { E2E_MONGODB_DB } from './config.ts';
 const ARGON_OPTIONS = { memoryCost: 19_456, timeCost: 2, parallelism: 1 };
 
 /**
- * Las pruebas de navegador siembran cuentas y tokens directamente en la base
- * `_e2e`, igual que `prepare.ts`. Así no dependen del proveedor de correo ni de
- * claves que el webServer no define.
+ * Las pruebas de navegador siembran cuentas directamente en la base `_e2e`,
+ * igual que `prepare.ts`. Así no dependen de datos de producción.
  */
 function resolveUri(): string {
   if (process.env.MONGODB_URI) {
@@ -49,10 +48,10 @@ export interface SeededMember {
 
 const DEFAULT_PASSWORD = 'clave-de-prueba-2026';
 
-/** Crea un miembro verificado con un correo único para aislar cada prueba. */
+/** Crea un miembro con un correo único para aislar cada prueba. */
 export async function createMember(
   db: Db,
-  options: { verified?: boolean; password?: string } = {},
+  options: { password?: string } = {},
 ): Promise<SeededMember> {
   const email = `miembro-${randomUUID()}@epsilon.test`;
   const password = options.password ?? DEFAULT_PASSWORD;
@@ -68,7 +67,6 @@ export async function createMember(
     status: 'active',
     displayName: 'Miembro de Prueba',
     mustChangePassword: false,
-    ...(options.verified === false ? {} : { emailVerifiedAt: now }),
     createdAt: now,
     updatedAt: now,
   });
@@ -76,39 +74,10 @@ export async function createMember(
   return { id, email, password };
 }
 
-export type SeededTokenPurpose = 'password_reset' | 'email_change' | 'email_verification';
-
-/** Inserta el hash de un token con la misma forma que genera la app. */
-export async function seedToken(
-  db: Db,
-  accountId: ObjectId,
-  purpose: SeededTokenPurpose,
-  options: { ttlMs?: number; email?: string; now?: Date } = {},
-): Promise<string> {
-  const token = randomBytes(32).toString('base64url');
-  const now = options.now ?? new Date();
-  const ttlMs = options.ttlMs ?? (purpose === 'email_verification' ? 24 * 60 * 60 * 1_000 : 60 * 60 * 1_000);
-
-  await db.collection('accountTokens').insertOne({
-    _id: new ObjectId(),
-    accountId,
-    purpose,
-    tokenHash: createHash('sha256').update(token).digest('hex'),
-    ...(options.email
-      ? { email: options.email, emailKey: options.email.trim().toLowerCase() }
-      : {}),
-    createdAt: now,
-    expiresAt: new Date(now.getTime() + ttlMs),
-  });
-
-  return token;
-}
-
 export async function removeMember(db: Db, accountId: ObjectId): Promise<void> {
   await Promise.all([
     db.collection('accounts').deleteOne({ _id: accountId }),
     db.collection('sessions').deleteMany({ accountId }),
-    db.collection('accountTokens').deleteMany({ accountId }),
     db.collection('comments').deleteMany({ authorId: accountId }),
   ]);
 }

@@ -74,7 +74,7 @@ export function CommentItem({
             <CommentInteractions mode="own" commentId={comment.id} body={comment.body} />
           ) : null}
 
-          {!deleted && !isReply && viewer?.verified ? (
+          {!deleted && !isReply && viewer ? (
             <CommentInteractions
               mode="reply"
               postId={postId}

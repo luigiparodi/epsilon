@@ -3,8 +3,8 @@
 import { useActionState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import type { PasswordState } from '@/modules/auth/change-password';
 import { MIN_PASSWORD_LENGTH } from '@/modules/auth/policy';
-import { changePassword, type PasswordState } from './actions';
 
 function FieldError({ id, message }: { id: string; message?: string }) {
   if (!message) {
@@ -18,14 +18,18 @@ function FieldError({ id, message }: { id: string; message?: string }) {
   );
 }
 
-export function PasswordForm() {
-  const [state, action, pending] = useActionState(changePassword, undefined);
+export function PasswordForm({
+  action,
+}: {
+  action: (state: PasswordState | undefined, formData: FormData) => Promise<PasswordState>;
+}) {
+  const [state, formAction, pending] = useActionState(action, undefined);
 
   const describedBy = (field: keyof NonNullable<PasswordState['fieldErrors']>) =>
     state?.fieldErrors?.[field] ? `${field}-error` : undefined;
 
   return (
-    <form action={action} className="flex max-w-md flex-col gap-5" noValidate>
+    <form action={formAction} className="flex max-w-md flex-col gap-5" noValidate>
       <div className="flex flex-col gap-1.5">
         <label htmlFor="currentPassword" className="text-sm font-medium">
           Contraseña actual

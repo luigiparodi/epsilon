@@ -10,10 +10,6 @@ const PAGES = [
   { name: 'sobre', path: '/about' },
   { name: 'cuenta', path: '/account' },
   { name: 'cuenta eliminada', path: '/account/deleted' },
-  { name: 'verificar', path: '/verify-email' },
-  { name: 'recuperar', path: '/forgot-password' },
-  { name: 'nueva contraseña sin token', path: '/reset-password' },
-  { name: 'cambio de correo sin token', path: '/email-change' },
   { name: 'login', path: '/admin/login' },
 ] as const;
 
@@ -40,13 +36,13 @@ for (const target of PAGES) {
   });
 }
 
-test('cuenta autenticada: correo, sesiones y baja sin violaciones graves', async ({ page }) => {
+test('cuenta autenticada: sesiones y baja sin violaciones graves', async ({ page }) => {
   const member = await withDb((db) => createMember(db));
 
   await page.goto('/account');
   await loginFromModal(page, member.email, member.password);
 
-  for (const path of ['/account/email', '/account/security', '/account/delete']) {
+  for (const path of ['/account/security', '/account/delete']) {
     await page.goto(path);
     await expect(page.getByRole('main')).toBeVisible();
     await expectNoBlockingViolations(page);

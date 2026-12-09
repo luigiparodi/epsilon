@@ -37,8 +37,8 @@ try {
   });
   await ensureIndexes(db);
 
-  // Miembro verificado para probar comentarios sin depender del proveedor de
-  // correo. El registro y la verificación se cubren en las pruebas de Vitest.
+  // Miembro de prueba para los comentarios; el registro se cubre en las pruebas
+  // de Vitest y en el flujo de navegador de `comments.spec.ts`.
   const now = new Date();
   await db.collection('accounts').insertOne({
     _id: new ObjectId(),
@@ -53,7 +53,6 @@ try {
     status: 'active',
     displayName: 'Miembro de Prueba',
     mustChangePassword: false,
-    emailVerifiedAt: now,
     createdAt: now,
     updatedAt: now,
   });

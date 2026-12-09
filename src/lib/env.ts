@@ -25,24 +25,12 @@ const baseSchema = z.object({
   SENTRY_DSN: z.preprocess(emptyToUndefined, z.string().url().optional()),
   SENTRY_ENVIRONMENT: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
   SENTRY_RELEASE: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
-  // Correo transaccional (Resend). Sin las dos variables, el enlace de
-  // verificación solo se imprime en la consola fuera de producción.
-  RESEND_API_KEY: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
-  EMAIL_FROM: z.preprocess(emptyToUndefined, z.string().min(3).optional()),
   // Cloudflare Turnstile es opcional; si se configura, exige las dos claves.
   TURNSTILE_SITE_KEY: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
   TURNSTILE_SECRET_KEY: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
 });
 
 export const envSchema = baseSchema.superRefine((value, ctx) => {
-  if (Boolean(value.RESEND_API_KEY) !== Boolean(value.EMAIL_FROM)) {
-    ctx.addIssue({
-      code: z.ZodIssueCode.custom,
-      path: ['RESEND_API_KEY'],
-      message: 'RESEND_API_KEY y EMAIL_FROM deben configurarse juntas',
-    });
-  }
-
   if (Boolean(value.TURNSTILE_SITE_KEY) !== Boolean(value.TURNSTILE_SECRET_KEY)) {
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
@@ -60,14 +48,6 @@ export const envSchema = baseSchema.superRefine((value, ctx) => {
       code: z.ZodIssueCode.custom,
       path: ['MONGODB_URI'],
       message: 'MONGODB_URI es obligatoria en producción',
-    });
-  }
-
-  if (!value.RESEND_API_KEY || !value.EMAIL_FROM) {
-    ctx.addIssue({
-      code: z.ZodIssueCode.custom,
-      path: ['RESEND_API_KEY'],
-      message: 'El correo transaccional es obligatorio en producción para verificar cuentas',
     });
   }
 

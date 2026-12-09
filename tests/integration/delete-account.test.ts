@@ -23,7 +23,6 @@ async function createAccount(db: Db, overrides: Record<string, unknown> = {}) {
     status: 'active',
     displayName: 'Ana',
     bio: 'Biografía privada',
-    emailVerifiedAt: now,
     mustChangePassword: false,
     createdAt: now,
     updatedAt: now,
@@ -99,14 +98,6 @@ describeWithDatabase('eliminación de cuenta', () => {
         lastUsedAt: now,
       },
     ]);
-    await db.collection('accountTokens').insertOne({
-      _id: new ObjectId(),
-      accountId,
-      purpose: 'email_verification',
-      tokenHash: 'token-hash',
-      createdAt: now,
-      expiresAt: new Date(now.getTime() + 60_000),
-    });
     await db.collection('loginAttempts').insertOne({
       _id: new ObjectId(),
       key: attemptKey('account', 'ana@epsilon.test'),
@@ -126,7 +117,6 @@ describeWithDatabase('eliminación de cuenta', () => {
       'emailKey',
       'passwordHash',
       'bio',
-      'emailVerifiedAt',
       'avatarUrl',
     ]) {
       expect(account, field).not.toHaveProperty(field);
@@ -142,7 +132,6 @@ describeWithDatabase('eliminación de cuenta', () => {
     expect(reply?.status).toBe('visible');
 
     expect(await db.collection('sessions').countDocuments({ accountId })).toBe(0);
-    expect(await db.collection('accountTokens').countDocuments({ accountId })).toBe(0);
     expect(await db.collection('loginAttempts').countDocuments()).toBe(0);
 
     const event = await db.collection('accountEvents').findOne({ type: 'account_deleted' });

@@ -10,8 +10,8 @@ export type DeleteAccountResult =
 
 /**
  * Baja inmediata e irreversible. Todo ocurre en una transacción: comentarios
- * anonimizados, sesiones y tokens eliminados, cuenta reducida a un tombstone
- * sin PII y evento de auditoría.
+ * anonimizados, sesiones eliminadas, cuenta reducida a un tombstone sin PII y
+ * evento de auditoría.
  */
 export async function deleteMemberAccount(
   db: Db,
@@ -22,7 +22,7 @@ export async function deleteMemberAccount(
 
   try {
     return await transaction.withTransaction(async (): Promise<DeleteAccountResult> => {
-      const { accounts, accountTokens, sessions, loginAttempts } = getCollections(db);
+      const { accounts, sessions, loginAttempts } = getCollections(db);
       const account = await accounts.findOne({ _id: accountId }, { session: transaction });
 
       if (!account || account.status !== 'active') {
@@ -39,7 +39,6 @@ export async function deleteMemberAccount(
 
       await anonymizeCommentsByAuthor(db, accountId, now, transaction);
       await sessions.deleteMany({ accountId }, { session: transaction });
-      await accountTokens.deleteMany({ accountId }, { session: transaction });
 
       if (account.emailKey) {
         await loginAttempts.deleteMany(
@@ -64,7 +63,6 @@ export async function deleteMemberAccount(
             passwordHash: '',
             bio: '',
             avatarUrl: '',
-            emailVerifiedAt: '',
           },
         },
         { session: transaction },

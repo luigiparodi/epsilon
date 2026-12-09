@@ -1,22 +1,35 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { PasswordForm } from '@/components/account/password-form';
 import { SecurityActions } from '@/components/account/security-actions';
 import { AuthDialogTrigger } from '@/components/auth/auth-dialog';
 import { Container } from '@/components/container';
+import { Alert } from '@/components/ui/alert';
 import { buttonStyles } from '@/components/ui/button';
 import { getDb } from '@/db/client';
 import { getEnv } from '@/lib/env';
 import { formatDateTime } from '@/lib/format';
 import { getCurrentSession } from '@/modules/auth/guard';
 import { describeUserAgent, listActiveSessions } from '@/modules/auth/sessions';
+import { changePassword } from './actions';
 
 export const metadata: Metadata = {
   title: 'Seguridad y sesiones',
   robots: { index: false, follow: false },
 };
 
-export default async function AccountSecurityPage() {
+type SearchParams = {
+  cambiada?: string | string[];
+};
+
+export default async function AccountSecurityPage({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>;
+}) {
+  const params = await searchParams;
   const session = await getCurrentSession();
+  const changedParam = Array.isArray(params.cambiada) ? params.cambiada[0] : params.cambiada;
 
   if (!session) {
     return (
@@ -53,6 +66,22 @@ export default async function AccountSecurityPage() {
         <p className="mt-3 text-[15px] leading-relaxed text-muted">
           Estas son las sesiones que hoy pueden entrar a tu cuenta. Cierra las que no reconozcas.
         </p>
+
+        {changedParam === '1' ? (
+          <div className="mt-6">
+            <Alert tone="success">
+              Contraseña actualizada. Cerramos las demás sesiones; esta sigue abierta.
+            </Alert>
+          </div>
+        ) : null}
+
+        <section className="mt-8 rounded-card bg-surface-raised p-5 shadow-card ring-1 ring-black/[0.04] sm:p-6">
+          <h2 className="text-lg font-semibold tracking-tight">Cambiar contraseña</h2>
+          <p className="mt-1 mb-5 text-[13px] leading-relaxed text-muted">
+            Al guardar, se cierran las sesiones abiertas en otros dispositivos y esta se renueva.
+          </p>
+          <PasswordForm action={changePassword} />
+        </section>
 
         <ul className="mt-8 flex flex-col gap-3">
           <li className="rounded-card bg-surface-raised p-5 shadow-card ring-1 ring-black/[0.04] sm:p-6">

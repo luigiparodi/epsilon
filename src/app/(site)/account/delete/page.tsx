@@ -67,7 +67,7 @@ export default async function AccountDeletePage() {
               <h2 className="text-lg font-semibold tracking-tight">Qué se elimina</h2>
               <ul className="mt-3 flex list-disc flex-col gap-1.5 pl-5 text-[13px] leading-relaxed text-muted">
                 <li>Tu correo, contraseña, nombre y biografía.</li>
-                <li>Todas tus sesiones y enlaces de verificación o recuperación pendientes.</li>
+                <li>Todas tus sesiones abiertas.</li>
                 <li>El acceso a tu cuenta; el correo queda libre para un registro nuevo.</li>
               </ul>
               <p className="mt-4 text-[13px] leading-relaxed text-muted">

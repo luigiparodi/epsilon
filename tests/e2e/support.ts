@@ -29,7 +29,7 @@ export async function login(page: Page, password: string = E2E_NEW_PASSWORD): Pr
 
 /**
  * Inicia sesión desde el modal público. Se usa en las cuentas sembradas de las
- * pruebas de recuperación, cambio de correo, sesiones y baja.
+ * pruebas de sesiones y baja.
  */
 export async function loginFromModal(
   page: Page,

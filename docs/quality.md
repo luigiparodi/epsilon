@@ -13,7 +13,7 @@ el CI falla cuando alguno se excede.
 | CLS | ≤ 0.1 | Las mismas tres rutas |
 | TBT | ≤ 200 ms | Las mismas tres rutas |
 | JS de primera carga | ≤ 150 KB gzip | Detalle de una entrada |
-| Accesibilidad | 0 violaciones graves o críticas | Portada, listado, detalle, cuenta, recuperación, cambio de correo, seguridad, baja y modal |
+| Accesibilidad | 0 violaciones graves o críticas | Portada, listado, detalle, cuenta, seguridad, baja y modal |
 
 El detalle elegido es `/blog/bienvenida-a-epsilon` porque la semilla lo deja con
 todos los bloques v2, portada WebP e imágenes: es la página más pesada y sirve
@@ -87,8 +87,7 @@ sitio público. La última medición local fue 143.3 KB.
 ## Accesibilidad con axe
 
 `tests/e2e/accessibility.spec.ts` ejecuta `@axe-core/playwright` sobre portada,
-listado, detalle, cuenta, cuenta eliminada, verificación, recuperación, nueva
-contraseña, cambio de correo, seguridad, baja y el modal abierto. Las páginas que
+listado, detalle, cuenta, cuenta eliminada, seguridad, baja y el modal abierto. Las páginas que
 requieren sesión se auditan con un miembro sembrado. La prueba falla si aparece
 una violación de impacto `serious` o `critical`.
 

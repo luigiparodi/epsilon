@@ -50,8 +50,8 @@ async function revalidateCommentPaths(slug: string | undefined): Promise<void> {
 }
 
 /**
- * Crea un comentario o una respuesta. El formulario solo se muestra a cuentas
- * verificadas, pero la acción vuelve a comprobarlo todo en el servidor.
+ * Crea un comentario o una respuesta. Cualquier sesión activa puede comentar;
+ * la acción vuelve a comprobarlo todo en el servidor.
  */
 export async function submitComment(
   _state: CommentActionState | undefined,
@@ -86,10 +86,6 @@ export async function submitComment(
   }
 
   const { account } = session;
-
-  if (account.role !== 'admin' && !account.emailVerifiedAt) {
-    return { error: 'Verifica tu correo antes de comentar.' };
-  }
 
   const db = await getDb();
   const requestHeaders = await headers();

@@ -4,19 +4,13 @@ import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { getDb } from '@/db/client';
-import { getCollections } from '@/db/collections';
-import { consumeRateLimit } from '@/lib/rate-limit';
 import { writeSessionCookie } from './cookie';
-import { domainAcceptsMail } from './email-dns';
-import { DOMAIN_ERROR, emailDomain, isAllowedEmailDomain, normalizeEmail } from './email';
+import { DOMAIN_ERROR, isAllowedEmailDomain, normalizeEmail } from './email';
 import { recordAccountEventSafely } from './events';
-import { attemptKey, attemptLogin, requestOrigin } from './login';
+import { attemptLogin, requestOrigin } from './login';
 import { MIN_PASSWORD_LENGTH } from './policy';
-import { sendExistingAccountNotice } from './recovery-email';
 import { createMemberAccount } from './register';
 import { createSession } from './session';
-import { issueEmailVerificationToken } from './verification';
-import { sendVerificationEmail } from './verification-email';
 
 const loginSchema = z.object({
   email: z.string().trim().min(1, 'Ingresa tu correo.').email('Ingresa un correo válido.'),
@@ -62,8 +56,8 @@ export interface RegisterState {
     password?: string;
     confirmPassword?: string;
   };
-  /** La solicitud se aceptó; el mensaje es el mismo exista o no la cuenta. */
-  submitted?: boolean;
+  /** La cuenta se creó y la sesión quedó abierta (solo en el modal). */
+  created?: boolean;
 }
 
 async function authenticate(
@@ -160,18 +154,9 @@ async function createAccount(
   }
 
   const email = normalizeEmail(parsed.data.email);
-  const domain = emailDomain(email);
 
-  if (!domain || !isAllowedEmailDomain(email)) {
+  if (!isAllowedEmailDomain(email)) {
     return { fieldErrors: { email: DOMAIN_ERROR } };
-  }
-
-  if (!(await domainAcceptsMail(domain))) {
-    return {
-      fieldErrors: {
-        email: 'Ese dominio no parece recibir correos. Revisa la dirección.',
-      },
-    };
   }
 
   let db;
@@ -189,47 +174,29 @@ async function createAccount(
     password: parsed.data.password,
   });
 
-  if (result.created) {
-    const verificationToken = await issueEmailVerificationToken(db, result.account._id);
-    await sendVerificationEmail({
-      to: result.account.email ?? email,
-      displayName: result.account.displayName,
-      token: verificationToken,
-    });
-
-    await recordAccountEventSafely(db, {
-      type: 'registration',
-      accountId: result.account._id,
-    });
-  } else {
-    // El correo ya existe: se avisa al titular, nunca al solicitante. El límite
-    // evita usar el registro para llenar de correo un buzón ajeno.
-    const { accounts } = getCollections(db);
-    const existing = await accounts.findOne({ emailKey: email });
-
-    if (existing) {
-      const limit = await consumeRateLimit(db, {
-        key: `register-notice:${attemptKey('account', email)}`,
-        windowMs: 60 * 60 * 1_000,
-        max: 3,
-      });
-
-      if (limit.allowed) {
-        await sendExistingAccountNotice({
-          to: email,
-          displayName: existing.displayName,
-        });
-      }
-    }
+  if (!result.created) {
+    // Con sesión automática, ocultar la existencia del correo no aporta: la
+    // persona necesita saber que ya tiene cuenta para poder entrar.
+    return {
+      fieldErrors: { email: 'Ese correo ya está registrado. Inicia sesión.' },
+    };
   }
 
-  // La respuesta no depende de si la cuenta existía ni de si el correo salió:
-  // cualquier diferencia sería un oráculo de enumeración.
+  const requestHeaders = await headers();
+  const userAgent = requestHeaders.get('user-agent') ?? undefined;
+  const session = await createSession(db, result.account._id, { userAgent });
+  await writeSessionCookie(session.token, session.expiresAt);
+
+  await recordAccountEventSafely(db, {
+    type: 'registration',
+    accountId: result.account._id,
+  });
+
   if (options.modal) {
-    return { submitted: true };
+    return { created: true };
   }
 
-  redirect('/register/success');
+  redirect('/account?creada=1');
 }
 
 /** Acción de la página `/admin/login`; conserva la redirección del servidor. */

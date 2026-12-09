@@ -44,8 +44,6 @@ describe('parseEnv', () => {
         APP_ENV: 'production',
         MONGODB_URI: 'mongodb://example',
         ADMIN_PASSWORD: 'dev-pass',
-        RESEND_API_KEY: 're_test',
-        EMAIL_FROM: 'Epsilon <no-reply@epsilon.test>',
       }),
     ).toThrow(/12 caracteres/);
   });
@@ -56,21 +54,8 @@ describe('parseEnv', () => {
         ...base,
         APP_ENV: 'production',
         MONGODB_URI: 'mongodb://example',
-        RESEND_API_KEY: 're_test',
-        EMAIL_FROM: 'Epsilon <no-reply@epsilon.test>',
       }),
     ).toThrow(/ADMIN_PASSWORD/);
-  });
-
-  it('exige correo transaccional en producción', () => {
-    expect(() =>
-      parseEnv({
-        ...base,
-        APP_ENV: 'production',
-        MONGODB_URI: 'mongodb://example',
-        ADMIN_PASSWORD: 'una-clave-larga-y-fuerte',
-      }),
-    ).toThrow(/correo transaccional/);
   });
 
   it('exige las dos claves de Turnstile o ninguna', () => {
@@ -89,8 +74,6 @@ describe('parseEnv', () => {
       APP_ENV: 'production',
       MONGODB_URI: 'mongodb://example',
       ADMIN_PASSWORD: 'una-clave-larga-y-fuerte',
-      RESEND_API_KEY: 're_test',
-      EMAIL_FROM: 'Epsilon <no-reply@epsilon.test>',
     });
 
     expect(env.APP_ENV).toBe('production');

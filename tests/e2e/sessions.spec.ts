@@ -52,4 +52,31 @@ test.describe('seguridad de sesiones', () => {
     await page.goto('/account/security');
     await expect(page.getByRole('heading', { name: 'Entra para continuar' })).toBeVisible();
   });
+
+  test('cambia la contraseña desde la cuenta y permite entrar con la nueva', async ({
+    page,
+    browser,
+  }) => {
+    const member = await withDb((db) => createMember(db));
+    const newPassword = 'clave-nueva-del-miembro-2026';
+
+    await page.goto('/account');
+    await loginFromModal(page, member.email, member.password);
+
+    await page.goto('/account/security');
+    await page.getByLabel('Contraseña actual', { exact: true }).fill(member.password);
+    await page.getByLabel('Contraseña nueva', { exact: true }).fill(newPassword);
+    await page.getByLabel('Repetir contraseña nueva', { exact: true }).fill(newPassword);
+    await page.getByRole('button', { name: 'Cambiar contraseña' }).click();
+
+    await expect(page).toHaveURL(/\/account\/security\?cambiada=1$/);
+    await expect(page.getByText(/Contraseña actualizada/)).toBeVisible();
+
+    const otherContext = await browser.newContext();
+    const otherPage = await otherContext.newPage();
+    await otherPage.goto('/account');
+    await loginFromModal(otherPage, member.email, newPassword);
+    await expect(otherPage.getByRole('heading', { name: /Hola, Miembro/ })).toBeVisible();
+    await otherContext.close();
+  });
 });

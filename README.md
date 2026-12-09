@@ -20,8 +20,7 @@ npm run db:seed        # crea el administrador y cuatro entradas de ejemplo
 npm run dev            # http://localhost:3000
 ```
 
-`.env` no se versiona. Sin Resend configurado, los enlaces de verificación, recuperación y cambio
-de correo se imprimen en la consola del servidor.
+`.env` no se versiona. El registro abre sesión al crear la cuenta y no envía correos.
 
 ### MongoDB Atlas
 
@@ -31,18 +30,6 @@ de correo se imprimen en la consola del servidor.
 3. Usar una base por entorno: `epsilon_dev`, `epsilon_preview` y `epsilon_prod`.
 
 No hay que crear colecciones ni índices a mano: `ensureIndexes` los crea en el primer acceso.
-
-### Resend
-
-Obligatorio en producción.
-
-1. Verificar el dominio de envío con los registros DNS que entrega Resend (SPF y DKIM; DMARC
-   recomendable).
-2. Crear un API key con permiso de envío.
-3. Definir `RESEND_API_KEY` y `EMAIL_FROM`, con un remitente del dominio verificado.
-
-`onboarding@resend.dev` solo sirve para pruebas contra tu propio correo. Si falta una de las dos
-variables en producción, el arranque falla.
 
 ### Variables
 
@@ -56,8 +43,7 @@ npm run db:seed
 ```
 
 Crea el administrador y cuatro entradas de ejemplo (una publicada). Es idempotente por correo y
-slug. Cambiar `ADMIN_PASSWORD` después no rota la contraseña ya creada: para eso se usa la
-recuperación de acceso.
+slug. Cambiar `ADMIN_PASSWORD` después no rota la contraseña ya creada: se cambia desde la cuenta.
 
 ### Opcionales
 
@@ -96,26 +82,23 @@ activo.
 
 ## Cuentas de miembro
 
-Los miembros entran desde el modal de acceso o desde `/account`. El registro no abre sesión: envía
-un enlace de verificación y la persona inicia sesión después, de modo que la respuesta no revela si
-el correo ya tenía una cuenta. Hasta verificar el correo se puede entrar y editar el perfil, pero no
-comentar.
+Los miembros entran desde el modal de acceso o desde `/account`. El registro crea la cuenta y abre
+la sesión en el mismo paso: no hay verificación ni correo transaccional. Cualquier cuenta con sesión
+puede comentar.
 
 | Flujo | Ruta | Notas |
 | :--- | :--- | :--- |
-| Recuperar acceso | `/forgot-password` → `/reset-password` | La solicitud responde igual exista o no la cuenta; el enlace caduca en 60 min y cierra las sesiones anteriores |
-| Cambiar correo | `/account/email` → `/email-change` | Pide la contraseña actual; el cambio se aplica al confirmar la dirección nueva y avisa a la anterior |
+| Cambiar contraseña | `/account/security` | Pide la contraseña actual; cierra las demás sesiones y renueva la actual |
 | Cerrar sesiones | `/account/security` | Lista las sesiones activas; permite cerrar las demás o todas |
 | Eliminar cuenta | `/account/delete` | Inmediata e irreversible: contraseña actual, frase `ELIMINAR` y anonimización de comentarios |
-| Confirmar verificación | `/verify-email` | Enlace de 24 h; solo cuentas con correo verificado pueden comentar |
 
 La baja usa una transacción de MongoDB: comentarios anonimizados como «Comentario eliminado»,
-sesiones y tokens borrados, y la cuenta reducida a un tombstone sin datos personales. El correo
-queda libre para un registro nuevo. La cuenta administradora no puede eliminarse por esta vía.
+sesiones borradas, y la cuenta reducida a un tombstone sin datos personales. El correo queda libre
+para un registro nuevo. La cuenta administradora no puede eliminarse por esta vía.
 
-Los enlaces de recuperación y cambio de correo solo se consumen al enviar el formulario, no al
-abrirlos, para que un escáner de correo no queme el token. Sin `RESEND_API_KEY`/`EMAIL_FROM`, fuera
-de producción el contenido se imprime en la consola del servidor.
+No hay recuperación de contraseña por correo. Si una persona olvida su contraseña, la cuenta
+administradora puede crearle una nueva desde la base o pedirle que cree otra cuenta. Es el costo de
+un template sin infraestructura de correo.
 
 ## Estructura
 
@@ -129,11 +112,8 @@ src/app/                       Rutas y layouts (App Router)
     (protected)/               Exige administrador; sin sesión responde 404
       change-password/         Cambio obligatorio de la contraseña inicial
       (dashboard)/             Panel editorial en /admin
-  register/                    Registro de miembros y confirmación
-  account/                     Cuenta, correo, seguridad y baja
-  forgot-password/             Solicitud de recuperación
-  reset-password/              Nueva contraseña con token
-  email-change/                Confirmación del correo nuevo
+  register/                    Registro de miembros
+  account/                     Cuenta, seguridad y baja
   blog/                        Listado y detalle público
   api/session/                 Estado de sesión para la navegación
 src/components/                UI compartida y componentes de presentación
@@ -162,8 +142,6 @@ orquestan.
 | `SITE_TIMEZONE` | No | Zona horaria; por defecto `UTC` |
 | `APP_VERSION` | No | Versión que expone `/api/health`; por defecto la de `package.json` |
 | `MONGODB_TEST_URI` | No | Base aislada para pruebas de integración |
-| `RESEND_API_KEY` | En producción | Clave de Resend para los correos transaccionales |
-| `EMAIL_FROM` | En producción | Remitente verificado; debe configurarse junto con la clave |
 | `TURNSTILE_SITE_KEY` | No | Clave pública de Cloudflare Turnstile; configurar ambas o ninguna |
 | `TURNSTILE_SECRET_KEY` | No | Clave secreta de Turnstile; sin claves se usan honeypot y límites |
 | `SENTRY_DSN` | No | Sin DSN, Sentry queda desactivado y no envía nada |

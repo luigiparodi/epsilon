@@ -91,21 +91,6 @@ export const INDEX_SPECS: readonly IndexSpec[] = [
     options: { name: 'loginAttempts_expiresAt_ttl', expireAfterSeconds: 0 },
   },
   {
-    collection: COLLECTIONS.accountTokens,
-    keys: { tokenHash: 1 },
-    options: { name: 'accountTokens_tokenHash_unique', unique: true },
-  },
-  {
-    collection: COLLECTIONS.accountTokens,
-    keys: { accountId: 1, purpose: 1, createdAt: -1 },
-    options: { name: 'accountTokens_account_purpose_createdAt' },
-  },
-  {
-    collection: COLLECTIONS.accountTokens,
-    keys: { expiresAt: 1 },
-    options: { name: 'accountTokens_expiresAt_ttl', expireAfterSeconds: 0 },
-  },
-  {
     collection: COLLECTIONS.accountEvents,
     keys: { type: 1, createdAt: -1 },
     options: { name: 'accountEvents_type_createdAt' },

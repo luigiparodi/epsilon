@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
+import { PasswordForm } from '@/components/account/password-form';
 import { Container } from '@/components/container';
 import { requireAdmin } from '@/modules/auth/guard';
-import { PasswordForm } from './password-form';
+import { changePassword } from './actions';
 
 export const metadata: Metadata = {
   title: 'Cuenta',
@@ -33,7 +34,7 @@ export default async function AccountPage() {
           </p>
 
           <div className="mt-6 rounded-card bg-surface-raised p-6 shadow-card ring-1 ring-black/5 sm:p-8">
-            <PasswordForm />
+            <PasswordForm action={changePassword} />
           </div>
         </div>
       </Container>
