@@ -5,7 +5,7 @@ Tailwind CSS y MongoDB Atlas.
 
 ## Requisitos
 
-- Node.js 24 o superior
+- Node.js 24.x
 - Una base de datos en MongoDB Atlas
 
 ## Configuración
