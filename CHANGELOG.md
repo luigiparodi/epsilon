@@ -7,6 +7,11 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-09
+
+Mejora del panel editorial. Añade métricas internas de contenido y comunidad con Recharts, sin
+analítica externa ni datos de terceros.
+
 ### Añadido
 
 - Página `/admin/metrics` con gráficos Recharts de publicaciones, comentarios y miembros por mes,

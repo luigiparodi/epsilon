@@ -3,7 +3,7 @@
 Blog personal sobre ingeniería de software y producto. Next.js con App Router, TypeScript,
 Tailwind CSS y MongoDB Atlas. Incluye panel editorial, cuentas de miembro y comentarios.
 
-**Versión:** 0.1.1 · **Licencia:** MIT · [Release](RELEASE.md) · [Changelog](CHANGELOG.md)
+**Versión:** 0.2.0 · **Licencia:** MIT · [Release](RELEASE.md) · [Changelog](CHANGELOG.md)
 
 ## Qué incluye
 
@@ -97,7 +97,7 @@ No crees colecciones ni índices a mano: `ensureIndexes` los crea en el primer a
 | `MONGODB_DB` | Recomendada | `epsilon_prod` | Nombre de la base; por defecto `epsilon_dev` |
 | `ADMIN_EMAIL` | Para la semilla | `tu-correo@dominio.com` | Correo de la cuenta administradora |
 | `ADMIN_PASSWORD` | Para la semilla y en producción | `una-clave-de-12-o-mas` | Contraseña inicial; en producción el arranque exige 12 caracteres |
-| `APP_VERSION` | No | `0.1.1` | Versión que expone `/api/health`; por defecto la de `package.json` |
+| `APP_VERSION` | No | `0.2.0` | Versión que expone `/api/health`; por defecto la de `package.json` |
 | `MONGODB_TEST_URI` | No | `mongodb://127.0.0.1:27017/?replicaSet=rs0` | Base aislada para pruebas de integración |
 | `TURNSTILE_SITE_KEY` | No | — | Clave pública de Cloudflare Turnstile; configurar ambas o ninguna |
 | `TURNSTILE_SECRET_KEY` | No | — | Clave secreta de Turnstile; sin claves se usan honeypot y límites |
@@ -375,7 +375,7 @@ El proyecto usa [Versionado Semántico](https://semver.org/lang/es/):
 - **PATCH**: correcciones compatibles.
 
 La versión vive en `package.json`, el historial en [CHANGELOG.md](CHANGELOG.md) y las notas de la
-versión actual en [RELEASE.md](RELEASE.md). La versión inicial fue **0.1.0**; la actual es **0.1.1**.
+versión actual en [RELEASE.md](RELEASE.md). La versión inicial fue **0.1.0**; la actual es **0.2.0**.
 
 Para publicar una versión nueva:
 
