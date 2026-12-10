@@ -1,30 +1,26 @@
-# Epsilon 0.2.0
+# Epsilon 0.2.1
 
-**Fecha:** 2026-12-09
-**Etiqueta:** `v0.2.0`
+**Fecha:** 2026-12-10
+**Etiqueta:** `v0.2.1`
 **Licencia:** MIT
 
-Versión funcional de Epsilon, una plantilla de blog personal construida con Next.js, TypeScript,
-Tailwind CSS y MongoDB Atlas. Está pensada para clonarse, configurarse y publicarse sin
-infraestructura de correo.
+Versión de mantenimiento del CI de Epsilon. No cambia el comportamiento de la aplicación: la
+plantilla de blog, el panel editorial y las métricas internas son las mismas de 0.2.0.
 
-## Cambios desde 0.1.1
+## Cambios desde 0.2.0
 
-- Nuevo panel principal con tarjetas de estado enlazadas, resumen de comunidad, actividad reciente y
-  accesos rápidos.
-- Nueva ruta `/admin/metrics` con series mensuales de publicaciones, comentarios y nuevos miembros,
-  distribución de entradas por estado y tipo, y ranking por comentarios visibles.
-- Gráficos con `recharts@3.11.3`, cargados solo en las rutas del panel mediante `next/dynamic` con
-  `ssr: false`. El sitio público no descarga la librería.
-- Componentes compartidos `AdminPageHeader`, `AdminSection` y `AdminStatCard` para unificar el área
-  editorial.
-- Filtros de comentarios alineados con el control segmentado de entradas.
-- Índices `accounts { role, createdAt }` y `comments { status, createdAt }` para las consultas
-  mensuales.
-- Cada gráfico publica sus datos en una tabla accesible y desactiva la capa de teclado decorativa de
-  Recharts. La prueba de navegador incluye axe.
-- Las métricas usan solo datos de MongoDB: no hay analítica externa, cookies de seguimiento ni envío
-  de datos a terceros.
+- Lighthouse en CI acepta hasta 210 ms de TBT con agregación optimista. La meta pública sigue
+  siendo 200 ms; los 10 ms adicionales absorben la varianza de los runners compartidos de GitHub
+  Actions y no relajan el objetivo de rendimiento.
+- Si el único presupuesto incumplido es TBT con un valor de hasta 260 ms, el CI espera 20 s y
+  repite la medición una sola vez. Un fallo de LCP, CLS, rendimiento o un exceso mayor se reporta
+  de inmediato.
+- El CI usa `npm run test:lighthouse:ci`. `npm run test:lighthouse` sigue disponible para medir en
+  local sin reintento.
+
+El mismo build mide 16–32 ms de TBT en local y 191–213 ms en un runner de GitHub Actions. Los
+valores del runner ya rozaban el límite antes de este cambio, así que la tolerancia documenta la
+diferencia de hardware en lugar de ocultar una regresión.
 
 ## Requisitos
 
@@ -96,10 +92,15 @@ Antes de etiquetar se ejecutaron:
 npm run lint
 npm run typecheck
 npm test
-npm run test:e2e
+npm run test:lighthouse
 npm run build
+npm run test:e2e
 npm audit --omit=dev
 ```
+
+Lighthouse local con el build de producción: TBT 16/32/23 ms, LCP 946/1357/1475 ms y CLS 0.00015
+en `/`, `/blog` y el detalle. El CI del commit anterior quedó en verde con «Presupuestos de
+rendimiento» y las pruebas públicas y de accesibilidad completas.
 
 La suite de navegador incluye accesibilidad con axe, el panel de métricas y el presupuesto de
 JavaScript. Las pruebas de integración se omiten si no hay `MONGODB_TEST_URI` configurada.

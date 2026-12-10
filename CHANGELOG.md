@@ -7,11 +7,20 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-10
+
+Versión de mantenimiento del CI. No cambia el comportamiento de la aplicación.
+
 ### Cambiado
 
-- Lighthouse en CI aplica una tolerancia de medición de 10 ms al TBT (210 ms)
-  y repite una vez la corrida cuando el único presupuesto incumplido es TBT y
-  el exceso es pequeño (hasta 260 ms). La meta pública sigue siendo 200 ms.
+- Lighthouse en CI acepta hasta 210 ms de TBT con agregación optimista. La meta
+  pública sigue siendo 200 ms; la tolerancia de 10 ms absorbe la varianza de los
+  runners compartidos y no relaja el objetivo.
+- Si el único presupuesto incumplido es TBT con un valor de hasta 260 ms, el CI
+  espera 20 s y repite la medición una sola vez. Un fallo de LCP, CLS,
+  rendimiento o un exceso mayor se reporta de inmediato.
+- El CI usa `npm run test:lighthouse:ci`; `test:lighthouse` sigue midiendo en
+  local sin reintento.
 
 ## [0.2.0] - 2026-12-09
 

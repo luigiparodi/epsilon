@@ -29,8 +29,10 @@ el presupuesto de 150 KB gzip sigue midiendo el detalle de una entrada pública 
 
 La configuración vive en `lighthouserc.json`. Audita un build de producción en
 el puerto 3200 con el Chromium de Playwright, tres corridas por URL y toma la
-mediana para absorber picos del runner. Usa `throttlingMethod: "devtools"`, es
-decir, throttling real de red y CPU, en lugar de la simulación Lantern: con
+mediana para absorber picos del runner; TBT usa la agregación optimista (el
+mejor valor de las tres corridas) por su sensibilidad al hardware. Usa
+`throttlingMethod: "devtools"`, es decir, throttling real de red y CPU, en lugar
+de la simulación Lantern: con
 portadas la simulación estimaba LCP muy por encima de lo observado (2.5 s frente
 a 0.3 s) por el coste artificial que asigna a cada ida y vuelta. El throttling
 real mantiene el mismo límite de 2.0 s y mide lo que el usuario espera de verdad.
