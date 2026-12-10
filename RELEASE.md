@@ -88,6 +88,6 @@ La suite de navegador incluye accesibilidad con axe y el presupuesto de JavaScri
 - No hay correo transaccional ni recuperación de contraseña por correo. Si se olvida la contraseña,
   la cuenta administradora debe actualizar el hash en la base o pedir una cuenta nueva.
 - La semilla crea cuatro entradas de ejemplo; se pueden borrar desde el panel.
-- El driver `mongodb@6.22.0` tiene un aviso crítico de validación SRV
-  ([GHSA-qmhq-mh7j-xr7c](https://github.com/advisories/GHSA-qmhq-mh7j-xr7c)). No es una fuga de
-  datos del repositorio, pero conviene actualizar a `mongodb@7.8+` antes de producción.
+- La etiqueta `v0.1.0` se publicó con `mongodb@6.22.0`, que tiene un aviso crítico de validación
+  SRV ([GHSA-qmhq-mh7j-xr7c](https://github.com/advisories/GHSA-qmhq-mh7j-xr7c)). En `main` ya se
+  actualizó a `mongodb@7.10.0`; usa esa versión, no la de la etiqueta.
