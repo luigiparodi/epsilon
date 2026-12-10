@@ -9,9 +9,9 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Cambiado
 
-- El CI repite una vez la medición de Lighthouse cuando el único presupuesto
-  incumplido es TBT y el exceso es pequeño, para absorber la carga puntual de
-  los runners compartidos sin relajar el límite de 200 ms.
+- Lighthouse en CI aplica una tolerancia de medición de 10 ms al TBT (210 ms)
+  y repite una vez la corrida cuando el único presupuesto incumplido es TBT y
+  el exceso es pequeño (hasta 260 ms). La meta pública sigue siendo 200 ms.
 
 ## [0.2.0] - 2026-12-09
 

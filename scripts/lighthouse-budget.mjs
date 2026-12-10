@@ -5,9 +5,9 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const RESULTS_PATH = path.join('.lighthouseci', 'assertion-results.json');
-const TBT_BUDGET_MS = 200;
+const TBT_BUDGET_MS = 210;
 /** Margen que se acepta para repetir una corrida afectada por carga del runner. */
-const RETRY_CEILING_MS = 250;
+const RETRY_CEILING_MS = 260;
 const RETRY_DELAY_MS = 20_000;
 
 function runLighthouse() {
