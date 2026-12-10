@@ -86,7 +86,7 @@ jobs:
           export CHROME_PATH="$(node -e "process.stdout.write(require('playwright').chromium.executablePath())")"
           echo "Chrome de Lighthouse: $CHROME_PATH"
           set +e
-          npm run test:lighthouse
+          npm run test:lighthouse:ci
           status=$?
           if [ "$status" -ne 0 ]; then
             node - <<'NODE'

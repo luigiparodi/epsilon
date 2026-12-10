@@ -7,6 +7,12 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+### Cambiado
+
+- El CI repite una vez la medición de Lighthouse cuando el único presupuesto
+  incumplido es TBT y el exceso es pequeño, para absorber la carga puntual de
+  los runners compartidos sin relajar el límite de 200 ms.
+
 ## [0.2.0] - 2026-12-09
 
 Mejora del panel editorial. Añade métricas internas de contenido y comunidad con Recharts, sin

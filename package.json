@@ -17,6 +17,7 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "test:lighthouse": "lhci autorun",
+    "test:lighthouse:ci": "node scripts/lighthouse-budget.mjs",
     "db:check": "node --env-file-if-exists=.env src/db/cli.ts check",
     "db:seed": "node --env-file-if-exists=.env src/db/cli.ts seed"
   },
