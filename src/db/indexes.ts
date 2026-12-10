@@ -33,6 +33,11 @@ export const INDEX_SPECS: readonly IndexSpec[] = [
     },
   },
   {
+    collection: COLLECTIONS.accounts,
+    keys: { role: 1, createdAt: -1 },
+    options: { name: 'accounts_role_createdAt' },
+  },
+  {
     collection: COLLECTIONS.sessions,
     keys: { tokenHash: 1 },
     options: { name: 'sessions_tokenHash_unique', unique: true },
@@ -122,6 +127,12 @@ export const INDEX_SPECS: readonly IndexSpec[] = [
     collection: COLLECTIONS.comments,
     keys: { postId: 1, createdAt: -1 },
     options: { name: 'comments_postId_createdAt' },
+  },
+  {
+    // Serie mensual y moderación: filtra por estado y recorre por fecha.
+    collection: COLLECTIONS.comments,
+    keys: { status: 1, createdAt: -1 },
+    options: { name: 'comments_status_createdAt' },
   },
   {
     collection: COLLECTIONS.rateLimits,

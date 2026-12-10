@@ -21,6 +21,7 @@ test('todas las rutas internas responden 404 sin sesión', async ({ page }) => {
     '/admin/posts',
     '/admin/posts/new',
     '/admin/posts/000000000000000000000000/edit',
+    '/admin/metrics',
     '/admin/change-password',
   ];
 
@@ -101,7 +102,10 @@ test('destaca una entrada en la portada y la quita', async ({ page }) => {
   await login(page);
 
   await page.getByRole('link', { name: 'Entradas', exact: true }).click();
-  await page.getByRole('link', { name: SEEDED_POSTS.welcome.title, exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Entradas' })).toBeVisible();
+  await page
+    .getByRole('link', { name: SEEDED_POSTS.welcome.title, exact: true })
+    .click();
   await expect(page.getByRole('heading', { level: 1, name: 'Editar entrada' })).toBeVisible();
 
   const editPath = new URL(page.url()).pathname;

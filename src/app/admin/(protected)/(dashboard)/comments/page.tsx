@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { AdminPageHeader } from '@/components/admin/page-header';
 import { Container } from '@/components/container';
 import { getCollections } from '@/db/collections';
 import { getDb } from '@/db/client';
@@ -73,38 +74,37 @@ export default async function AdminCommentsPage({
 
   return (
     <main id="main">
-      <Container className="max-w-5xl py-14">
-        <header className="pb-8">
-          <p className="text-[13px] font-medium text-accent">Panel editorial</p>
-          <h1 className="mt-2 text-4xl font-semibold tracking-tight">Comentarios</h1>
-          <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-muted">
-            Revisa la conversación de los blogs. Ocultar un comentario lo retira del sitio sin
-            borrar su contenido; eliminarlo deja el marcador que conserva las respuestas.
-          </p>
-        </header>
+      <Container className="py-12 lg:py-14">
+        <AdminPageHeader
+          title="Comentarios"
+          description="Revisa la conversación del blog. Ocultar un comentario lo retira del sitio sin borrar su contenido; eliminarlo deja el marcador que conserva las respuestas."
+        />
 
-        <nav aria-label="Filtrar comentarios" className="mb-6 flex flex-wrap gap-2">
-          {FILTERS.map((item) => {
-            const active = filter === item.value;
+        <nav aria-label="Filtrar comentarios" className="mb-6">
+          <ul className="inline-flex flex-wrap items-center gap-1 rounded-full bg-line/40 p-1">
+            {FILTERS.map((item) => {
+              const active = filter === item.value;
 
-            return (
-              <Link
-                key={item.value}
-                href={`/admin/comments?estado=${item.value}`}
-                aria-current={active ? 'page' : undefined}
-                className={
-                  active
-                    ? 'rounded-full bg-ink px-3 py-1.5 text-[12px] text-white'
-                    : 'rounded-full px-3 py-1.5 text-[12px] text-muted transition-colors hover:bg-line/50 hover:text-ink'
-                }
-              >
-                {item.label}
-                <span className="ml-1.5 text-[11px] opacity-70 tabular-nums">
-                  {counts[item.value]}
-                </span>
-              </Link>
-            );
-          })}
+              return (
+                <li key={item.value}>
+                  <Link
+                    href={`/admin/comments?estado=${item.value}`}
+                    aria-current={active ? 'page' : undefined}
+                    className={
+                      active
+                        ? 'inline-flex items-center gap-1.5 rounded-full bg-surface-raised px-3.5 py-1.5 text-[13px] text-ink shadow-sm'
+                        : 'inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] text-muted transition-colors hover:text-ink'
+                    }
+                  >
+                    {item.label}
+                    <span className="text-[11px] tabular-nums opacity-60">
+                      {counts[item.value]}
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
         </nav>
 
         {items.length === 0 ? (

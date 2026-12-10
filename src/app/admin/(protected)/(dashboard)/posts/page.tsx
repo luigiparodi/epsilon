@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { AdminPostList } from '@/components/admin/admin-post-list';
+import { AdminPageHeader } from '@/components/admin/page-header';
 import { PostFilters } from '@/components/admin/post-filters';
 import { Container } from '@/components/container';
 import { Pagination } from '@/components/pagination';
@@ -58,28 +59,23 @@ export default async function AdminPostsPage({ searchParams }: PageProps) {
 
   return (
     <main id="main">
-      <Container className="max-w-5xl py-14">
-        <header className="pb-8">
-          <p className="text-[13px] font-medium text-accent">Panel editorial</p>
-          <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <h1 className="text-4xl font-semibold tracking-tight">Entradas</h1>
-              <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-muted">
-                Todas las entradas del blog, con su estado y su última actualización.
-              </p>
-            </div>
-            {result ? (
-              <div className="flex flex-wrap items-center gap-4">
+      <Container className="py-12 lg:py-14">
+        <AdminPageHeader
+          title="Entradas"
+          description="Todas las entradas del blog, con su estado y su última actualización."
+          actions={
+            <>
+              {result ? (
                 <p className="text-[13px] text-muted tabular-nums">
                   {result.total} {result.total === 1 ? 'resultado' : 'resultados'}
                 </p>
-                <Link href="/admin/posts/new" className={buttonStyles({ size: 'md' })}>
-                  Nueva entrada
-                </Link>
-              </div>
-            ) : null}
-          </div>
-        </header>
+              ) : null}
+              <Link href="/admin/posts/new" className={buttonStyles({ size: 'sm' })}>
+                Nueva entrada
+              </Link>
+            </>
+          }
+        />
 
         {deletedSlug ? (
           <div className="pb-6">

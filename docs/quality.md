@@ -19,6 +19,12 @@ El detalle elegido es `/blog/bienvenida-a-epsilon` porque la semilla lo deja con
 todos los bloques v2, portada WebP e imágenes: es la página más pesada y sirve
 como caso comparable entre corridas.
 
+## Peso del panel
+
+Recharts se usa solo en `/admin` y `/admin/metrics`. Se importa con `next/dynamic` y `ssr: false`,
+así que vive en un trozo aparte que el sitio público nunca descarga. El trozo pesa unos 131 KB gzip;
+el presupuesto de 150 KB gzip sigue midiendo el detalle de una entrada pública y no incluye el panel.
+
 ## Lighthouse CI
 
 La configuración vive en `lighthouserc.json`. Audita un build de producción en

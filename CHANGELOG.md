@@ -7,6 +7,19 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+### Añadido
+
+- Página `/admin/metrics` con gráficos Recharts de publicaciones, comentarios y miembros por mes,
+  distribución por estado y tipo, y entradas con más conversación.
+- Resumen de métricas y actividad reciente en el panel principal.
+- Componentes compartidos de cabecera, sección y tarjeta para dar consistencia al panel.
+
+### Cambiado
+
+- Navegación del panel con acceso directo a Métricas.
+- Listado de entradas y de comentarios alineados con el nuevo ritmo visual del panel.
+- Índices de MongoDB para las consultas mensuales de miembros y comentarios.
+
 ## [0.1.1] - 2026-12-09
 
 Versión de mantenimiento. Reemplaza la etiqueta `v0.1.0` como referencia recomendada.

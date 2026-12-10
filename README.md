@@ -10,6 +10,7 @@ Tailwind CSS y MongoDB Atlas. Incluye panel editorial, cuentas de miembro y come
 - Sitio público con portada, listado y detalle de entradas.
 - Contenido en bloques JSON, portadas WebP y jerarquía H2/H3.
 - Panel editorial con borradores, programación, publicación y archivo.
+- Panel con métricas internas de contenido y comunidad, gráficos Recharts y actividad reciente.
 - Registro abierto de miembros: la cuenta se crea y la sesión se abre en el mismo paso.
 - Perfil editable, cambio de contraseña y cierre de sesiones desde `/account/security`.
 - Comentarios y respuestas de un nivel para cuentas autenticadas.
@@ -280,6 +281,16 @@ Ten en cuenta:
 4. Publica tu primera entrada desde `/admin`.
 5. Comparte el sitio: el registro está abierto y cualquier cuenta con sesión puede comentar.
 
+## Métricas
+
+El panel incluye `/admin/metrics` con publicaciones, comentarios y miembros de los últimos doce
+meses, además de la distribución por estado y tipo y las entradas con más conversación. Todo se
+calcula en el servidor con las colecciones de MongoDB.
+
+No hay analítica externa, cookies de seguimiento ni envío de datos a terceros. Recharts se carga
+solo en las rutas del panel y de forma diferida: el sitio público no descarga esa librería. El panel
+principal muestra un resumen y los últimos movimientos.
+
 ## Cuentas de miembro
 
 Los miembros entran desde el modal de acceso o desde `/account`. El registro crea la cuenta y abre
@@ -307,6 +318,7 @@ src/app/                       Rutas y layouts (App Router)
     (protected)/               Exige administrador; sin sesión responde 404
       change-password/         Cambio obligatorio de la contraseña inicial
       (dashboard)/             Panel editorial en /admin
+        metrics/               Métricas de contenido y comunidad
   register/                    Registro de miembros
   account/                     Cuenta, seguridad y baja
   blog/                        Listado y detalle público
