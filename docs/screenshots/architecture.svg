@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 920" width="1600" height="920" role="img" aria-labelledby="titulo descripcion">
+  <title id="titulo">Arquitectura de Epsilon</title>
+  <desc id="descripcion">El navegador recibe HTML del servidor, Next.js orquesta las rutas y el dominio, y MongoDB Atlas guarda los datos. El sitio público solo carga islas de cliente para la interacción.</desc>
+
+  <rect width="1600" height="920" fill="#f5f5f7"/>
+
+  <g font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Helvetica, Arial, sans-serif">
+    <text x="80" y="106" font-size="46" font-weight="600" letter-spacing="-1.6" fill="#1d1d1f">Arquitectura de Epsilon</text>
+    <text x="80" y="146" font-size="21" fill="#6e6e73">Server-first. Dominio aislado. Presupuestos verificados en cada cambio.</text>
+
+    <!-- Cliente -->
+    <rect x="80" y="220" width="440" height="330" rx="24" fill="#ffffff" stroke="#e3e3e8"/>
+    <text x="112" y="262" font-size="12" font-weight="600" letter-spacing="1.8" fill="#0066cc">CLIENTE</text>
+    <text x="112" y="308" font-size="30" font-weight="600" letter-spacing="-0.8" fill="#1d1d1f">Navegador</text>
+    <text x="112" y="344" font-size="17" fill="#6e6e73">HTML renderizado en el servidor.</text>
+    <text x="112" y="388" font-size="16" font-weight="600" fill="#1d1d1f">Islas de cliente</text>
+
+    <g font-size="15" fill="#424245">
+      <rect x="112" y="408" width="98" height="34" rx="17" fill="#f5f5f7" stroke="#e3e3e8"/>
+      <text x="161" y="430" text-anchor="middle">Sesión</text>
+      <rect x="220" y="408" width="124" height="34" rx="17" fill="#f5f5f7" stroke="#e3e3e8"/>
+      <text x="282" y="430" text-anchor="middle">Comentarios</text>
+      <rect x="354" y="408" width="96" height="34" rx="17" fill="#f5f5f7" stroke="#e3e3e8"/>
+      <text x="402" y="430" text-anchor="middle">Acceso</text>
+      <rect x="112" y="452" width="110" height="34" rx="17" fill="#f5f5f7" stroke="#e3e3e8"/>
+      <text x="167" y="474" text-anchor="middle">Métricas</text>
+    </g>
+
+    <text x="112" y="524" font-size="15" fill="#6e6e73">Sin JavaScript para leer.</text>
+
+    <!-- Aplicación -->
+    <rect x="580" y="220" width="440" height="330" rx="24" fill="#ffffff" stroke="#e3e3e8"/>
+    <text x="612" y="262" font-size="12" font-weight="600" letter-spacing="1.8" fill="#0066cc">APLICACIÓN</text>
+    <text x="612" y="308" font-size="30" font-weight="600" letter-spacing="-0.8" fill="#1d1d1f">Next.js · App Router</text>
+
+    <g font-size="17" fill="#424245">
+      <text x="612" y="354">Server Components</text>
+      <text x="612" y="388">Server Actions</text>
+      <text x="612" y="422">Route groups + permisos</text>
+      <text x="612" y="456">Proxy + request id</text>
+    </g>
+
+    <rect x="612" y="486" width="136" height="34" rx="17" fill="#e8f1fb"/>
+    <text x="680" y="508" text-anchor="middle" font-size="15" fill="#0066cc">Vercel · Node 24</text>
+    <text x="612" y="524" font-size="15" fill="#6e6e73"> </text>
+
+    <!-- Dominio -->
+    <rect x="1080" y="220" width="440" height="330" rx="24" fill="#ffffff" stroke="#e3e3e8"/>
+    <text x="1112" y="262" font-size="12" font-weight="600" letter-spacing="1.8" fill="#0066cc">DOMINIO</text>
+    <text x="1112" y="308" font-size="30" font-weight="600" letter-spacing="-0.8" fill="#1d1d1f">src/modules</text>
+
+    <g font-size="17" fill="#424245">
+      <text x="1112" y="354">auth · content</text>
+      <text x="1112" y="388">comments · metrics</text>
+      <text x="1112" y="422">Zod + reglas de negocio</text>
+      <text x="1112" y="456">Repositorios de datos</text>
+    </g>
+    <text x="1112" y="524" font-size="15" fill="#6e6e73">Las rutas solo orquestan.</text>
+
+    <!-- Flechas -->
+    <defs>
+      <marker id="flecha" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="#b8b8bd"/>
+      </marker>
+    </defs>
+    <line x1="522" y1="385" x2="568" y2="385" stroke="#b8b8bd" stroke-width="2" marker-end="url(#flecha)"/>
+    <line x1="1022" y1="385" x2="1068" y2="385" stroke="#b8b8bd" stroke-width="2" marker-end="url(#flecha)"/>
+    <line x1="1300" y1="552" x2="1300" y2="606" stroke="#b8b8bd" stroke-width="2" marker-end="url(#flecha)"/>
+
+    <!-- Datos -->
+    <rect x="80" y="610" width="1440" height="150" rx="24" fill="#ffffff" stroke="#e3e3e8"/>
+    <text x="112" y="652" font-size="12" font-weight="600" letter-spacing="1.8" fill="#0066cc">DATOS</text>
+    <text x="112" y="698" font-size="28" font-weight="600" letter-spacing="-0.6" fill="#1d1d1f">MongoDB Atlas</text>
+    <text x="112" y="728" font-size="16" fill="#6e6e73">accounts · posts · comments · sessions · slugs · rateLimits</text>
+
+    <text x="900" y="686" font-size="16" fill="#424245">Índices por rol, estado y fecha.</text>
+    <text x="900" y="714" font-size="16" fill="#424245">Transacciones para la baja de cuenta.</text>
+
+    <text x="80" y="824" font-size="16" fill="#6e6e73">LCP ≤ 2.0 s · CLS ≤ 0.1 · TBT ≤ 200 ms · JS ≤ 150 KB gzip</text>
+    <text x="80" y="854" font-size="16" fill="#6e6e73">ESLint · TypeScript · Vitest · Playwright + axe · Lighthouse · npm audit</text>
+    <text x="1520" y="854" text-anchor="end" font-size="15" fill="#b8b8bd">v0.2.1</text>
+  </g>
+</svg>

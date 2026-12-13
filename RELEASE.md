@@ -76,7 +76,7 @@ El panel queda en `http://localhost:3000/admin/login`.
 
 ## Despliegue
 
-La guía completa está en el [README](README.md#despliegue). En resumen, para Vercel:
+La guía completa está en [Instalación y despliegue](docs/setup.md#despliegue). En resumen, para Vercel:
 
 - Framework Next.js, Node.js 24.x y directorio raíz `./`.
 - `APP_ENV=production`, `SITE_URL`, `MONGODB_URI`, `MONGODB_DB=epsilon_prod`, `ADMIN_EMAIL` y

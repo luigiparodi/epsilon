@@ -19,7 +19,8 @@
     "test:lighthouse": "lhci autorun",
     "test:lighthouse:ci": "node scripts/lighthouse-budget.mjs",
     "db:check": "node --env-file-if-exists=.env src/db/cli.ts check",
-    "db:seed": "node --env-file-if-exists=.env src/db/cli.ts seed"
+    "db:seed": "node --env-file-if-exists=.env src/db/cli.ts seed",
+    "screenshots": "node --env-file-if-exists=.env scripts/capture-readme.mjs"
   },
   "dependencies": {
     "@node-rs/argon2": "2.2.2",
@@ -48,6 +49,7 @@
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.4.6",
     "prettier": "3.10.1",
+    "sharp": "^0.35.6",
     "tailwindcss": "4.3.5",
     "typescript": "5.9.3",
     "vitest": "^4.1.12"
