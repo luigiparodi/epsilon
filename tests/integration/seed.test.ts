@@ -49,23 +49,25 @@ describeWithDatabase('seedDatabase', () => {
     expect(admin?.mustChangePassword).toBe(false);
   });
 
-  it('crea cuatro entradas con sus estados y slugs actuales', async () => {
+  it('crea cinco entradas con sus estados y slugs actuales', async () => {
     await seedDatabase(db, options);
 
     const posts = await db.collection('posts').find({}).sort({ currentSlug: 1 }).toArray();
     const statuses = Object.fromEntries(posts.map((post) => [post.currentSlug, post.status]));
 
-    expect(posts).toHaveLength(4);
+    expect(posts).toHaveLength(5);
     expect(statuses).toEqual({
       'arquitectura-de-la-plataforma': 'scheduled',
       'bienvenida-a-epsilon': 'published',
       'borrador-de-ejemplo': 'draft',
       'entrada-archivada': 'archived',
+      'rediseno-del-panel-editorial': 'published',
     });
 
     const published = posts.find((post) => post.currentSlug === 'bienvenida-a-epsilon');
     const scheduled = posts.find((post) => post.currentSlug === 'arquitectura-de-la-plataforma');
     const draft = posts.find((post) => post.currentSlug === 'borrador-de-ejemplo');
+    const caseStudy = posts.find((post) => post.currentSlug === 'rediseno-del-panel-editorial');
 
     expect(published?.publishedAt).toBeInstanceOf(Date);
     expect(published?.publishedAt?.getTime()).toBeLessThan(now.getTime());
@@ -75,9 +77,15 @@ describeWithDatabase('seedDatabase', () => {
     expect(scheduled?.featured).toBeUndefined();
     expect(scheduled?.contentSchemaVersion).toBe(1);
     expect(draft?.publishedAt).toBeUndefined();
+    expect(caseStudy?.postType).toBe('case_study');
+    expect(caseStudy?.caseStudy).toMatchObject({
+      role: 'Diseño y desarrollo',
+      year: 2026,
+      stack: ['Next.js', 'TypeScript', 'MongoDB'],
+    });
 
     const slugs = await db.collection('slugs').find({ kind: 'current' }).toArray();
-    expect(slugs).toHaveLength(4);
+    expect(slugs).toHaveLength(5);
   });
 
   it('la entrada de bienvenida usa contenido enriquecido válido', async () => {
@@ -108,15 +116,15 @@ describeWithDatabase('seedDatabase', () => {
 
   it('es idempotente y no duplica documentos', async () => {
     const first = await seedDatabase(db, options);
-    expect(first.postsCreated).toHaveLength(4);
+    expect(first.postsCreated).toHaveLength(5);
 
     const second = await seedDatabase(db, options);
     expect(second.adminCreated).toBe(false);
     expect(second.postsCreated).toEqual([]);
 
     expect(await db.collection('accounts').countDocuments()).toBe(1);
-    expect(await db.collection('posts').countDocuments()).toBe(4);
-    expect(await db.collection('slugs').countDocuments()).toBe(4);
+    expect(await db.collection('posts').countDocuments()).toBe(5);
+    expect(await db.collection('slugs').countDocuments()).toBe(5);
   });
 
   it('no sobrescribe contenido editado', async () => {

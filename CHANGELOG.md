@@ -7,6 +7,35 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-15
+
+Versión de portafolio. Los casos de estudio dejan de compartir escaparate con el blog y pasan a
+tener ruta, ficha y metadatos propios. Añade además enlaces de vista previa privados.
+
+### Añadido
+
+- Portafolio público en `/work` con tarjetas de portada, resumen, stack y resultado principal.
+- Detalle `/work/[slug]` con ficha de rol, año, stack, resultados y enlaces externos.
+- Campos de caso de estudio en el panel: rol, año, stack, hasta tres resultados y cuatro enlaces.
+- Validación y normalización de la ficha; publicar o programar un caso incompleto se bloquea con
+  `incomplete_case_study`.
+- Enlaces de vista previa privados para borradores, programados y publicados, con token hasheado,
+  caducidad de siete días y revocación desde el panel.
+- Ruta `/preview/[token]` sin indexación, sin caché pública y sin comentarios.
+- Semilla con un caso de estudio publicado y completo.
+- Cobertura de pruebas para rutas, ficha, publicación, caché, sitemap y previews.
+
+### Cambiado
+
+- `/blog` queda para artículos y análisis; los casos de estudio solo viven en `/work`.
+- `/blog/[slug]` y `/work/[slug]` redirigen con `308` según el tipo y para slugs históricos.
+- La portada, los listados y el sitemap usan `publicPath`, la única fuente de la URL canónica.
+- Open Graph, JSON-LD y sitemap declaran la ruta correcta; el stack de un caso se expone como
+  `keywords`.
+- La cabecera añade «Trabajo».
+- Lighthouse audita también `/work` y el detalle del caso de estudio.
+- La semilla pasa de cuatro a cinco entradas.
+
 ## [0.2.1] - 2026-12-10
 
 Versión de mantenimiento del CI. No cambia el comportamiento de la aplicación.

@@ -69,6 +69,39 @@ test.describe('listado', () => {
   });
 });
 
+test.describe('portafolio', () => {
+  test('lista los casos de estudio y navega a su ficha', async ({ page }) => {
+    const response = await page.goto('/work');
+
+    expect(response?.status()).toBe(200);
+    await expect(page.getByRole('heading', { level: 1, name: 'Trabajo' })).toBeVisible();
+
+    const card = page.getByRole('link', { name: /Rediseño del panel editorial/ });
+    await expect(card).toHaveAttribute('href', '/work/rediseno-del-panel-editorial');
+    await card.click();
+
+    await expect(page).toHaveURL(/\/work\/rediseno-del-panel-editorial$/);
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Rediseño del panel editorial' }),
+    ).toBeVisible();
+    await expect(page.getByText('Diseño y desarrollo')).toBeVisible();
+    await expect(page.getByText('Next.js', { exact: true })).toBeVisible();
+  });
+
+  test('no mezcla casos de estudio con el archivo de blogs', async ({ page }) => {
+    await page.goto('/blog');
+
+    await expect(page.getByRole('link', { name: /Rediseño del panel editorial/ })).toHaveCount(0);
+  });
+
+  test('redirige la URL de blog de un caso a su ruta canónica', async ({ page }) => {
+    const response = await page.goto('/blog/rediseno-del-panel-editorial');
+
+    expect(response?.status()).toBe(200);
+    await expect(page).toHaveURL(/\/work\/rediseno-del-panel-editorial$/);
+  });
+});
+
 test.describe('entornos no productivos', () => {
   test('bloquean la indexación por cabecera y por robots.txt', async ({ request }) => {
     const home = await request.get('/');

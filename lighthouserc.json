@@ -7,7 +7,9 @@
       "url": [
         "http://127.0.0.1:3200/",
         "http://127.0.0.1:3200/blog",
-        "http://127.0.0.1:3200/blog/bienvenida-a-epsilon"
+        "http://127.0.0.1:3200/blog/bienvenida-a-epsilon",
+        "http://127.0.0.1:3200/work",
+        "http://127.0.0.1:3200/work/rediseno-del-panel-editorial"
       ],
       "numberOfRuns": 3,
       "settings": {

@@ -1,5 +1,8 @@
 export const BLOG_PAGE_SIZE = 10;
 
+/** El portafolio usa una cuadrícula de tres columnas en escritorio. */
+export const WORK_PAGE_SIZE = 9;
+
 const MAX_PAGE = 10_000;
 
 /** Normaliza `?page=` sin romper con valores repetidos, negativos o no numéricos. */

@@ -64,6 +64,7 @@ function renderSpan(span: TextSpan, key: number): ReactNode {
     node = (
       <a
         href={span.href}
+        rel={span.href.startsWith('/') || span.href.startsWith('#') ? undefined : 'noopener noreferrer'}
         className="text-accent underline decoration-line-strong underline-offset-2 transition-colors hover:decoration-accent"
       >
         {node}

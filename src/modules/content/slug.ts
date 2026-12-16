@@ -15,6 +15,8 @@ export const RESERVED_SLUGS: ReadonlySet<string> = new Set([
   'cuenta',
   'panel',
   'blog',
+  'work',
+  'preview',
   'sobre',
   'escritos',
   'gracias',

@@ -1,5 +1,11 @@
 import type { Db, Filter, ObjectId } from 'mongodb';
-import { getCollections, type PostDoc, type PostStatus, type PostType } from '@/db/collections';
+import {
+  getCollections,
+  type CaseStudyMetadata,
+  type PostDoc,
+  type PostStatus,
+  type PostType,
+} from '@/db/collections';
 
 export interface PostSummary {
   id: ObjectId;
@@ -11,6 +17,8 @@ export interface PostSummary {
   featured: boolean;
   /** Portada WebP; puede faltar en entradas anteriores a la regla. */
   coverImage?: string;
+  /** Ficha de portafolio, solo en casos de estudio. */
+  caseStudy?: CaseStudyMetadata;
   publishedAt?: Date;
 }
 
@@ -38,6 +46,8 @@ export interface ListOptions {
   page?: number;
   pageSize?: number;
   now?: Date;
+  /** Limita el listado a los tipos indicados; vacío significa todos. */
+  postTypes?: readonly PostType[];
 }
 
 const DEFAULT_PAGE_SIZE = 10;
@@ -55,10 +65,18 @@ export function isVisible(post: Pick<PostDoc, 'status' | 'publishedAt'>, now: Da
   return post.status === 'scheduled' && post.publishedAt !== undefined && post.publishedAt <= now;
 }
 
-function visibleFilter(now: Date): Filter<PostDoc> {
-  return {
+function visibleFilter(now: Date, postTypes?: readonly PostType[]): Filter<PostDoc> {
+  const visibility: Filter<PostDoc> = {
     $or: [{ status: 'published' }, { status: 'scheduled', publishedAt: { $lte: now } }],
   };
+
+  if (!postTypes || postTypes.length === 0) {
+    return visibility;
+  }
+
+  // `visibleFilter` ya usa `$or`: combinarlo con `postType` exige `$and` para
+  // no reemplazar una condición con la otra.
+  return { $and: [visibility, { postType: { $in: [...postTypes] } }] };
 }
 
 function toSummary(post: PostDoc): PostSummary {
@@ -71,6 +89,7 @@ function toSummary(post: PostDoc): PostSummary {
     status: post.status,
     featured: post.featured === true,
     coverImage: post.coverImage,
+    ...(post.caseStudy ? { caseStudy: post.caseStudy } : {}),
     publishedAt: post.publishedAt,
   };
 }
@@ -89,7 +108,7 @@ export async function listVisiblePosts(db: Db, options: ListOptions = {}): Promi
   const now = options.now ?? new Date();
   const page = Math.max(1, Math.trunc(options.page ?? 1));
   const pageSize = Math.min(MAX_PAGE_SIZE, Math.max(1, Math.trunc(options.pageSize ?? DEFAULT_PAGE_SIZE)));
-  const filter = visibleFilter(now);
+  const filter = visibleFilter(now, options.postTypes);
 
   const [documents, total] = await Promise.all([
     posts
@@ -165,6 +184,7 @@ export async function loadHomepagePosts(
 
 export interface SitemapEntry {
   slug: string;
+  postType: PostType;
   updatedAt: Date;
   publishedAt?: Date;
 }
@@ -179,12 +199,15 @@ export async function listVisibleSitemapEntries(
 ): Promise<SitemapEntry[]> {
   const { posts } = getCollections(db);
   const documents = await posts
-    .find(visibleFilter(now), { projection: { currentSlug: 1, updatedAt: 1, publishedAt: 1 } })
+    .find(visibleFilter(now), {
+      projection: { currentSlug: 1, postType: 1, updatedAt: 1, publishedAt: 1 },
+    })
     .sort({ publishedAt: -1 })
     .toArray();
 
   return documents.map((post) => ({
     slug: post.currentSlug,
+    postType: post.postType,
     updatedAt: post.updatedAt,
     publishedAt: post.publishedAt,
   }));

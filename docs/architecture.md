@@ -1,8 +1,8 @@
 # Arquitectura
 
-Epsilon es un blog personal con panel editorial, cuentas de miembro y comentarios. La
-arquitectura está pensada para que el sitio público sea rápido y para que el dominio pueda crecer
-—casos de estudio, cursos, acceso por entitlement— sin reescribir la autenticación ni el
+Epsilon es un blog personal con portafolio de casos de estudio, panel editorial, cuentas de
+miembro y comentarios. La arquitectura está pensada para que el sitio público sea rápido y para que
+el dominio pueda crecer —cursos, acceso por entitlement— sin reescribir la autenticación ni el
 renderizado de contenido.
 
 ![Vista general de la arquitectura](screenshots/architecture.svg)
@@ -36,7 +36,7 @@ src/modules
         ▼
 MongoDB Atlas
   accounts · sessions · posts · slugs · comments
-  loginAttempts · rateLimits · accountEvents
+  loginAttempts · rateLimits · accountEvents · previewTokens
 ```
 
 - **Borde:** `src/proxy.ts` asigna un identificador de petición y registra cada solicitud.
@@ -53,7 +53,9 @@ MongoDB Atlas
 | Ruta                                                         | Grupo                           | Acceso                                                       |
 | :----------------------------------------------------------- | :------------------------------ | :----------------------------------------------------------- |
 | `/`                                                          | `(site)`                        | Público                                                      |
-| `/blog`, `/blog/[slug]`                                      | `(site)`                        | Público; los slugs históricos redirigen con `301`            |
+| `/blog`, `/blog/[slug]`                                      | `(site)`                        | Público; artículos y análisis; slugs históricos redirigen con `308` |
+| `/work`, `/work/[slug]`                                      | `(site)`                        | Público; portafolio de casos de estudio; slugs históricos redirigen con `308` |
+| `/preview/[token]`                                           | `(site)`                        | Enlace privado con token vigente; `noindex`, sin caché ni comentarios |
 | `/about`                                                     | `(site)`                        | Público                                                      |
 | `/register`                                                  | `(site)`                        | Público                                                      |
 | `/account`, `/account/security`, `/account/delete`           | `(site)`                        | Miembro con sesión                                           |
@@ -74,7 +76,7 @@ de cambiar la contraseña quedan fuera de `(dashboard)`.
 | Módulo                 | Responsabilidad                                                                        |
 | :--------------------- | :------------------------------------------------------------------------------------- |
 | `src/modules/auth`     | Registro, acceso, sesiones, contraseñas, guardas de rol y baja de cuenta.              |
-| `src/modules/content`  | Consultas de entradas visibles, detalle, sitemap, caché y reglas de publicación.       |
+| `src/modules/content`  | Consultas de entradas visibles, portafolio, detalle, sitemap, caché, previews y reglas de publicación. |
 | `src/modules/comments` | Creación, edición, borrado propio, respuestas de un nivel, moderación y antispam.      |
 | `src/modules/metrics`  | Agregaciones para el panel: publicaciones, comentarios, miembros, estados y actividad. |
 
@@ -84,9 +86,10 @@ de cambiar la contraseña quedan fuera de `(dashboard)`.
 | :-------------- | :---------------------------------------------------------------------- |
 | `accounts`      | Cuenta, rol (`admin` o `member`), estado, hash Argon2id y preferencias. |
 | `sessions`      | Hash del token, cuenta, expiración y revocación. TTL por `expiresAt`.   |
-| `posts`         | Entrada, tipo, estado, bloques JSON, portada, slug actual y destacado.  |
-| `slugs`         | Historial de slugs por entrada para redirecciones `301`.                |
+| `posts`         | Entrada, tipo, estado, bloques JSON, portada, slug actual, destacado y ficha de caso de estudio. |
+| `slugs`         | Historial de slugs por entrada para redirecciones `308`.                |
 | `comments`      | Comentario, autor, entrada, padre, profundidad y estado de moderación.  |
+| `previewTokens` | Hash del token de vista previa, entrada, creador, expiración y revocación. TTL por `expiresAt`. |
 | `loginAttempts` | Conteo de fallos por cuenta y origen; TTL por ventana.                  |
 | `rateLimits`    | Límites de frecuencia por clave; TTL por ventana.                       |
 | `accountEvents` | Auditoría sin datos personales.                                         |
@@ -95,7 +98,9 @@ Reglas relevantes de los índices:
 
 - Un correo activo es único (`partialFilterExpression` sobre `emailKey`).
 - Solo puede existir **un administrador**: índice único parcial sobre `role: 'admin'`.
-- `sessions`, `loginAttempts` y `rateLimits` se limpian solos con índices TTL.
+- `sessions`, `loginAttempts`, `rateLimits` y `previewTokens` se limpian solos con índices TTL.
+- El hash del token de vista previa es único; el panel muestra hasta cinco enlaces vigentes por
+  entrada y omite los vencidos o revocados.
 - Las consultas públicas de entradas usan `status + publishedAt`; las de comentarios usan
   `postId + depth + status + createdAt`.
 
@@ -107,13 +112,28 @@ cuenta como tombstone sin datos personales. El correo queda libre para un regist
 - Estados: `draft`, `scheduled`, `published` y `archived`.
 - Una entrada es visible si está publicada, o si está programada y su fecha ya pasó. `archived`
   nunca es visible.
+- `/blog` muestra solo `article` y `deep_dive`; `/work` muestra solo `case_study`. La ruta canónica
+  se decide en `publicPath` y es la única fuente para enlaces, metadatos, JSON-LD y sitemap.
+- Un caso de estudio exige rol, año y al menos una tecnología para publicarse o programarse. La
+  ficha admite además hasta tres resultados y cuatro enlaces `http`/`https`.
+- `/blog/[slug]` y `/work/[slug]` redirigen con `308` cuando el slug es histórico o cuando el tipo
+  no corresponde a esa sección.
 - La portada muestra una entrada destacada; si no hay ninguna marcada, cae en la última publicada
-  para que el hero no quede vacío.
+  para que el hero no quede vacío. Puede ser de cualquier tipo visible.
 - Las consultas públicas pasan por `unstable_cache` con etiqueta de contenido y `revalidate = 60`.
   Las acciones editoriales invalidan la etiqueta al publicar, editar o archivar.
 - El sitemap y los metadatos se generan desde el mismo repositorio que el resto del contenido.
 - El detalle reconstruye los bloques según `contentSchemaVersion`; ningún renderer es dueño del
   formato.
+
+## Vistas previas privadas
+
+- Cada enlace usa 32 bytes aleatorios en base64url. En la base solo se guarda su SHA-256.
+- Caducan a los siete días, se pueden revocar desde el panel y el TTL de `expiresAt` limpia los
+  vencidos.
+- `/preview/[token]` se renderiza siempre en el servidor, sin `unstable_cache`, con `noindex` y sin
+  comentarios. No aparece en el sitemap ni en los listados públicos.
+- El token se muestra en claro una sola vez, al crearlo. Perderlo obliga a revocarlo y crear otro.
 
 ## Autenticación y sesiones
 
@@ -129,7 +149,8 @@ cuenta como tombstone sin datos personales. El correo queda libre para un regist
 
 ## Comentarios
 
-- Solo cuentan con sesión abierta; no hay comentarios anónimos ni de invitados.
+- Solo cuentan con sesión abierta; no hay comentarios anónimos ni de invitados. Los casos de
+  estudio conservan comentarios; las vistas previas privadas no los muestran.
 - Respuestas de un solo nivel. Cada persona puede editar y eliminar sus propios comentarios; el
   administrador modera desde el panel.
 - Límites: **10 comentarios por cuenta y 30 por origen cada 10 minutos**, con honeypot y
@@ -148,6 +169,8 @@ el sitio público nunca descarga esa librería.
 - Cabeceras: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`,
   `Referrer-Policy: strict-origin-when-cross-origin` y `noindex` fuera de producción.
 - Una base y un usuario de MongoDB por entorno.
+- Los tokens de sesión y de vista previa se guardan hasheados; nunca aparecen en logs, sitemap ni
+  metadatos públicos.
 - `.env` no se versiona; las credenciales no van a issues, capturas ni logs.
 - En producción, `ADMIN_PASSWORD` exige 12 caracteres o más.
 - Sentry es opcional y solo se activa con `SENTRY_DSN`; los mapas de fuente se suben solo si hay

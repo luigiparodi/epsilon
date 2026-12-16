@@ -4,7 +4,12 @@ import {
   LEGACY_CONTENT_SCHEMA_VERSION,
 } from '../modules/content/blocks.ts';
 import { RICH_CONTENT_SCHEMA_VERSION } from '../modules/content/rich-blocks.ts';
-import { getCollections, type PostStatus, type PostType } from './collections.ts';
+import {
+  getCollections,
+  type CaseStudyMetadata,
+  type PostStatus,
+  type PostType,
+} from './collections.ts';
 
 export const HASH_OPTIONS = {
   memoryCost: 19_456,
@@ -32,6 +37,7 @@ interface SeedPost {
   /** Portada WebP incluida en `public/images/covers`. */
   coverImage: string;
   featured?: boolean;
+  caseStudy?: CaseStudyMetadata;
   publishedAtOffsetDays?: number;
   contentSchemaVersion?: number;
   content: unknown[];
@@ -187,6 +193,59 @@ const WELCOME_CONTENT = [
   },
 ] satisfies unknown[];
 
+const CASE_STUDY_CONTENT = [
+  {
+    type: 'paragraph',
+    spans: [
+      { text: 'El panel editorial nació como un formulario que guardaba ' },
+      { text: 'HTML', marks: ['code'] },
+      { text: ' y dependía de que nadie se equivocara. La primera edición real demostró lo contrario.' },
+    ],
+  },
+  { type: 'heading', level: 2, spans: [{ text: 'El problema' }] },
+  {
+    type: 'paragraph',
+    spans: [
+      {
+        text: 'Cada cambio de formato obligaba a migrar documentos a mano. Los errores aparecían en la página pública, no en el editor, y corregirlos costaba más que escribirlos.',
+      },
+    ],
+  },
+  {
+    type: 'list',
+    ordered: false,
+    items: [
+      { spans: [{ text: 'Contenido sin validar antes de guardar.' }] },
+      { spans: [{ text: 'Estilos mezclados con el texto.' }] },
+      { spans: [{ text: 'Publicación sin comprobar portada ni cuerpo.' }] },
+    ],
+  },
+  { type: 'heading', level: 2, spans: [{ text: 'La decisión' }] },
+  {
+    type: 'paragraph',
+    spans: [
+      { text: 'El contenido pasó a ser un documento de ' },
+      { text: 'bloques JSON versionados', marks: ['bold'] },
+      { text: '. El editor y la página pública comparten el mismo esquema, y el servidor vuelve a validar cada escritura.' },
+    ],
+  },
+  {
+    type: 'callout',
+    variant: 'note',
+    title: [{ text: 'Resultado' }],
+    spans: [
+      {
+        text: 'Publicar dejó de ser un acto de fe: si el contenido no cumple el esquema, la transición editorial se bloquea antes de tocar la base.',
+      },
+    ],
+  },
+  {
+    type: 'paragraph',
+    spans: [
+      { text: 'El siguiente paso fue separar el portafolio del archivo: los casos de estudio tienen su propia ruta, su ficha y su URL canónica.' },
+    ],
+  },
+] satisfies unknown[];
 
 const SEED_POSTS: readonly SeedPost[] = [
   {
@@ -200,6 +259,34 @@ const SEED_POSTS: readonly SeedPost[] = [
     publishedAtOffsetDays: -30,
     contentSchemaVersion: RICH_CONTENT_SCHEMA_VERSION,
     content: WELCOME_CONTENT,
+  },
+  {
+    slug: 'rediseno-del-panel-editorial',
+    title: 'Rediseño del panel editorial',
+    excerpt:
+      'Cómo un editor frágil se convirtió en bloques validados y publicación sin sorpresas.',
+    postType: 'case_study',
+    status: 'published',
+    coverImage: '/images/covers/arquitectura-de-la-plataforma.webp',
+    publishedAtOffsetDays: -75,
+    contentSchemaVersion: RICH_CONTENT_SCHEMA_VERSION,
+    caseStudy: {
+      role: 'Diseño y desarrollo',
+      year: 2026,
+      stack: ['Next.js', 'TypeScript', 'MongoDB'],
+      outcomes: [
+        { label: 'Publicación', value: 'Sin pasos manuales' },
+        { label: 'Errores de contenido', value: '0 en producción' },
+      ],
+      links: [
+        {
+          label: 'Arquitectura',
+          url: 'https://github.com/luigiparodi/epsilon/blob/main/docs/architecture.md',
+          kind: 'writeup',
+        },
+      ],
+    },
+    content: CASE_STUDY_CONTENT,
   },
   {
     slug: 'arquitectura-de-la-plataforma',
@@ -308,6 +395,7 @@ export async function seedDatabase(db: Db, options: SeedOptions): Promise<SeedRe
       status: seedPost.status,
       coverImage: seedPost.coverImage,
       ...(seedPost.featured ? { featured: true } : {}),
+      ...(seedPost.caseStudy ? { caseStudy: seedPost.caseStudy } : {}),
       content: seedPost.content,
       contentSchemaVersion,
       ...(publishedAt ? { publishedAt } : {}),

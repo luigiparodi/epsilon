@@ -1,6 +1,7 @@
 import { z } from 'zod';
-import type { PostType } from '@/db/collections';
+import type { CaseStudyMetadata, PostType } from '@/db/collections';
 import { POST_TYPES } from './admin';
+import { parseCaseStudy } from './case-study';
 import {
   COVER_IMAGE_MAX_LENGTH,
   EXCERPT_MAX_LENGTH,
@@ -18,6 +19,8 @@ export interface PostMetadata {
   slug: string;
   /** Portada obligatoria; ruta local en /public o URL absoluta terminada en .webp. */
   coverImage: string;
+  /** Ficha de portafolio; solo se guarda en casos de estudio. */
+  caseStudy?: CaseStudyMetadata;
 }
 
 export type PostMetadataField = keyof PostMetadata;
@@ -69,6 +72,8 @@ export interface PostMetadataInput {
   postType: string;
   slug: string;
   coverImage: string;
+  /** JSON serializado de la ficha; vacío en entradas que no son casos. */
+  caseStudy?: string;
 }
 
 export type PostMetadataValidation =
@@ -104,6 +109,18 @@ export function validatePostMetadata(input: PostMetadataInput): PostMetadataVali
     return { ok: false, fieldErrors: { slug: slug.message } };
   }
 
+  let caseStudy: CaseStudyMetadata | undefined;
+
+  if (parsed.data.postType === 'case_study') {
+    const portfolio = parseCaseStudy(input.caseStudy);
+
+    if (!portfolio.ok) {
+      return { ok: false, fieldErrors: { caseStudy: portfolio.message } };
+    }
+
+    caseStudy = portfolio.data;
+  }
+
   return {
     ok: true,
     data: {
@@ -112,6 +129,7 @@ export function validatePostMetadata(input: PostMetadataInput): PostMetadataVali
       postType: parsed.data.postType,
       slug: slug.slug,
       coverImage: parsed.data.coverImage,
+      ...(caseStudy ? { caseStudy } : {}),
     },
   };
 }

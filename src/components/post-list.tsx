@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { formatDate } from '@/lib/format';
 import { POST_TYPE_LABELS } from '@/modules/content/labels';
+import { publicPath } from '@/modules/content/paths';
 import type { PostSummary } from '@/modules/content/repository';
 import { PostCover } from './post-cover';
 
@@ -23,7 +24,7 @@ export function PostList({
       {posts.map((post, index) => (
         <li key={post.id.toString()} className="border-b border-line last:border-b-0">
           <Link
-            href={`/blog/${post.slug}`}
+            href={publicPath(post)}
             className="group grid gap-5 px-6 py-6 transition-colors hover:bg-surface sm:grid-cols-[10rem_1fr_auto] sm:items-center sm:gap-8 sm:px-8 sm:py-7"
           >
             <div className="flex flex-col gap-3">

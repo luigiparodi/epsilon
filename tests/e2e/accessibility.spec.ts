@@ -7,6 +7,8 @@ const PAGES = [
   { name: 'portada', path: '/' },
   { name: 'listado', path: '/blog' },
   { name: 'detalle', path: '/blog/bienvenida-a-epsilon' },
+  { name: 'portafolio', path: '/work' },
+  { name: 'caso de estudio', path: '/work/rediseno-del-panel-editorial' },
   { name: 'sobre', path: '/about' },
   { name: 'cuenta', path: '/account' },
   { name: 'cuenta eliminada', path: '/account/deleted' },

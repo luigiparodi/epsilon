@@ -44,6 +44,7 @@ export async function createPost(
           excerpt: input.metadata.excerpt,
           postType: input.metadata.postType,
           coverImage: input.metadata.coverImage,
+          ...(input.metadata.caseStudy ? { caseStudy: input.metadata.caseStudy } : {}),
           status: 'draft',
           content: [],
           contentSchemaVersion: RICH_CONTENT_SCHEMA_VERSION,
@@ -134,9 +135,12 @@ export async function updatePostMetadata(
         postType: input.metadata.postType,
         coverImage: input.metadata.coverImage,
         currentSlug: input.metadata.slug,
+        ...(input.metadata.caseStudy ? { caseStudy: input.metadata.caseStudy } : {}),
         updatedAt: now,
       },
-    },
+      // Cambiar un caso a artículo elimina su ficha de portafolio.
+      ...(input.metadata.caseStudy ? {} : { $unset: { caseStudy: '' } }),
+    } as UpdateFilter<PostDoc>,
   );
 
   return { ok: true, slug: input.metadata.slug, slugChanged };
@@ -247,6 +251,7 @@ export type ChangePostStatusResult =
         | 'invalid_transition'
         | 'empty_content'
         | 'missing_cover'
+        | 'incomplete_case_study'
         | 'invalid_date';
     };
 
@@ -279,6 +284,8 @@ export async function changePostStatus(
     publishedAt: input.publishedAt,
     blockCount: countRenderableBlocks(post.content, post.contentSchemaVersion),
     coverImage: post.coverImage,
+    postType: post.postType,
+    caseStudy: post.caseStudy,
     now,
   });
 

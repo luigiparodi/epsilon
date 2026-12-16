@@ -144,6 +144,21 @@ export const INDEX_SPECS: readonly IndexSpec[] = [
     keys: { expiresAt: 1 },
     options: { name: 'rateLimits_expiresAt_ttl', expireAfterSeconds: 0 },
   },
+  {
+    collection: COLLECTIONS.previewTokens,
+    keys: { tokenHash: 1 },
+    options: { name: 'previewTokens_tokenHash_unique', unique: true },
+  },
+  {
+    collection: COLLECTIONS.previewTokens,
+    keys: { postId: 1, createdAt: -1 },
+    options: { name: 'previewTokens_postId_createdAt' },
+  },
+  {
+    collection: COLLECTIONS.previewTokens,
+    keys: { expiresAt: 1 },
+    options: { name: 'previewTokens_expiresAt_ttl', expireAfterSeconds: 0 },
+  },
 ];
 
 export async function ensureIndexes(db: Db): Promise<void> {

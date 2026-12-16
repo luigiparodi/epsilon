@@ -196,6 +196,44 @@ describe('transiciones de publicación', () => {
     ).toEqual({ ok: true, status: 'draft', publishedAt: past });
   });
 
+  it('exige la ficha completa para publicar o programar un caso de estudio', () => {
+    expect(
+      decidePublication({
+        action: 'publish',
+        currentStatus: 'draft',
+        blockCount: 1,
+        coverImage: cover,
+        postType: 'case_study',
+        now,
+      }),
+    ).toEqual({ ok: false, reason: 'incomplete_case_study' });
+
+    expect(
+      decidePublication({
+        action: 'schedule',
+        currentStatus: 'draft',
+        publishedAt: future,
+        blockCount: 1,
+        coverImage: cover,
+        postType: 'case_study',
+        caseStudy: { role: 'Tech lead', year: 2026, stack: [], outcomes: [], links: [] },
+        now,
+      }),
+    ).toEqual({ ok: false, reason: 'incomplete_case_study' });
+
+    expect(
+      decidePublication({
+        action: 'publish',
+        currentStatus: 'draft',
+        blockCount: 1,
+        coverImage: cover,
+        postType: 'case_study',
+        caseStudy: { role: 'Tech lead', year: 2026, stack: ['Next.js'], outcomes: [], links: [] },
+        now,
+      }),
+    ).toEqual({ ok: true, status: 'published', publishedAt: now });
+  });
+
   it('rechaza combinaciones fuera del ciclo editorial', () => {
     expect(
       decidePublication({

@@ -1,12 +1,14 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { ObjectId } from 'mongodb';
 import { PostMetadataForm } from '@/components/admin/post-metadata-form';
 import { PostPublicationPanel } from '@/components/admin/post-publication-panel';
 import { FeaturedPostPanel } from '@/components/admin/featured-post-panel';
 import { PostStatusBadge } from '@/components/admin/post-status-badge';
 import { DeleteDraftPanel } from '@/components/admin/delete-draft-panel';
 import { PostContentEditor } from '@/components/admin/content-editor/post-content-editor';
+import { PreviewLinksPanel } from '@/components/admin/preview-links-panel';
 import { Container } from '@/components/container';
 import { Alert } from '@/components/ui/alert';
 import { getDb } from '@/db/client';
@@ -18,15 +20,18 @@ import { POST_TYPE_LABELS } from '@/modules/content/labels';
 import { countRenderableBlocks } from '@/modules/content/publication';
 import {
   archivePostAction,
+  createPreviewLinkAction,
   deleteDraftPostAction,
   publishPostAction,
   restorePostAction,
+  revokePreviewLinkAction,
   schedulePostAction,
   setFeaturedPostAction,
   unpublishPostAction,
   updatePostContentAction,
   updatePostMetadataAction,
 } from '../../actions';
+import { listActivePreviewTokens } from '@/modules/content/preview';
 
 export const metadata: Metadata = {
   title: 'Editar entrada',
@@ -41,6 +46,7 @@ type PageProps = {
     contenido?: string;
     estado?: string;
     portada?: string;
+    preview?: string;
     error?: string;
   }>;
 };
@@ -62,6 +68,8 @@ const PUBLICATION_ERRORS: Record<string, string> = {
   contenido: 'Agrega al menos un bloque de contenido antes de publicar o programar la entrada.',
   portada:
     'Agrega una portada en formato WebP antes de publicar o programar la entrada.',
+  'caso-estudio':
+    'Completa el rol, el año y al menos una tecnología del caso de estudio antes de publicar o programar.',
   fecha: 'Elige una fecha futura válida.',
   transicion: 'La entrada cambió de estado. Recarga la página e inténtalo de nuevo.',
   'no-existe': 'La entrada ya no existe.',
@@ -72,21 +80,27 @@ const PUBLICATION_ERRORS: Record<string, string> = {
     'Solo una entrada visible en el blog puede destacarse. Publica la entrada o espera a su fecha.',
   'portada-base':
     'No pudimos cambiar la nota destacada. Intenta de nuevo en unos segundos.',
+  'preview-base':
+    'No pudimos revocar el enlace de vista previa. Intenta de nuevo en unos segundos.',
 };
 
 export default async function EditPostPage({ params, searchParams }: PageProps) {
   const [{ id }, query] = await Promise.all([params, searchParams]);
-  const post = await findAdminPostById(await getDb(), id);
+  const db = await getDb();
+  const post = await findAdminPostById(db, id);
 
   if (!post) {
     notFound();
   }
 
+  const previewTokens = await listActivePreviewTokens(db, new ObjectId(post.id));
   const { SITE_TIMEZONE } = getEnv();
   const editable = editableBlocksFromContent(post.content, post.contentSchemaVersion);
   const publishableBlocks = countRenderableBlocks(post.content, post.contentSchemaVersion);
   const publicationSuccess = query.estado ? PUBLICATION_MESSAGES[query.estado] : undefined;
   const featuredSuccess = query.portada ? FEATURED_MESSAGES[query.portada] : undefined;
+  const previewSuccess =
+    query.preview === 'revocado' ? 'Enlace de vista previa revocado.' : undefined;
   const publicationError = query.error ? PUBLICATION_ERRORS[query.error] : undefined;
 
   return (
@@ -149,6 +163,12 @@ export default async function EditPostPage({ params, searchParams }: PageProps) 
           </div>
         ) : null}
 
+        {previewSuccess ? (
+          <div className="mt-6">
+            <Alert tone="success">{previewSuccess}</Alert>
+          </div>
+        ) : null}
+
         {publicationError ? (
           <div className="mt-6">
             <Alert>{publicationError}</Alert>
@@ -164,6 +184,7 @@ export default async function EditPostPage({ params, searchParams }: PageProps) 
               postType: post.postType,
               slug: post.slug,
               coverImage: post.coverImage ?? '',
+              ...(post.caseStudy ? { caseStudy: post.caseStudy } : {}),
             }}
             action={updatePostMetadataAction.bind(null, post.id)}
           />
@@ -227,6 +248,13 @@ export default async function EditPostPage({ params, searchParams }: PageProps) 
           status={post.status}
           publishedAt={post.publishedAt}
           action={setFeaturedPostAction.bind(null, post.id, !post.featured)}
+        />
+
+        <PreviewLinksPanel
+          tokens={previewTokens}
+          timeZone={SITE_TIMEZONE}
+          createAction={createPreviewLinkAction.bind(null, post.id)}
+          revokeAction={revokePreviewLinkAction.bind(null, post.id)}
         />
 
         {post.status === 'draft' ? (

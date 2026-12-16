@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { useActionState, useState } from 'react';
+import { CaseStudyFields } from '@/components/admin/case-study-fields';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -58,6 +59,7 @@ export function PostMetadataForm({
   const errors = state?.fieldErrors;
   const trimmedCover = coverImage.trim();
   const coverPreview = isWebpImageSrc(trimmedCover) ? trimmedCover : null;
+  const section = postType === 'case_study' ? 'work' : 'blog';
 
   function handleTitleChange(value: string) {
     setTitle(value);
@@ -145,6 +147,10 @@ export function PostMetadataForm({
         <FieldError id="postType-error" message={errors?.postType} />
       </div>
 
+      {postType === 'case_study' ? (
+        <CaseStudyFields initial={initial.caseStudy} error={errors?.caseStudy} />
+      ) : null}
+
       <div className="flex flex-col gap-1.5">
         <label htmlFor="slug" className="text-sm font-medium">
           Slug
@@ -162,8 +168,8 @@ export function PostMetadataForm({
           aria-describedby={errors?.slug ? 'slug-error' : 'slug-hint'}
         />
         <p id="slug-hint" className="text-xs text-muted">
-          Se publica en <span className="text-ink">/blog/{slug || 'mi-entrada'}</span>. Si lo dejas
-          vacío, se genera a partir del título; se guarda en minúsculas y sin acentos.
+          Se publica en <span className="text-ink">/{section}/{slug || 'mi-entrada'}</span>. Si lo
+          dejas vacío, se genera a partir del título; se guarda en minúsculas y sin acentos.
         </p>
         <FieldError id="slug-error" message={errors?.slug} />
         {state?.slugConflict ? (

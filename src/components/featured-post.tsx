@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { formatDate } from '@/lib/format';
 import { SITE_AUTHOR } from '@/lib/site';
 import { POST_TYPE_LABELS } from '@/modules/content/labels';
+import { publicPath } from '@/modules/content/paths';
 import type { PostSummary } from '@/modules/content/repository';
 import { PostCover } from './post-cover';
 
@@ -14,7 +15,7 @@ export function FeaturedPost({
   timeZone: string;
   explicit: boolean;
 }) {
-  const href = `/blog/${post.slug}`;
+  const href = publicPath(post);
 
   return (
     <article

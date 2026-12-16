@@ -127,10 +127,11 @@ describeWithDatabase('índices', () => {
     await expect(db.collection('slugs').insertOne(slug)).rejects.toMatchObject({ code: 11000 });
   });
 
-  it('declara TTL sobre sesiones, intentos y límites', async () => {
+  it('declara TTL sobre sesiones, intentos, límites y previews', async () => {
     const sessions = await db.collection('sessions').indexes();
     const attempts = await db.collection('loginAttempts').indexes();
     const limits = await db.collection('rateLimits').indexes();
+    const previews = await db.collection('previewTokens').indexes();
 
     expect(sessions.find((index) => index.name === 'sessions_expiresAt_ttl')?.expireAfterSeconds).toBe(0);
     expect(
@@ -138,6 +139,9 @@ describeWithDatabase('índices', () => {
     ).toBe(0);
     expect(
       limits.find((index) => index.name === 'rateLimits_expiresAt_ttl')?.expireAfterSeconds,
+    ).toBe(0);
+    expect(
+      previews.find((index) => index.name === 'previewTokens_expiresAt_ttl')?.expireAfterSeconds,
     ).toBe(0);
   });
 });

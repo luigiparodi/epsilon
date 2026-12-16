@@ -1,6 +1,7 @@
 import { ObjectId, type Db, type Filter } from 'mongodb';
 import {
   getCollections,
+  type CaseStudyMetadata,
   type PostDoc,
   type PostStatus,
   type PostType,
@@ -33,6 +34,7 @@ export interface AdminPostSummary {
 export interface AdminPostDetail extends AdminPostSummary {
   content: unknown[];
   contentSchemaVersion: number;
+  caseStudy?: CaseStudyMetadata;
   createdAt: Date;
 }
 
@@ -98,6 +100,7 @@ function toDetail(post: PostDoc): AdminPostDetail {
     ...toSummary(post),
     content: post.content,
     contentSchemaVersion: post.contentSchemaVersion,
+    ...(post.caseStudy ? { caseStudy: post.caseStudy } : {}),
     createdAt: post.createdAt,
   };
 }

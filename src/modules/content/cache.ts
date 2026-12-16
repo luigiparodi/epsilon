@@ -1,5 +1,6 @@
 import { ObjectId } from 'mongodb';
 import { unstable_cache } from 'next/cache';
+import type { PostType } from '@/db/collections';
 import { getDb } from '@/db/client';
 import {
   loadHomepagePosts,
@@ -33,6 +34,7 @@ type CachedHomepage = {
 
 type CachedSitemapEntry = {
   slug: string;
+  postType: PostType;
   updatedAt: string;
   publishedAt?: string;
 };
@@ -54,8 +56,9 @@ function deserializeSummary(item: CachedSummary): PostSummary {
 }
 
 const cachedVisiblePosts = unstable_cache(
-  async (page: number, pageSize: number): Promise<CachedPosts> => {
-    const result = await listVisiblePosts(await getDb(), { page, pageSize });
+  async (page: number, pageSize: number, typesKey: string): Promise<CachedPosts> => {
+    const postTypes = typesKey === 'all' ? undefined : (typesKey.split(',') as PostType[]);
+    const result = await listVisiblePosts(await getDb(), { page, pageSize, postTypes });
 
     return {
       ...result,
@@ -66,8 +69,15 @@ const cachedVisiblePosts = unstable_cache(
   { tags: [POSTS_CACHE_TAG], revalidate: 60 },
 );
 
-export async function getVisiblePosts(page: number, pageSize: number): Promise<PaginatedPosts> {
-  const result = await cachedVisiblePosts(page, pageSize);
+export async function getVisiblePosts(
+  page: number,
+  pageSize: number,
+  postTypes?: readonly PostType[],
+): Promise<PaginatedPosts> {
+  // La clave incluye los tipos para que `/blog` y `/work` nunca compartan
+  // resultados cacheados.
+  const typesKey = postTypes && postTypes.length > 0 ? [...postTypes].sort().join(',') : 'all';
+  const result = await cachedVisiblePosts(page, pageSize, typesKey);
 
   return {
     ...result,
@@ -107,6 +117,7 @@ const cachedVisibleSitemapEntries = unstable_cache(
 
     return entries.map((entry) => ({
       slug: entry.slug,
+      postType: entry.postType,
       updatedAt: entry.updatedAt.toISOString(),
       publishedAt: entry.publishedAt?.toISOString(),
     }));
@@ -120,6 +131,7 @@ export async function getVisibleSitemapEntries(): Promise<SitemapEntry[]> {
 
   return entries.map((entry) => ({
     slug: entry.slug,
+    postType: entry.postType,
     updatedAt: new Date(entry.updatedAt),
     publishedAt: entry.publishedAt ? new Date(entry.publishedAt) : undefined,
   }));

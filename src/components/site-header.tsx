@@ -4,6 +4,7 @@ import { SessionNav } from '@/components/session-nav';
 
 const NAV_LINKS = [
   { href: '/blog', label: 'Blogs' },
+  { href: '/work', label: 'Trabajo' },
   { href: '/about', label: 'Misión' },
 ] as const;
 

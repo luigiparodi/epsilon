@@ -36,7 +36,7 @@ describeWithDatabase('métricas del panel', () => {
     const metrics = await getDashboardMetrics(db, { now, timeZone: 'UTC' });
 
     expect(metrics.totals).toMatchObject({
-      published: 1,
+      published: 2,
       scheduled: 1,
       drafts: 1,
       archived: 1,
@@ -55,6 +55,7 @@ describeWithDatabase('métricas del panel', () => {
       'archived',
     ]);
     expect(metrics.byType.find((item) => item.key === 'article')?.value).toBe(2);
+    expect(metrics.byType.find((item) => item.key === 'case_study')?.value).toBe(2);
     expect(metrics.topPosts).toEqual([]);
   });
 

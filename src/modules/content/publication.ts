@@ -1,4 +1,5 @@
-import type { PostStatus } from '@/db/collections';
+import type { CaseStudyMetadata, PostStatus, PostType } from '@/db/collections';
+import { isCaseStudyComplete } from './case-study';
 import { toRenderableDocument } from './document';
 import { isKnownRichBlock } from './rich-blocks';
 import { isWebpImageSrc } from './url-safety';
@@ -46,6 +47,9 @@ export interface PublicationDecisionInput {
   blockCount: number;
   /** Portada guardada; obligatoria (y WebP) para publicar o programar. */
   coverImage?: string;
+  /** Tipo de entrada; un caso de estudio exige su ficha completa. */
+  postType?: PostType;
+  caseStudy?: CaseStudyMetadata;
   now: Date;
 }
 
@@ -53,7 +57,12 @@ export type PublicationDecision =
   | { ok: true; status: PostStatus; publishedAt?: Date }
   | {
       ok: false;
-      reason: 'invalid_transition' | 'empty_content' | 'missing_cover' | 'invalid_date';
+      reason:
+        | 'invalid_transition'
+        | 'empty_content'
+        | 'missing_cover'
+        | 'incomplete_case_study'
+        | 'invalid_date';
     };
 
 /**
@@ -80,6 +89,14 @@ export function decidePublication(
     !(input.coverImage !== undefined && isWebpImageSrc(input.coverImage))
   ) {
     return { ok: false, reason: 'missing_cover' };
+  }
+
+  if (
+    (input.action === 'publish' || input.action === 'schedule') &&
+    input.postType === 'case_study' &&
+    !isCaseStudyComplete(input.caseStudy)
+  ) {
+    return { ok: false, reason: 'incomplete_case_study' };
   }
 
   if (input.action === 'schedule') {

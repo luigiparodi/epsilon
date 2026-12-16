@@ -3,6 +3,7 @@
 import { ObjectId, type Db } from 'mongodb';
 import { redirect } from 'next/navigation';
 import { getDb } from '@/db/client';
+import { getSiteUrl } from '@/lib/site';
 import { requireAdmin } from '@/modules/auth/guard';
 import {
   changePostStatus,
@@ -23,6 +24,11 @@ import {
   validatePostMetadata,
   type PostMetadataState,
 } from '@/modules/content/post-metadata';
+import {
+  createPreviewLink,
+  revokePreviewToken,
+  type PreviewLinkState,
+} from '@/modules/content/preview';
 import type { PublicationAction } from '@/modules/content/publication';
 import { revalidatePublicContent } from '@/modules/content/revalidation';
 import { findSlugOwner } from '@/modules/content/slugs';
@@ -39,6 +45,7 @@ function readMetadata(formData: FormData) {
     postType: field(formData, 'postType'),
     slug: field(formData, 'slug'),
     coverImage: field(formData, 'coverImage'),
+    caseStudy: field(formData, 'caseStudy'),
   });
 }
 
@@ -177,6 +184,63 @@ export async function updatePostContentAction(
   redirect(`/admin/posts/${postId}/edit?contenido=1`);
 }
 
+/**
+ * Crea un enlace de vista previa y devuelve la URL en claro una sola vez. El
+ * token nunca se guarda ni se registra en logs.
+ */
+export async function createPreviewLinkAction(postId: string): Promise<PreviewLinkState> {
+  if (!ObjectId.isValid(postId)) {
+    return { ok: false, error: 'La entrada ya no existe.' };
+  }
+
+  const { account } = await requireAdmin();
+
+  try {
+    const link = await createPreviewLink(await getDb(), {
+      postId: new ObjectId(postId),
+      createdBy: account._id,
+    });
+
+    if (!link) {
+      return { ok: false, error: 'La entrada ya no existe.' };
+    }
+
+    return {
+      ok: true,
+      url: new URL(`/preview/${link.token}`, getSiteUrl()).toString(),
+      expiresAt: link.expiresAt.toISOString(),
+    };
+  } catch (error) {
+    console.error('No se pudo crear el enlace de vista previa.', error);
+    return { ok: false, error: DATABASE_ERROR };
+  }
+}
+
+export async function revokePreviewLinkAction(
+  postId: string,
+  formData: FormData,
+): Promise<void> {
+  const tokenId = field(formData, 'tokenId');
+
+  if (!ObjectId.isValid(postId) || !ObjectId.isValid(tokenId)) {
+    redirect('/admin/posts');
+  }
+
+  await requireAdmin();
+
+  try {
+    await revokePreviewToken(await getDb(), {
+      postId: new ObjectId(postId),
+      tokenId: new ObjectId(tokenId),
+    });
+  } catch (error) {
+    console.error('No se pudo revocar el enlace de vista previa.', error);
+    redirect(`/admin/posts/${postId}/edit?error=preview-base`);
+  }
+
+  redirect(`/admin/posts/${postId}/edit?preview=revocado`);
+}
+
 const PUBLICATION_SUCCESS: Record<PublicationAction, string> = {
   publish: 'publicada',
   unpublish: 'despublicada',
@@ -193,6 +257,7 @@ const PUBLICATION_ERROR: Record<
   invalid_transition: 'transicion',
   empty_content: 'contenido',
   missing_cover: 'portada',
+  incomplete_case_study: 'caso-estudio',
   invalid_date: 'fecha',
 };
 

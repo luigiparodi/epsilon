@@ -8,16 +8,17 @@ el CI falla cuando alguno se excede.
 
 | Métrica | Límite | Dónde se mide |
 | :--- | :--- | :--- |
-| Rendimiento de Lighthouse | ≥ 90 | `/`, `/blog` y `/blog/bienvenida-a-epsilon` |
-| LCP | ≤ 2.0 s | Las mismas tres rutas |
-| CLS | ≤ 0.1 | Las mismas tres rutas |
-| TBT | ≤ 200 ms (210 ms en CI) | Las mismas tres rutas |
+| Rendimiento de Lighthouse | ≥ 90 | `/`, `/blog`, `/work`, detalle de entrada y detalle de caso |
+| LCP | ≤ 2.0 s | Las cinco rutas |
+| CLS | ≤ 0.1 | Las cinco rutas |
+| TBT | ≤ 200 ms (210 ms en CI) | Las cinco rutas |
 | JS de primera carga | ≤ 150 KB gzip | Detalle de una entrada |
-| Accesibilidad | 0 violaciones graves o críticas | Portada, listado, detalle, cuenta, seguridad, baja y modal |
+| Accesibilidad | 0 violaciones graves o críticas | Portada, blog, portafolio, detalle, caso, cuenta, seguridad, baja y modal |
 
-El detalle elegido es `/blog/bienvenida-a-epsilon` porque la semilla lo deja con
-todos los bloques v2, portada WebP e imágenes: es la página más pesada y sirve
-como caso comparable entre corridas.
+Los detalles elegidos son `/blog/bienvenida-a-epsilon` y
+`/work/rediseno-del-panel-editorial`. El primero es la página más pesada por
+bloques, portada WebP e imágenes; el segundo comprueba que la ficha de
+portafolio no añade JavaScript ni degrada el LCP.
 
 ## Peso del panel
 
@@ -46,9 +47,13 @@ En Linux, el CI exporta `CHROME_PATH` apuntando al Chromium de Playwright antes
 de ejecutar el comando. En Windows se puede hacer lo mismo:
 
 ```powershell
-$env:CHROME_PATH = "$env:LOCALAPPDATA\ms-playwright\chromium-1255\chrome-win64\chrome.exe"
+$env:CHROME_PATH = "$env:LOCALAPPDATA\ms-playwright\chromium_headless_shell-1255\chrome-headless-shell-win64\chrome-headless-shell.exe"
 npm run test:lighthouse
 ```
+
+El shell headless de Playwright mide el mismo sitio sin el coste de la ventana de Chrome. Con el
+ejecutable completo, TBT puede subir por encima del presupuesto en un equipo compartido aunque el
+JavaScript de la página no haya cambiado.
 
 Los informes quedan en `.lighthouseci/`. Cada archivo `lhr-*.json` incluye las
 métricas; para resumirlas:
@@ -66,7 +71,7 @@ TBT es la métrica más sensible al hardware: con el throttling real de CPU, una
 tarea que en local dura 40 ms puede superar los 100 ms en un runner compartido.
 En una corrida de GitHub Actions el mismo commit midió 207–227 ms y en otra sus
 mejores valores fueron 191–209 ms. Esos 7–10 ms de diferencia son ruido del
-runner, no del sitio: en local el mismo build mide 16–32 ms.
+runner, no del sitio: en local el mismo build mide 0–50 ms.
 
 Por eso `lighthouserc.json` acepta hasta **210 ms de TBT con agregación
 optimista** (el mejor de las tres corridas). La meta pública sigue siendo 200 ms
@@ -92,8 +97,11 @@ el resultado sin reintento.
   archivo que ya está listo.
 - El resto de las imágenes conserva la optimización normal de Next.
 
-Mediana local con estas decisiones: LCP 1000 ms en `/`, 1379 ms en `/blog` y
-1429 ms en el detalle; TBT 93/16/85 ms; CLS 0.00015 en las tres rutas.
+Mediana local con estas decisiones: LCP 843 ms en `/`, 1413 ms en `/blog`, 1512 ms
+en el detalle de entrada, 1388 ms en `/work` y 723 ms en el detalle del caso;
+TBT 50/44/0/0/0 ms (mejor de tres corridas, como en CI); CLS 0.0002. Las
+rutas de portafolio confirman que la ficha es HTML del servidor y no introduce
+islas de cliente.
 
 ## Presupuesto de JavaScript
 
@@ -109,14 +117,15 @@ npx playwright test tests/e2e/performance.spec.ts
 
 El modal de acceso se carga con `next/dynamic` y `ssr: false` solo al abrir o
 precargar el disparador. Por eso el formulario no entra en la primera carga del
-sitio público. La última medición local fue 143.3 KB.
+sitio público. La última medición local fue 143.6 KB.
 
 ## Accesibilidad con axe
 
 `tests/e2e/accessibility.spec.ts` ejecuta `@axe-core/playwright` sobre portada,
-listado, detalle, cuenta, cuenta eliminada, seguridad, baja y el modal abierto. Las páginas que
-requieren sesión se auditan con un miembro sembrado. La prueba falla si aparece
-una violación de impacto `serious` o `critical`.
+blog, portafolio, detalle de entrada, detalle de caso, cuenta, cuenta eliminada,
+seguridad, baja y el modal abierto. Las páginas que requieren sesión se auditan
+con un miembro sembrado. La prueba falla si aparece una violación de impacto
+`serious` o `critical`.
 
 ```bash
 npx playwright test tests/e2e/accessibility.spec.ts

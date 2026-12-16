@@ -61,4 +61,28 @@ describe('JSON-LD de artículo', () => {
     expect(serialized['@type']).toBe('Article');
     expect(Object.values(jsonLd).every((value) => value !== undefined)).toBe(true);
   });
+
+  it('usa /work como URL canónica y añade el stack como keywords', () => {
+    const jsonLd = buildArticleJsonLd(
+      {
+        ...post,
+        slug: 'panel-editorial',
+        postType: 'case_study',
+        caseStudy: {
+          role: 'Tech lead',
+          year: 2026,
+          stack: ['Next.js', 'MongoDB'],
+          outcomes: [],
+          links: [],
+        },
+      },
+      new URL('https://epsilon.test'),
+    );
+
+    expect(jsonLd.url).toBe('https://epsilon.test/work/panel-editorial');
+    expect(jsonLd.mainEntityOfPage['@id']).toBe(
+      'https://epsilon.test/work/panel-editorial',
+    );
+    expect(jsonLd.keywords).toEqual(['Next.js', 'MongoDB']);
+  });
 });

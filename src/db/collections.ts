@@ -13,6 +13,7 @@ export const COLLECTIONS = {
   accountEvents: 'accountEvents',
   comments: 'comments',
   rateLimits: 'rateLimits',
+  previewTokens: 'previewTokens',
 } as const;
 
 export type AccountRole = 'admin' | 'member';
@@ -21,6 +22,31 @@ export type PostStatus = 'draft' | 'scheduled' | 'published' | 'archived';
 export type PostType = 'article' | 'case_study' | 'deep_dive';
 export type SlugKind = 'current' | 'historical';
 export type CommentStatus = 'visible' | 'hidden' | 'deleted';
+
+export type CaseStudyLinkKind = 'repo' | 'demo' | 'writeup' | 'other';
+
+export interface CaseStudyOutcome {
+  label: string;
+  value: string;
+}
+
+export interface CaseStudyLink {
+  label: string;
+  url: string;
+  kind: CaseStudyLinkKind;
+}
+
+/**
+ * Metadatos de portafolio. Un borrador puede guardarse incompleto; publicar
+ * exige rol, año y al menos una tecnología.
+ */
+export interface CaseStudyMetadata {
+  role?: string;
+  year?: number;
+  stack: string[];
+  outcomes: CaseStudyOutcome[];
+  links: CaseStudyLink[];
+}
 
 export interface AccountDoc {
   _id: ObjectId;
@@ -65,6 +91,8 @@ export interface PostDoc {
   coverImage?: string;
   /** Solo una entrada visible puede estar destacada en la portada. */
   featured?: boolean;
+  /** Ficha de portafolio; solo tiene sentido con `postType: 'case_study'`. */
+  caseStudy?: CaseStudyMetadata;
   /** Bloques del dominio; el esquema discriminado llega en la fase 2. */
   content: unknown[];
   contentSchemaVersion: number;
@@ -128,6 +156,21 @@ export interface CommentDoc {
   moderatedAt?: Date;
 }
 
+/**
+ * Enlace de vista previa. El token en claro nunca se guarda: solo su SHA-256.
+ * El TTL de `expiresAt` limpia los vencidos y `revokedAt` permite anularlos
+ * antes de tiempo.
+ */
+export interface PreviewTokenDoc {
+  _id: ObjectId;
+  postId: ObjectId;
+  createdBy: ObjectId;
+  tokenHash: string;
+  createdAt: Date;
+  expiresAt: Date;
+  revokedAt?: Date;
+}
+
 /** Ventana fija reutilizable para limitar comentarios y reenvíos. */
 export interface RateLimitDoc {
   _id: ObjectId;
@@ -146,6 +189,7 @@ export interface Collections {
   accountEvents: Collection<AccountEventDoc>;
   comments: Collection<CommentDoc>;
   rateLimits: Collection<RateLimitDoc>;
+  previewTokens: Collection<PreviewTokenDoc>;
 }
 
 export function getCollections(db: Db): Collections {
@@ -158,5 +202,6 @@ export function getCollections(db: Db): Collections {
     accountEvents: db.collection<AccountEventDoc>(COLLECTIONS.accountEvents),
     comments: db.collection<CommentDoc>(COLLECTIONS.comments),
     rateLimits: db.collection<RateLimitDoc>(COLLECTIONS.rateLimits),
+    previewTokens: db.collection<PreviewTokenDoc>(COLLECTIONS.previewTokens),
   };
 }

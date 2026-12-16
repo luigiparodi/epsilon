@@ -46,11 +46,12 @@ Después:
 
 ```bash
 npm run db:check   # comprueba la conexión sin imprimir credenciales
-npm run db:seed    # crea el administrador y cuatro entradas de ejemplo
+npm run db:seed    # crea el administrador y cinco entradas de ejemplo
 npm run dev        # http://localhost:3000
 ```
 
-El panel está en `http://localhost:3000/admin/login`. El blog público queda en `/`.
+El panel está en `http://localhost:3000/admin/login`. El blog público queda en `/` y el portafolio
+en `/work`.
 
 `.env` no se versiona. Las variables de proceso tienen prioridad sobre el archivo `.env`.
 
@@ -77,7 +78,7 @@ No crees colecciones ni índices a mano: `ensureIndexes` los crea en el primer a
 | `MONGODB_DB`                    | Recomendada                     | `epsilon_prod`                              | Nombre de la base; por defecto `epsilon_dev`                                           |
 | `ADMIN_EMAIL`                   | Para la semilla                 | `tu-correo@dominio.com`                     | Correo de la cuenta administradora                                                     |
 | `ADMIN_PASSWORD`                | Para la semilla y en producción | `una-clave-de-12-o-mas`                     | Contraseña inicial; en producción el arranque exige 12 caracteres                      |
-| `APP_VERSION`                   | No                              | `0.2.1`                                     | Versión que expone `/api/health`; por defecto la de `package.json`                     |
+| `APP_VERSION`                   | No                              | `0.3.0`                                     | Versión que expone `/api/health`; por defecto la de `package.json`                     |
 | `MONGODB_TEST_URI`              | No                              | `mongodb://127.0.0.1:27017/?replicaSet=rs0` | Base aislada para pruebas de integración                                               |
 | `TURNSTILE_SITE_KEY`            | No                              | —                                           | Clave pública de Cloudflare Turnstile; configurar ambas o ninguna                      |
 | `TURNSTILE_SECRET_KEY`          | No                              | —                                           | Clave secreta de Turnstile; sin claves se usan honeypot y límites                      |
@@ -104,8 +105,8 @@ Notas:
 npm run db:seed
 ```
 
-Crea la cuenta administradora y cuatro entradas de ejemplo (una publicada). Es idempotente por
-correo y slug: se puede ejecutar varias veces sin duplicar datos.
+Crea la cuenta administradora y cinco entradas de ejemplo (dos publicadas, entre ellas un caso de
+estudio). Es idempotente por correo y slug: se puede ejecutar varias veces sin duplicar datos.
 
 - Si la contraseña tiene menos de 12 caracteres, la cuenta se marca para cambiarla al entrar.
 - Si ya existe una cuenta con `ADMIN_EMAIL`, la semilla no la modifica. En particular, no convierte
@@ -142,7 +143,8 @@ npm run test:e2e
 `test:e2e` recrea una base terminada en `_e2e`, ejecuta el build y arranca el servidor en el puerto 3100. Usa `MONGODB_URI` de `.env` para conectarse.
 
 `npm run test:lighthouse` necesita un build previo y la base sembrada. Usa Chrome instalado o la
-ruta indicada en `CHROME_PATH`; audita `/`, `/blog` y el detalle de la entrada de bienvenida.
+ruta indicada en `CHROME_PATH`; audita `/`, `/blog`, `/work`, el detalle de la entrada de bienvenida
+y el del caso de estudio.
 
 ## Despliegue
 
@@ -255,10 +257,11 @@ Ten en cuenta:
 ## Primer acceso y puesta en marcha
 
 1. Entra a `/admin/login` con las credenciales de la semilla.
-2. Revisa o elimina las cuatro entradas de ejemplo.
+2. Revisa o elimina las cinco entradas de ejemplo.
 3. Cambia la contraseña desde `/account/security`.
 4. Publica tu primera entrada desde `/admin`.
-5. Comparte el sitio: el registro está abierto y cualquier cuenta con sesión puede comentar.
+5. Comparte un borrador con un enlace de vista previa si necesitas revisión externa.
+6. Comparte el sitio: el registro está abierto y cualquier cuenta con sesión puede comentar.
 
 ## Seguridad operativa
 
@@ -295,7 +298,7 @@ El proyecto usa [Versionado Semántico](https://semver.org/lang/es/):
 
 La versión vive en `package.json`, el historial en [CHANGELOG.md](../CHANGELOG.md) y las notas de la
 versión actual en [RELEASE.md](../RELEASE.md). La versión inicial fue **0.1.0**; la actual es
-**0.2.1**.
+**0.3.0**.
 
 Para publicar una versión nueva:
 
@@ -310,8 +313,8 @@ Para publicar una versión nueva:
 4. Crea y sube la etiqueta:
 
    ```bash
-   git tag -a v0.2.1 -m "v0.2.1"
-   git push origin v0.2.1
+   git tag -a v0.3.0 -m "v0.3.0"
+   git push origin v0.3.0
    ```
 
 Vercel despliega los cambios de `main`; la etiqueta sirve como referencia reproducible del release.

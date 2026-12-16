@@ -100,4 +100,46 @@ describe('validación de metadatos', () => {
     expect(png.ok ? {} : png.fieldErrors.coverImage).toContain('.webp');
     expect(remote.ok).toBe(true);
   });
+
+  it('guarda la ficha de un caso de estudio', () => {
+    const result = validatePostMetadata(
+      input({
+        postType: 'case_study',
+        caseStudy: JSON.stringify({
+          role: 'Tech lead',
+          year: 2026,
+          stack: 'Next.js, TypeScript',
+          outcomes: [{ label: 'Latencia', value: '−40 %' }],
+          links: [{ label: 'Demo', url: 'https://example.com', kind: 'demo' }],
+        }),
+      }),
+    );
+
+    expect(result.ok && result.data.caseStudy).toMatchObject({
+      role: 'Tech lead',
+      year: 2026,
+      stack: ['Next.js', 'TypeScript'],
+    });
+  });
+
+  it('señala una ficha inválida sin guardar el resto', () => {
+    const result = validatePostMetadata(
+      input({
+        postType: 'case_study',
+        caseStudy: JSON.stringify({ role: 'X', year: 1999 }),
+      }),
+    );
+
+    expect(result.ok).toBe(false);
+    expect(result.ok ? {} : result.fieldErrors.caseStudy).toContain('2000');
+  });
+
+  it('descarta la ficha cuando el tipo no es caso de estudio', () => {
+    const result = validatePostMetadata(
+      input({ postType: 'article', caseStudy: JSON.stringify({ role: 'X', year: 2026 }) }),
+    );
+
+    expect(result.ok).toBe(true);
+    expect(result.ok ? result.data : {}).not.toHaveProperty('caseStudy');
+  });
 });

@@ -7,6 +7,7 @@ import { getEnv } from '@/lib/env';
 import { SITE_DESCRIPTION } from '@/lib/site';
 import { BLOG_PAGE_SIZE, parsePageParam } from '@/modules/content/pagination';
 import { getVisiblePosts } from '@/modules/content/cache';
+import { BLOG_POST_TYPES } from '@/modules/content/paths';
 import type { PaginatedPosts } from '@/modules/content/repository';
 
 export const revalidate = 60;
@@ -15,7 +16,7 @@ type PageProps = { searchParams: Promise<{ page?: string | string[] }> };
 
 async function loadPosts(page: number): Promise<PaginatedPosts | null> {
   try {
-    return await getVisiblePosts(page, BLOG_PAGE_SIZE);
+    return await getVisiblePosts(page, BLOG_PAGE_SIZE, BLOG_POST_TYPES);
   } catch (error) {
     console.error('No se pudo cargar el listado de entradas.', error);
     return null;

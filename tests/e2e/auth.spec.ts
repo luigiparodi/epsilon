@@ -64,7 +64,7 @@ test('el listado editorial muestra estados, filtros y la ficha de la entrada', a
   await expect(
     page.getByRole('heading', { level: 2, name: SEEDED_POSTS.draft.title }),
   ).toBeVisible();
-  await expect(page.getByText('Publicada', { exact: true })).toBeVisible();
+  await expect(page.getByText('Publicada', { exact: true }).first()).toBeVisible();
 
   const statusFilters = page.getByRole('navigation', { name: 'Filtrar por estado' });
   const typeFilters = page.getByRole('navigation', { name: 'Filtrar por tipo' });

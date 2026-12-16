@@ -32,18 +32,22 @@ describeWithDatabase('repositorio de contenido', () => {
     it('solo lista publicadas mientras la programada no llegó a su fecha', async () => {
       const result = await listVisiblePosts(db, { now });
 
-      expect(result.total).toBe(1);
-      expect(result.items.map((item) => item.slug)).toEqual(['bienvenida-a-epsilon']);
+      expect(result.total).toBe(2);
+      expect(result.items.map((item) => item.slug)).toEqual([
+        'bienvenida-a-epsilon',
+        'rediseno-del-panel-editorial',
+      ]);
       expect(result.items[0]?.status).toBe('published');
     });
 
     it('incluye la programada cuando su fecha ya pasó, ordenada por fecha descendente', async () => {
       const result = await listVisiblePosts(db, { now: inThreeDays });
 
-      expect(result.total).toBe(2);
+      expect(result.total).toBe(3);
       expect(result.items.map((item) => item.slug)).toEqual([
         'arquitectura-de-la-plataforma',
         'bienvenida-a-epsilon',
+        'rediseno-del-panel-editorial',
       ]);
     });
 
@@ -55,11 +59,25 @@ describeWithDatabase('repositorio de contenido', () => {
       expect(slugs).not.toContain('entrada-archivada');
     });
 
+    it('separa casos de estudio del archivo de blogs', async () => {
+      const work = await listVisiblePosts(db, { now, postTypes: ['case_study'] });
+      const blog = await listVisiblePosts(db, {
+        now,
+        postTypes: ['article', 'deep_dive'],
+      });
+
+      expect(work.items.map((item) => item.slug)).toEqual([
+        'rediseno-del-panel-editorial',
+      ]);
+      expect(work.items[0]?.caseStudy?.role).toBe('Diseño y desarrollo');
+      expect(blog.items.map((item) => item.slug)).toEqual(['bienvenida-a-epsilon']);
+    });
+
     it('pagina con límites y calcula el total de páginas', async () => {
       const first = await listVisiblePosts(db, { now: inThreeDays, pageSize: 1, page: 1 });
       const second = await listVisiblePosts(db, { now: inThreeDays, pageSize: 1, page: 2 });
 
-      expect(first.totalPages).toBe(2);
+      expect(first.totalPages).toBe(3);
       expect(first.items).toHaveLength(1);
       expect(second.items).toHaveLength(1);
       expect(first.items[0]?.slug).not.toBe(second.items[0]?.slug);
@@ -70,7 +88,7 @@ describeWithDatabase('repositorio de contenido', () => {
 
       expect(result.items).toEqual([]);
       expect(result.page).toBe(9);
-      expect(result.total).toBe(1);
+      expect(result.total).toBe(2);
     });
   });
 
@@ -85,8 +103,10 @@ describeWithDatabase('repositorio de contenido', () => {
 
       expect(homepage.explicit).toBe(true);
       expect(homepage.featured?.slug).toBe('bienvenida-a-epsilon');
-      expect(homepage.latest).toEqual([]);
-      expect(homepage.total).toBe(1);
+      expect(homepage.latest.map((item) => item.slug)).toEqual([
+        'rediseno-del-panel-editorial',
+      ]);
+      expect(homepage.total).toBe(2);
     });
 
     it('incluye las demás visibles en la lista de últimas notas', async () => {
@@ -95,8 +115,9 @@ describeWithDatabase('repositorio de contenido', () => {
       expect(homepage.featured?.slug).toBe('bienvenida-a-epsilon');
       expect(homepage.latest.map((item) => item.slug)).toEqual([
         'arquitectura-de-la-plataforma',
+        'rediseno-del-panel-editorial',
       ]);
-      expect(homepage.total).toBe(2);
+      expect(homepage.total).toBe(3);
     });
 
     it('permite destacar una entrada más reciente y quitar la anterior', async () => {
@@ -111,7 +132,10 @@ describeWithDatabase('repositorio de contenido', () => {
 
       expect(homepage.explicit).toBe(true);
       expect(homepage.featured?.slug).toBe('arquitectura-de-la-plataforma');
-      expect(homepage.latest.map((item) => item.slug)).toEqual(['bienvenida-a-epsilon']);
+      expect(homepage.latest.map((item) => item.slug)).toEqual([
+        'bienvenida-a-epsilon',
+        'rediseno-del-panel-editorial',
+      ]);
     });
 
     it('cae en la última publicada cuando no hay ninguna destacada', async () => {
@@ -123,7 +147,10 @@ describeWithDatabase('repositorio de contenido', () => {
 
       expect(homepage.explicit).toBe(false);
       expect(homepage.featured?.slug).toBe('arquitectura-de-la-plataforma');
-      expect(homepage.latest.map((item) => item.slug)).toEqual(['bienvenida-a-epsilon']);
+      expect(homepage.latest.map((item) => item.slug)).toEqual([
+        'bienvenida-a-epsilon',
+        'rediseno-del-panel-editorial',
+      ]);
     });
   });
 
@@ -132,12 +159,18 @@ describeWithDatabase('repositorio de contenido', () => {
       const nowEntries = await listVisibleSitemapEntries(db, now);
       const laterEntries = await listVisibleSitemapEntries(db, inThreeDays);
 
-      expect(nowEntries.map((entry) => entry.slug)).toEqual(['bienvenida-a-epsilon']);
+      expect(nowEntries.map((entry) => entry.slug)).toEqual([
+        'bienvenida-a-epsilon',
+        'rediseno-del-panel-editorial',
+      ]);
       expect(laterEntries.map((entry) => entry.slug)).toEqual([
         'arquitectura-de-la-plataforma',
         'bienvenida-a-epsilon',
+        'rediseno-del-panel-editorial',
       ]);
       expect(laterEntries[0]?.updatedAt).toBeInstanceOf(Date);
+      expect(laterEntries[0]?.postType).toBe('deep_dive');
+      expect(nowEntries[1]?.postType).toBe('case_study');
     });
 
     it('no incluye borradores ni archivadas', async () => {

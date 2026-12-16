@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { getSiteUrl } from '@/lib/site';
 import { getVisibleSitemapEntries } from '@/modules/content/cache';
+import { publicPath } from '@/modules/content/paths';
 
 export const revalidate = 3600;
 
@@ -18,6 +19,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
     },
     {
+      url: new URL('/work', base).toString(),
+      changeFrequency: 'weekly',
+      priority: 0.8,
+    },
+    {
       url: new URL('/about', base).toString(),
       changeFrequency: 'monthly',
       priority: 0.6,
@@ -29,10 +35,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     for (const post of posts) {
       entries.push({
-        url: new URL(`/blog/${post.slug}`, base).toString(),
+        url: new URL(publicPath(post), base).toString(),
         lastModified: post.updatedAt,
         changeFrequency: 'monthly',
-        priority: 0.7,
+        priority: post.postType === 'case_study' ? 0.75 : 0.7,
       });
     }
   } catch (error) {

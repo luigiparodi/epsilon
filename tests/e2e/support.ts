@@ -10,6 +10,10 @@ export const E2E_COVER = '/images/covers/epsilon.webp';
  */
 export const SEEDED_POSTS = {
   welcome: { slug: 'bienvenida-a-epsilon', title: 'Bienvenida a Epsilon' },
+  caseStudy: {
+    slug: 'rediseno-del-panel-editorial',
+    title: 'Rediseño del panel editorial',
+  },
   scheduled: { slug: 'arquitectura-de-la-plataforma', title: 'Arquitectura de la plataforma' },
   draft: { slug: 'borrador-de-ejemplo', title: 'Borrador de ejemplo' },
   archived: { slug: 'entrada-archivada', title: 'Entrada archivada' },
