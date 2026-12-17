@@ -1,4 +1,4 @@
-# Instalación, configuración y despliegue
+﻿# Instalación, configuración y despliegue
 
 Guía operativa de Epsilon. Para entender las decisiones de diseño, empieza por
 [Arquitectura](architecture.md). Para los límites de rendimiento y accesibilidad, consulta
@@ -46,7 +46,7 @@ Después:
 
 ```bash
 npm run db:check   # comprueba la conexión sin imprimir credenciales
-npm run db:seed    # crea el administrador y cinco entradas de ejemplo
+npm run db:seed    # crea el administrador y ocho entradas de ejemplo
 npm run dev        # http://localhost:3000
 ```
 
@@ -78,7 +78,7 @@ No crees colecciones ni índices a mano: `ensureIndexes` los crea en el primer a
 | `MONGODB_DB`                    | Recomendada                     | `epsilon_prod`                              | Nombre de la base; por defecto `epsilon_dev`                                           |
 | `ADMIN_EMAIL`                   | Para la semilla                 | `tu-correo@dominio.com`                     | Correo de la cuenta administradora                                                     |
 | `ADMIN_PASSWORD`                | Para la semilla y en producción | `una-clave-de-12-o-mas`                     | Contraseña inicial; en producción el arranque exige 12 caracteres                      |
-| `APP_VERSION`                   | No                              | `0.3.0`                                     | Versión que expone `/api/health`; por defecto la de `package.json`                     |
+| `APP_VERSION`                   | No                              | `0.4.0`                                     | Versión que expone `/api/health`; por defecto la de `package.json`                     |
 | `MONGODB_TEST_URI`              | No                              | `mongodb://127.0.0.1:27017/?replicaSet=rs0` | Base aislada para pruebas de integración                                               |
 | `TURNSTILE_SITE_KEY`            | No                              | —                                           | Clave pública de Cloudflare Turnstile; configurar ambas o ninguna                      |
 | `TURNSTILE_SECRET_KEY`          | No                              | —                                           | Clave secreta de Turnstile; sin claves se usan honeypot y límites                      |
@@ -105,8 +105,9 @@ Notas:
 npm run db:seed
 ```
 
-Crea la cuenta administradora y cinco entradas de ejemplo (dos publicadas, entre ellas un caso de
-estudio). Es idempotente por correo y slug: se puede ejecutar varias veces sin duplicar datos.
+Crea la cuenta administradora y ocho entradas de ejemplo (cinco publicadas: un artículo, un caso
+de estudio y una serie de tres partes; además una programada, un borrador y una archivada). Es
+idempotente por correo y slug: se puede ejecutar varias veces sin duplicar datos.
 
 - Si la contraseña tiene menos de 12 caracteres, la cuenta se marca para cambiarla al entrar.
 - Si ya existe una cuenta con `ADMIN_EMAIL`, la semilla no la modifica. En particular, no convierte
@@ -114,6 +115,16 @@ estudio). Es idempotente por correo y slug: se puede ejecutar varias veces sin d
 - Para producción, ejecútala contra `epsilon_prod` (ver [Despliegue](#despliegue)).
 
 Si no quieres las entradas de ejemplo en producción, bórralas desde el panel después de entrar.
+
+## Mantenimiento de la búsqueda
+
+```bash
+npm run db:backfill
+```
+
+Asegura los índices declarados en `src/db/indexes.ts` y reconstruye el texto de búsqueda de todas
+las entradas desde sus bloques canónicos. Es idempotente y no modifica títulos, metadatos ni
+contenido; una segunda ejecución seguida informa cero entradas actualizadas.
 
 ## Comandos
 
@@ -129,6 +140,7 @@ Si no quieres las entradas de ejemplo en producción, bórralas desde el panel d
 | `npm run test:lighthouse` | Lighthouse CI con presupuestos de rendimiento                    |
 | `npm run db:check`        | Comprueba la conexión con MongoDB                                |
 | `npm run db:seed`         | Carga la semilla idempotente                                     |
+| `npm run db:backfill`     | Asegura índices y reconstruye el texto de búsqueda               |
 
 Las pruebas de integración solo se ejecutan si `MONGODB_TEST_URI` apunta a una base aislada. En caso
 contrario se omiten.
@@ -257,7 +269,7 @@ Ten en cuenta:
 ## Primer acceso y puesta en marcha
 
 1. Entra a `/admin/login` con las credenciales de la semilla.
-2. Revisa o elimina las cinco entradas de ejemplo.
+2. Revisa o elimina las ocho entradas de ejemplo.
 3. Cambia la contraseña desde `/account/security`.
 4. Publica tu primera entrada desde `/admin`.
 5. Comparte un borrador con un enlace de vista previa si necesitas revisión externa.
@@ -298,7 +310,7 @@ El proyecto usa [Versionado Semántico](https://semver.org/lang/es/):
 
 La versión vive en `package.json`, el historial en [CHANGELOG.md](../CHANGELOG.md) y las notas de la
 versión actual en [RELEASE.md](../RELEASE.md). La versión inicial fue **0.1.0**; la actual es
-**0.3.0**.
+**0.4.0**.
 
 Para publicar una versión nueva:
 
@@ -313,8 +325,8 @@ Para publicar una versión nueva:
 4. Crea y sube la etiqueta:
 
    ```bash
-   git tag -a v0.3.0 -m "v0.3.0"
-   git push origin v0.3.0
+   git tag -a v0.4.0 -m "v0.4.0"
+   git push origin v0.4.0
    ```
 
 Vercel despliega los cambios de `main`; la etiqueta sirve como referencia reproducible del release.

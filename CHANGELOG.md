@@ -7,6 +7,41 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-17
+
+Versión de descubrimiento. Las entradas se agrupan con etiquetas libres y series por partes, se
+relacionan entre sí y se pueden buscar desde el servidor, sin motor externo ni JavaScript de
+cliente.
+
+### Añadido
+
+- Etiquetas normalizadas por entrada (hasta ocho), con página pública `/tags/[slug]`, sugerencias en
+  el panel y reutilización de la etiqueta canónica cuando coincide el slug.
+- Series por entrada con número de parte único; `/series/[slug]` lista solo las partes visibles en
+  orden y el detalle enlaza la parte anterior y siguiente sin revelar huecos.
+- Contenido relacionado en el detalle de entradas y casos de estudio, con hasta tres entradas
+  visibles puntuadas por serie, etiquetas y tipo.
+- Búsqueda en el servidor en `/search` con el índice de texto de MongoDB sobre título, resumen y un
+  texto plano derivado de los bloques; formulario GET en la cabecera, `noindex`, fuera del sitemap y
+  con validación de la consulta.
+- Campos de etiquetas y serie en el formulario de metadatos del panel, con error
+  `series_order_taken` cuando el número de parte ya está ocupado.
+- `npm run db:backfill` para asegurar los índices y reconstruir `searchText` sin tocar el contenido.
+- Sitemap con etiquetas y series que tienen contenido visible; JSON-LD `CollectionPage` en las
+  páginas de taxonomía y revalidación de las rutas nuevas al escribir.
+- Semilla ampliada a ocho entradas: las cinco originales con etiquetas, una serie publicada de tres
+  partes y un borrador que ocupa el orden intermedio para demostrar que no se revela.
+- Pruebas unitarias, de integración, de navegador y de accesibilidad para taxonomía, búsqueda,
+  relacionados, backfill y el flujo editorial.
+
+### Cambiado
+
+- El índice `posts_search_text` usa `default_language: 'none'` y búsqueda sin distinción de
+  diacríticos; el stemmer `spanish` rompía el plegado («taxonomia» no encontraba «taxonomía»).
+- `/blog/[slug]` y `/work/[slug]` muestran etiquetas, navegación de serie y relacionados.
+- Lighthouse y la suite de accesibilidad auditan también etiqueta, serie, búsqueda y detalle de una
+  parte de serie.
+
 ## [0.3.0] - 2026-12-15
 
 Versión de portafolio. Los casos de estudio dejan de compartir escaparate con el blog y pasan a

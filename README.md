@@ -11,7 +11,7 @@ Por [Luigi Parodi](https://github.com/luigiparodi), AI engineer.
 
 `Next.js` · `TypeScript` · `MongoDB Atlas` · `Vercel`
 
-[Arquitectura](docs/architecture.md) · [Instalación](docs/setup.md) · [Calidad](docs/quality.md) · [Runbook](docs/runbook.md) · [v0.3.0](RELEASE.md)
+[Arquitectura](docs/architecture.md) · [Instalación](docs/setup.md) · [Calidad](docs/quality.md) · [Runbook](docs/runbook.md) · [v0.4.0](RELEASE.md)
 
 </div>
 
@@ -23,7 +23,8 @@ Un blog que se administra como un producto, no como una colección de páginas.
 
 - **Lectura sin fricción.** HTML renderizado en el servidor; leer una entrada no exige JavaScript.
 - **Portafolio con criterio.** Casos de estudio con rol, año, stack, resultados y enlaces en `/work`.
-- **Panel editorial.** Borradores, programación, publicación, archivo y moderación en un solo lugar.
+- **Descubrimiento.** Etiquetas, series por partes, contenido relacionado y búsqueda en el servidor; la búsqueda no usa JavaScript de cliente ni servicios externos.
+- **Panel editorial.** Borradores, programación, publicación, archivo, etiquetas, series y moderación en un solo lugar.
 - **Vistas previas privadas.** Enlaces con token, expiración y revocación para revisar sin publicar.
 - **Comunidad.** Registro abierto, sesiones, comentarios y respuestas para miembros.
 - **Métricas propias.** Contenido y conversación medidos en el servidor, sin analítica de terceros.
@@ -84,9 +85,9 @@ Los presupuestos son parte del contrato, no una intención.
 | JavaScript inicial     | ≤ 150 KB gzip                   |
 | Accesibilidad          | 0 violaciones graves o críticas |
 
-El CI audita `/`, `/blog`, `/work`, el detalle de una entrada y el de un caso de estudio con
-throttling real de red y CPU. La metodología y los comandos están en
-[Calidad y presupuestos](docs/quality.md).
+El CI audita `/`, `/blog`, `/work`, `/tags/arquitectura`, `/series/construir-epsilon`, `/search`, el
+detalle de una entrada, el de una parte de serie y el de un caso de estudio con throttling real de
+red y CPU. La metodología y los comandos están en [Calidad y presupuestos](docs/quality.md).
 
 ## Empezar
 
@@ -100,7 +101,8 @@ npm run dev
 ```
 
 El blog queda en `http://localhost:3000`, el portafolio en `/work` y el panel en `/admin/login`.
-La configuración de Atlas, las variables de entorno y el despliegue están en
+Las etiquetas y las series publicadas se descubren en `/tags/[slug]` y `/series/[slug]`, y la
+búsqueda en `/search`. La configuración de Atlas, las variables de entorno y el despliegue están en
 [Instalación y despliegue](docs/setup.md).
 
 ## Documentación

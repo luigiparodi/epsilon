@@ -28,6 +28,7 @@ describe('validación de metadatos', () => {
         postType: 'article',
         slug: 'hola-mundo',
         coverImage: '/images/covers/epsilon.webp',
+        tags: [],
       },
     });
   });
@@ -141,5 +142,43 @@ describe('validación de metadatos', () => {
 
     expect(result.ok).toBe(true);
     expect(result.ok ? result.data : {}).not.toHaveProperty('caseStudy');
+  });
+
+  it('normaliza etiquetas y guarda la serie con su orden', () => {
+    const result = validatePostMetadata(
+      input({
+        tags: JSON.stringify(['Diseño', ' diseño ', 'MongoDB']),
+        series: JSON.stringify({ title: 'Construir Epsilon', order: 2 }),
+      }),
+    );
+
+    expect(result.ok && result.data.tags).toEqual([
+      { slug: 'diseno', label: 'Diseño' },
+      { slug: 'mongodb', label: 'MongoDB' },
+    ]);
+    expect(result.ok && result.data.series).toEqual({
+      slug: 'construir-epsilon',
+      title: 'Construir Epsilon',
+      order: 2,
+    });
+  });
+
+  it('señala etiquetas inválidas en su propio campo', () => {
+    const tooMany = validatePostMetadata(
+      input({ tags: JSON.stringify(Array.from({ length: 9 }, (_, index) => `tema-${index}`)) }),
+    );
+    const empty = validatePostMetadata(input({ tags: JSON.stringify(['  ']) }));
+
+    expect(tooMany.ok ? {} : tooMany.fieldErrors.tags).toContain('8');
+    expect(empty.ok ? {} : empty.fieldErrors.tags).toContain('vacía');
+  });
+
+  it('señala una serie con orden inválido en su propio campo', () => {
+    const result = validatePostMetadata(
+      input({ series: JSON.stringify({ title: 'Construir Epsilon', order: 0 }) }),
+    );
+
+    expect(result.ok).toBe(false);
+    expect(result.ok ? {} : result.fieldErrors.series).toContain('1');
   });
 });

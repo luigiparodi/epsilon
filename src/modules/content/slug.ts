@@ -29,6 +29,7 @@ export const RESERVED_SLUGS: ReadonlySet<string> = new Set([
   'rss',
   'search',
   'tags',
+  'series',
   'categorias',
   'privacidad',
   'terminos',

@@ -1,9 +1,10 @@
 # Arquitectura
 
 Epsilon es un blog personal con portafolio de casos de estudio, panel editorial, cuentas de
-miembro y comentarios. La arquitectura está pensada para que el sitio público sea rápido y para que
-el dominio pueda crecer —cursos, acceso por entitlement— sin reescribir la autenticación ni el
-renderizado de contenido.
+miembro, comentarios y descubrimiento —etiquetas, series, relacionados y búsqueda en el servidor—.
+La arquitectura está pensada para que el sitio público sea rápido y para que el dominio pueda
+crecer —cursos, acceso por entitlement— sin reescribir la autenticación ni el renderizado de
+contenido.
 
 ![Vista general de la arquitectura](screenshots/architecture.svg)
 
@@ -55,6 +56,9 @@ MongoDB Atlas
 | `/`                                                          | `(site)`                        | Público                                                      |
 | `/blog`, `/blog/[slug]`                                      | `(site)`                        | Público; artículos y análisis; slugs históricos redirigen con `308` |
 | `/work`, `/work/[slug]`                                      | `(site)`                        | Público; portafolio de casos de estudio; slugs históricos redirigen con `308` |
+| `/tags/[slug]`                                               | `(site)`                        | Público; entradas visibles con la etiqueta; `404` si no hay                  |
+| `/series/[slug]`                                             | `(site)`                        | Público; partes visibles en orden; `404` si no hay                           |
+| `/search?q=...`                                              | `(site)`                        | Público; resultados visibles, `noindex`, fuera del sitemap                   |
 | `/preview/[token]`                                           | `(site)`                        | Enlace privado con token vigente; `noindex`, sin caché ni comentarios |
 | `/about`                                                     | `(site)`                        | Público                                                      |
 | `/register`                                                  | `(site)`                        | Público                                                      |
@@ -86,7 +90,7 @@ de cambiar la contraseña quedan fuera de `(dashboard)`.
 | :-------------- | :---------------------------------------------------------------------- |
 | `accounts`      | Cuenta, rol (`admin` o `member`), estado, hash Argon2id y preferencias. |
 | `sessions`      | Hash del token, cuenta, expiración y revocación. TTL por `expiresAt`.   |
-| `posts`         | Entrada, tipo, estado, bloques JSON, portada, slug actual, destacado y ficha de caso de estudio. |
+| `posts`         | Entrada, tipo, estado, bloques JSON, portada, slug actual, destacado, ficha de caso de estudio, etiquetas, serie y texto de búsqueda. |
 | `slugs`         | Historial de slugs por entrada para redirecciones `308`.                |
 | `comments`      | Comentario, autor, entrada, padre, profundidad y estado de moderación.  |
 | `previewTokens` | Hash del token de vista previa, entrada, creador, expiración y revocación. TTL por `expiresAt`. |
@@ -103,6 +107,11 @@ Reglas relevantes de los índices:
   entrada y omite los vencidos o revocados.
 - Las consultas públicas de entradas usan `status + publishedAt`; las de comentarios usan
   `postId + depth + status + createdAt`.
+- `posts_series_slug_order` es un índice único parcial sobre `series.slug + series.order` para las
+  entradas que pertenecen a una serie; un orden repetido devuelve `series_order_taken`.
+- `posts_tags_slug_publishedAt` sirve los archivos de etiqueta y la taxonomía visible.
+- `posts_search_text` indexa `title`, `excerpt` y `searchText` con pesos 10/5/1, idioma `none` y
+  sensibilidad a diacríticos desactivada; `searchText` es un derivado reconstruible de los bloques.
 
 La baja de cuenta usa una transacción: anonimiza los comentarios, borra las sesiones y deja la
 cuenta como tombstone sin datos personales. El correo queda libre para un registro nuevo.
@@ -125,6 +134,28 @@ cuenta como tombstone sin datos personales. El correo queda libre para un regist
 - El sitemap y los metadatos se generan desde el mismo repositorio que el resto del contenido.
 - El detalle reconstruye los bloques según `contentSchemaVersion`; ningún renderer es dueño del
   formato.
+
+## Descubrimiento
+
+- **Etiquetas.** Cada entrada guarda hasta ocho etiquetas `{ slug, label }`. El dominio normaliza
+  la etiqueta, colapsa espacios, descarta duplicados por slug y reutiliza la etiqueta canónica si
+  ya existe. El panel ofrece sugerencias de las etiquetas usadas. Una etiqueta solo tiene página
+  pública si alguna entrada visible la usa.
+- **Series.** Una entrada pertenece como máximo a una serie con un número de parte entero positivo
+  único. `/series/[slug]` lista solo las partes visibles en orden consecutivo y el detalle muestra
+  anterior/siguiente dentro de la serie; los huecos de borradores o programadas no se revelan.
+- **Contenido relacionado.** Se calcula en el servidor con una puntuación pura (+3 por serie
+  compartida, +2 por etiqueta compartida y +1 por el mismo tipo) y desempata por fecha descendente.
+  Completa hasta tres entradas visibles del mismo tipo si faltan coincidencias; excluye la
+  entrada actual y nunca incluye borradores, archivadas ni programadas futuras.
+- **Búsqueda.** `/search` valida la consulta, usa `$text` sobre `posts_search_text` y devuelve
+  solo entradas visibles ordenadas por relevancia y fecha. La página es dinámica, declara
+  `noindex`, no tiene canónica y queda fuera del sitemap; la cabecera envía el formulario por GET
+  sin isla de cliente.
+- **Reconstrucción.** `searchText` se recalcula en cada escritura; `npm run db:backfill` asegura
+  los índices y lo reconstruye para entradas existentes sin tocar el contenido.
+- **Sitemap y revalidación.** El sitemap incluye etiquetas y series con contenido visible; toda
+  escritura editorial invalida también `/tags/[slug]`, `/series/[slug]` y el sitemap.
 
 ## Vistas previas privadas
 

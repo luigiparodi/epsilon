@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { BLOG_POST_TYPES, WORK_POST_TYPES, publicPath, sectionPath } from '@/modules/content/paths';
+import {
+  BLOG_POST_TYPES,
+  SEARCH_PATH,
+  WORK_POST_TYPES,
+  publicPath,
+  sectionPath,
+  seriesPath,
+  tagPath,
+} from '@/modules/content/paths';
 
 describe('rutas públicas', () => {
   it('publica los casos de estudio en /work', () => {
@@ -19,5 +27,11 @@ describe('rutas públicas', () => {
   it('separa los tipos de cada índice', () => {
     expect(BLOG_POST_TYPES).toEqual(['article', 'deep_dive']);
     expect(WORK_POST_TYPES).toEqual(['case_study']);
+  });
+
+  it('construye las rutas de descubrimiento', () => {
+    expect(tagPath('diseno-editorial')).toBe('/tags/diseno-editorial');
+    expect(seriesPath('construir-epsilon')).toBe('/series/construir-epsilon');
+    expect(SEARCH_PATH).toBe('/search');
   });
 });

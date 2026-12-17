@@ -46,11 +46,16 @@ function readMetadata(formData: FormData) {
     slug: field(formData, 'slug'),
     coverImage: field(formData, 'coverImage'),
     caseStudy: field(formData, 'caseStudy'),
+    tags: field(formData, 'tags'),
+    series: field(formData, 'series'),
   });
 }
 
 const DATABASE_ERROR =
   'No pudimos guardar la entrada. Intenta de nuevo en unos segundos.';
+
+const SERIES_ORDER_ERROR =
+  'Ese número de parte ya está ocupado en la serie. Elige otro.';
 
 /** Explica el conflicto y enlaza a la entrada que ya posee el slug. */
 async function slugConflictState(db: Db, slug: string): Promise<PostMetadataState> {
@@ -87,6 +92,10 @@ export async function createPostAction(
   }
 
   if (!result.ok) {
+    if (result.reason === 'series_order_taken') {
+      return { fieldErrors: { series: SERIES_ORDER_ERROR } };
+    }
+
     return slugConflictState(db, validation.data.slug);
   }
 
@@ -132,6 +141,10 @@ export async function updatePostMetadataAction(
       return {
         fieldErrors: { slug: result.message ?? 'El slug no es válido.' },
       };
+    }
+
+    if (result.reason === 'series_order_taken') {
+      return { fieldErrors: { series: SERIES_ORDER_ERROR } };
     }
 
     return { formError: 'La entrada ya no existe.' };

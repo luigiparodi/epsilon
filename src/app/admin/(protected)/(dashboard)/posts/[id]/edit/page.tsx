@@ -18,6 +18,7 @@ import { findAdminPostById } from '@/modules/content/admin';
 import { editableBlocksFromContent } from '@/modules/content/editor';
 import { POST_TYPE_LABELS } from '@/modules/content/labels';
 import { countRenderableBlocks } from '@/modules/content/publication';
+import { listSeriesOptions, listTagSuggestions } from '@/modules/content/repository';
 import {
   archivePostAction,
   createPreviewLinkAction,
@@ -93,7 +94,11 @@ export default async function EditPostPage({ params, searchParams }: PageProps) 
     notFound();
   }
 
-  const previewTokens = await listActivePreviewTokens(db, new ObjectId(post.id));
+  const [previewTokens, tagSuggestions, seriesOptions] = await Promise.all([
+    listActivePreviewTokens(db, new ObjectId(post.id)),
+    listTagSuggestions(db),
+    listSeriesOptions(db),
+  ]);
   const { SITE_TIMEZONE } = getEnv();
   const editable = editableBlocksFromContent(post.content, post.contentSchemaVersion);
   const publishableBlocks = countRenderableBlocks(post.content, post.contentSchemaVersion);
@@ -185,8 +190,12 @@ export default async function EditPostPage({ params, searchParams }: PageProps) 
               slug: post.slug,
               coverImage: post.coverImage ?? '',
               ...(post.caseStudy ? { caseStudy: post.caseStudy } : {}),
+              tags: post.tags,
+              ...(post.series ? { series: post.series } : {}),
             }}
             action={updatePostMetadataAction.bind(null, post.id)}
+            tagSuggestions={tagSuggestions}
+            seriesOptions={seriesOptions}
           />
         </div>
 

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { CaseStudyMetadata, PostType } from '@/db/collections';
+import type { CaseStudyMetadata, PostSeries, PostTag, PostType } from '@/db/collections';
 import { POST_TYPES } from './admin';
 import { parseCaseStudy } from './case-study';
 import {
@@ -7,7 +7,9 @@ import {
   EXCERPT_MAX_LENGTH,
   TITLE_MAX_LENGTH,
 } from './labels';
+import { parseSeries } from './series';
 import { validateSlug } from './slug';
+import { parseTags } from './tags';
 import { isWebpImageSrc } from './url-safety';
 
 export { COVER_IMAGE_MAX_LENGTH, EXCERPT_MAX_LENGTH, TITLE_MAX_LENGTH };
@@ -21,6 +23,10 @@ export interface PostMetadata {
   coverImage: string;
   /** Ficha de portafolio; solo se guarda en casos de estudio. */
   caseStudy?: CaseStudyMetadata;
+  /** Hasta ocho etiquetas libres ya normalizadas. */
+  tags?: PostTag[];
+  /** Pertenencia opcional a una serie con orden. */
+  series?: PostSeries;
 }
 
 export type PostMetadataField = keyof PostMetadata;
@@ -74,6 +80,10 @@ export interface PostMetadataInput {
   coverImage: string;
   /** JSON serializado de la ficha; vacío en entradas que no son casos. */
   caseStudy?: string;
+  /** JSON serializado de la lista de etiquetas. */
+  tags?: string;
+  /** JSON serializado de la serie; vacío en entradas sin serie. */
+  series?: string;
 }
 
 export type PostMetadataValidation =
@@ -121,6 +131,18 @@ export function validatePostMetadata(input: PostMetadataInput): PostMetadataVali
     caseStudy = portfolio.data;
   }
 
+  const tags = parseTags(input.tags);
+
+  if (!tags.ok) {
+    return { ok: false, fieldErrors: { tags: tags.message } };
+  }
+
+  const series = parseSeries(input.series);
+
+  if (!series.ok) {
+    return { ok: false, fieldErrors: { series: series.message } };
+  }
+
   return {
     ok: true,
     data: {
@@ -130,6 +152,8 @@ export function validatePostMetadata(input: PostMetadataInput): PostMetadataVali
       slug: slug.slug,
       coverImage: parsed.data.coverImage,
       ...(caseStudy ? { caseStudy } : {}),
+      tags: tags.tags,
+      ...(series.series ? { series: series.series } : {}),
     },
   };
 }

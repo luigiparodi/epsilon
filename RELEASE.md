@@ -1,35 +1,57 @@
-# Epsilon 0.3.0
+# Epsilon 0.4.0
 
-**Fecha:** 2026-12-15
-**Etiqueta:** `v0.3.0`
+**Fecha:** 2026-12-17
+**Etiqueta:** `v0.4.0`
 **Licencia:** MIT
 
-Versión de portafolio. Los casos de estudio dejan de vivir dentro del archivo del blog: tienen
-ruta, ficha y metadatos propios, y el blog queda para artículos y análisis. Añade enlaces de vista
-previa privados para revisar borradores sin publicarlos.
+Versión de descubrimiento. Las entradas se agrupan con etiquetas libres y series por partes, se
+relacionan entre sí y se pueden buscar desde el servidor, sin motor externo ni JavaScript de
+cliente.
 
-## Cambios desde 0.2.1
+## Cambios desde 0.3.0
 
-### Portafolio
+### Taxonomía y series
 
-- Índice `/work` con tarjetas de portada, resumen, stack y resultado principal.
-- Detalle `/work/[slug]` con ficha de rol, año, stack, resultados y enlaces externos.
-- Campos de portafolio en el panel editorial: rol, año, stack, hasta tres resultados y cuatro
-  enlaces.
-- La publicación o programación de un caso de estudio sin rol, año o stack se bloquea con la razón
-  `incomplete_case_study`.
-- `/blog` filtra `article` y `deep_dive`; `/work` filtra `case_study`.
-- `/blog/[slug]` y `/work/[slug]` redirigen con `308` cuando el tipo no corresponde a la sección o
-  cuando el slug es histórico.
-- Open Graph, JSON-LD, sitemap y caché usan la ruta canónica y el tipo; el stack del caso se expone
-  como `keywords`.
-- La cabecera incorpora «Trabajo» y la semilla crea un caso de estudio publicado y completo.
+- Etiquetas normalizadas por entrada (hasta ocho de 1–30 caracteres), con deduplicación por slug y
+  reutilización de la etiqueta canónica.
+- Página pública `/tags/[slug]` con paginación, canónica y `404` si ninguna entrada visible usa la
+  etiqueta.
+- Serie única por entrada con título, slug y número de parte entero positivo; el índice único
+  parcial impide dos partes con el mismo orden.
+- Página pública `/series/[slug]` que lista solo las partes visibles en orden consecutivo y `404`
+  si no hay ninguna.
+- Campos de etiquetas con sugerencias y de serie en el formulario de metadatos del panel; el error
+  `series_order_taken` se muestra en el campo cuando el número de parte ya está ocupado.
 
-### Vistas previas
+### Relacionados
 
-- Enlaces privados para borradores programados y publicados, creados desde el panel.
-- Token de 32 bytes, guardado solo como SHA-256, con caducidad de siete días y revocación manual.
-- `/preview/[token]` no se indexa, no usa la caché pública y no muestra comentarios.
+- Sección «Contenido relacionado» en el detalle de entradas y casos de estudio, con hasta tres
+  entradas visibles puntuadas por serie (+3), etiquetas compartidas (+2) y mismo tipo (+1), con
+  desempate por fecha y relleno con las recientes del mismo tipo.
+- Etiquetas enlazadas y navegación anterior/siguiente dentro de la serie en el detalle; las partes
+  no publicadas no aparecen ni dejan huecos visibles.
+
+### Búsqueda
+
+- Página dinámica `/search` con formulario GET en la cabecera, instrucción para consultas de menos
+  de dos caracteres, límite de 100 caracteres y paginación de resultados.
+- Índice de texto `posts_search_text` sobre título, resumen y un texto plano derivado de los
+  bloques (sin código), con pesos 10/5/1, `default_language: 'none'` y búsqueda sin distinción de
+  diacríticos.
+- Solo entradas visibles; orden por relevancia y fecha descendente. `/search` declara `noindex`,
+  no tiene canónica y queda fuera del sitemap.
+- Comando `npm run db:backfill` para asegurar los índices y reconstruir `searchText` de contenido
+  existente sin modificar el contenido; es idempotente.
+
+### SEO, semilla y calidad
+
+- Sitemap con etiquetas y series que tienen contenido visible; JSON-LD `CollectionPage` en las
+  páginas de taxonomía y revalidación de `/tags/[slug]`, `/series/[slug]` y el sitemap al escribir.
+- Semilla ampliada a ocho entradas: las cinco originales con etiquetas, una serie publicada de tres
+  partes de «Construir Epsilon» y un borrador que ocupa el orden intermedio para comprobar que no
+  se revela.
+- Lighthouse, axe y las pruebas de navegador cubren etiqueta, serie, búsqueda, detalle de una parte
+  de serie y el flujo editorial completo de etiquetas, sugerencias, series y orden ocupado.
 
 ## Requisitos
 
@@ -41,7 +63,8 @@ previa privados para revisar borradores sin publicarlos.
 
 - Blog público con portada, listado y detalle de artículos y análisis.
 - Portafolio de casos de estudio con ficha estructurada.
-- Panel editorial con borradores, programación, publicación y archivo.
+- Etiquetas, series por partes, contenido relacionado y búsqueda en el servidor.
+- Panel editorial con borradores, programación, publicación, archivo, etiquetas y series.
 - Vistas previas privadas con expiración y revocación.
 - Métricas internas de contenido y comunidad en `/admin/metrics`.
 - Cuentas de miembro con registro abierto y sesión automática.
@@ -83,8 +106,8 @@ npm run db:seed
 npm run dev
 ```
 
-El blog queda en `http://localhost:3000`, el portafolio en `/work` y el panel en
-`http://localhost:3000/admin/login`.
+El blog queda en `http://localhost:3000`, el portafolio en `/work`, la búsqueda en `/search` y el
+panel en `http://localhost:3000/admin/login`.
 
 ## Despliegue
 
@@ -94,8 +117,10 @@ Vercel:
 - Framework Next.js, Node.js 24.x y directorio raíz `./`.
 - `APP_ENV=production`, `SITE_URL`, `MONGODB_URI`, `MONGODB_DB=epsilon_prod`, `ADMIN_EMAIL` y
   `ADMIN_PASSWORD` en el scope Production.
-- Ejecutar `npm run db:seed` una vez contra `epsilon_prod`.
-- Verificar `/api/health`, `/work` y entrar a `/admin/metrics`.
+- Ejecutar `npm run db:seed` una vez contra `epsilon_prod`; si ya había contenido de una versión
+  anterior, ejecutar después `npm run db:backfill` para reconstruir `searchText` e índices.
+- Verificar `/api/health`, `/work`, `/tags/arquitectura`, `/series/construir-epsilon`, `/search` y
+  entrar a `/admin/metrics`.
 
 ## Verificación de la versión
 
@@ -114,14 +139,18 @@ npm audit --omit=dev
 Resultados:
 
 - `lint` y `typecheck` sin errores.
-- 216 pruebas unitarias y 112 de integración en verde, estas últimas contra bases aisladas
+- 253 pruebas unitarias y 130 de integración en verde, estas últimas contra bases aisladas
   `epsilon_test_*`.
-- Build de producción correcto con `/work` y `/preview/[token]` en el árbol de rutas.
-- 49 pruebas de navegador en verde, incluida accesibilidad con axe sobre el portafolio y el caso.
+- Build de producción correcto con `/tags/[slug]`, `/series/[slug]` y `/search` en el árbol de
+  rutas.
+- 65 pruebas de navegador en verde, incluida accesibilidad con axe sobre etiqueta, serie, búsqueda
+  y detalle de una parte de serie.
 - JS de primera carga del detalle: 143.6 KB gzip.
-- Lighthouse: rendimiento 97–100, LCP mediano de 843 ms en `/`, 1413 ms en `/blog`, 1512 ms en el
-  detalle de entrada, 1388 ms en `/work` y 723 ms en el detalle del caso; TBT de 50/44/0/0/0 ms con
-  la agregación optimista; CLS 0.0002. Los quince informes cumplen los presupuestos.
+- Lighthouse: rendimiento 98–100; LCP mediano de 758 ms en `/`, 1337 ms en `/blog`, 1377 ms en
+  el detalle de entrada, 1362 ms en el detalle de una parte de serie, 1348 ms en
+  `/tags/arquitectura`, 753 ms en `/series/construir-epsilon`, 1395 ms en `/search`, 1310 ms en
+  `/work` y 784 ms en el detalle del caso; TBT de 10/0/25/4/0/0/0/0/12 ms con la agregación
+  optimista; CLS 0.0002. Los veintisiete informes cumplen los presupuestos.
 - `npm audit --omit=dev`: 0 vulnerabilidades.
 
 Las pruebas de integración se omiten si no hay `MONGODB_TEST_URI` configurada. En local, Lighthouse
@@ -133,7 +162,11 @@ en este equipo sin cambiar el JavaScript servido.
 - No hay correo transaccional ni recuperación de contraseña por correo. Si se olvida la contraseña,
   la cuenta administradora debe actualizar el hash en la base o pedir una cuenta nueva.
 - Las métricas describen contenido y comunidad, no audiencia: no hay visitas ni páginas vistas.
-- La semilla crea cinco entradas de ejemplo; se pueden borrar desde el panel.
+- La semilla crea ocho entradas de ejemplo; se pueden borrar desde el panel.
+- La fusión o el renombrado masivo de etiquetas, los sinónimos y el autocompletado quedan fuera de
+  0.4; las etiquetas se normalizan y se reutiliza la forma canónica por slug.
+- La búsqueda usa el índice de texto de MongoDB, no Atlas Search; si el catálogo o la relevancia lo
+  exigen se podrá evaluar más adelante sin cambiar las rutas.
 - Los enlaces de vista previa se muestran en claro una sola vez; si se pierden, hay que revocarlos y
   crear otros.
 - Las pruebas de integración requieren `MONGODB_TEST_URI` apuntando a una base aislada; sin ella se

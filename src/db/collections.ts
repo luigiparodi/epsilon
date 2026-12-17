@@ -37,6 +37,25 @@ export interface CaseStudyLink {
 }
 
 /**
+ * Etiqueta libre de una entrada. La identidad es el `slug`; `label` es la forma
+ * canónica visible y se reutiliza cuando el slug ya existe.
+ */
+export interface PostTag {
+  slug: string;
+  label: string;
+}
+
+/**
+ * Pertenencia a una serie. Una entrada tiene como máximo una serie y el orden
+ * es un entero positivo único dentro de ella.
+ */
+export interface PostSeries {
+  slug: string;
+  title: string;
+  order: number;
+}
+
+/**
  * Metadatos de portafolio. Un borrador puede guardarse incompleto; publicar
  * exige rol, año y al menos una tecnología.
  */
@@ -93,6 +112,15 @@ export interface PostDoc {
   featured?: boolean;
   /** Ficha de portafolio; solo tiene sentido con `postType: 'case_study'`. */
   caseStudy?: CaseStudyMetadata;
+  /** Hasta ocho etiquetas libres; la identidad es el slug de cada una. */
+  tags?: PostTag[];
+  /** Serie opcional con orden explícito dentro de ella. */
+  series?: PostSeries;
+  /**
+   * Cuerpo en texto plano derivado de los bloques. Solo alimenta el índice de
+   * texto de MongoDB; nunca es fuente de verdad ni se renderiza.
+   */
+  searchText?: string;
   /** Bloques del dominio; el esquema discriminado llega en la fase 2. */
   content: unknown[];
   contentSchemaVersion: number;

@@ -32,9 +32,12 @@ describeWithDatabase('repositorio de contenido', () => {
     it('solo lista publicadas mientras la programada no llegó a su fecha', async () => {
       const result = await listVisiblePosts(db, { now });
 
-      expect(result.total).toBe(2);
+      expect(result.total).toBe(5);
       expect(result.items.map((item) => item.slug)).toEqual([
         'bienvenida-a-epsilon',
+        'construir-epsilon-lo-que-viene',
+        'construir-epsilon-el-descubrimiento',
+        'construir-epsilon-el-problema',
         'rediseno-del-panel-editorial',
       ]);
       expect(result.items[0]?.status).toBe('published');
@@ -43,10 +46,13 @@ describeWithDatabase('repositorio de contenido', () => {
     it('incluye la programada cuando su fecha ya pasó, ordenada por fecha descendente', async () => {
       const result = await listVisiblePosts(db, { now: inThreeDays });
 
-      expect(result.total).toBe(3);
+      expect(result.total).toBe(6);
       expect(result.items.map((item) => item.slug)).toEqual([
         'arquitectura-de-la-plataforma',
         'bienvenida-a-epsilon',
+        'construir-epsilon-lo-que-viene',
+        'construir-epsilon-el-descubrimiento',
+        'construir-epsilon-el-problema',
         'rediseno-del-panel-editorial',
       ]);
     });
@@ -70,14 +76,19 @@ describeWithDatabase('repositorio de contenido', () => {
         'rediseno-del-panel-editorial',
       ]);
       expect(work.items[0]?.caseStudy?.role).toBe('Diseño y desarrollo');
-      expect(blog.items.map((item) => item.slug)).toEqual(['bienvenida-a-epsilon']);
+      expect(blog.items.map((item) => item.slug)).toEqual([
+        'bienvenida-a-epsilon',
+        'construir-epsilon-lo-que-viene',
+        'construir-epsilon-el-descubrimiento',
+        'construir-epsilon-el-problema',
+      ]);
     });
 
     it('pagina con límites y calcula el total de páginas', async () => {
       const first = await listVisiblePosts(db, { now: inThreeDays, pageSize: 1, page: 1 });
       const second = await listVisiblePosts(db, { now: inThreeDays, pageSize: 1, page: 2 });
 
-      expect(first.totalPages).toBe(3);
+      expect(first.totalPages).toBe(6);
       expect(first.items).toHaveLength(1);
       expect(second.items).toHaveLength(1);
       expect(first.items[0]?.slug).not.toBe(second.items[0]?.slug);
@@ -88,7 +99,7 @@ describeWithDatabase('repositorio de contenido', () => {
 
       expect(result.items).toEqual([]);
       expect(result.page).toBe(9);
-      expect(result.total).toBe(2);
+      expect(result.total).toBe(5);
     });
   });
 
@@ -104,9 +115,12 @@ describeWithDatabase('repositorio de contenido', () => {
       expect(homepage.explicit).toBe(true);
       expect(homepage.featured?.slug).toBe('bienvenida-a-epsilon');
       expect(homepage.latest.map((item) => item.slug)).toEqual([
+        'construir-epsilon-lo-que-viene',
+        'construir-epsilon-el-descubrimiento',
+        'construir-epsilon-el-problema',
         'rediseno-del-panel-editorial',
       ]);
-      expect(homepage.total).toBe(2);
+      expect(homepage.total).toBe(5);
     });
 
     it('incluye las demás visibles en la lista de últimas notas', async () => {
@@ -115,9 +129,12 @@ describeWithDatabase('repositorio de contenido', () => {
       expect(homepage.featured?.slug).toBe('bienvenida-a-epsilon');
       expect(homepage.latest.map((item) => item.slug)).toEqual([
         'arquitectura-de-la-plataforma',
+        'construir-epsilon-lo-que-viene',
+        'construir-epsilon-el-descubrimiento',
+        'construir-epsilon-el-problema',
         'rediseno-del-panel-editorial',
       ]);
-      expect(homepage.total).toBe(3);
+      expect(homepage.total).toBe(6);
     });
 
     it('permite destacar una entrada más reciente y quitar la anterior', async () => {
@@ -134,6 +151,9 @@ describeWithDatabase('repositorio de contenido', () => {
       expect(homepage.featured?.slug).toBe('arquitectura-de-la-plataforma');
       expect(homepage.latest.map((item) => item.slug)).toEqual([
         'bienvenida-a-epsilon',
+        'construir-epsilon-lo-que-viene',
+        'construir-epsilon-el-descubrimiento',
+        'construir-epsilon-el-problema',
         'rediseno-del-panel-editorial',
       ]);
     });
@@ -149,6 +169,9 @@ describeWithDatabase('repositorio de contenido', () => {
       expect(homepage.featured?.slug).toBe('arquitectura-de-la-plataforma');
       expect(homepage.latest.map((item) => item.slug)).toEqual([
         'bienvenida-a-epsilon',
+        'construir-epsilon-lo-que-viene',
+        'construir-epsilon-el-descubrimiento',
+        'construir-epsilon-el-problema',
         'rediseno-del-panel-editorial',
       ]);
     });
@@ -161,16 +184,22 @@ describeWithDatabase('repositorio de contenido', () => {
 
       expect(nowEntries.map((entry) => entry.slug)).toEqual([
         'bienvenida-a-epsilon',
+        'construir-epsilon-lo-que-viene',
+        'construir-epsilon-el-descubrimiento',
+        'construir-epsilon-el-problema',
         'rediseno-del-panel-editorial',
       ]);
       expect(laterEntries.map((entry) => entry.slug)).toEqual([
         'arquitectura-de-la-plataforma',
         'bienvenida-a-epsilon',
+        'construir-epsilon-lo-que-viene',
+        'construir-epsilon-el-descubrimiento',
+        'construir-epsilon-el-problema',
         'rediseno-del-panel-editorial',
       ]);
       expect(laterEntries[0]?.updatedAt).toBeInstanceOf(Date);
       expect(laterEntries[0]?.postType).toBe('deep_dive');
-      expect(nowEntries[1]?.postType).toBe('case_study');
+      expect(nowEntries.at(-1)?.postType).toBe('case_study');
     });
 
     it('no incluye borradores ni archivadas', async () => {

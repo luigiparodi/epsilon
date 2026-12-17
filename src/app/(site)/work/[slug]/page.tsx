@@ -6,6 +6,7 @@ import { getEnv } from '@/lib/env';
 import { absoluteUrl, getSiteUrl } from '@/lib/site';
 import { getCurrentSession } from '@/modules/auth/guard';
 import { listCommentThreads } from '@/modules/comments/repository';
+import { getPostDiscovery } from '@/modules/content/cache';
 import { publicPath } from '@/modules/content/paths';
 import { findVisiblePostBySlug } from '@/modules/content/repository';
 import { buildArticleJsonLd } from '@/modules/content/seo';
@@ -70,9 +71,10 @@ export default async function WorkCasePage({ params }: PageProps) {
   }
 
   const { SITE_TIMEZONE, TURNSTILE_SITE_KEY } = getEnv();
-  const [comments, session] = await Promise.all([
+  const [comments, session, discovery] = await Promise.all([
     listCommentThreads(db, post.id),
     getCurrentSession(),
+    getPostDiscovery(post),
   ]);
   const viewer = session
     ? {
@@ -91,6 +93,8 @@ export default async function WorkCasePage({ params }: PageProps) {
       viewer={viewer}
       turnstileSiteKey={TURNSTILE_SITE_KEY}
       jsonLd={buildArticleJsonLd(post, getSiteUrl())}
+      related={discovery.related}
+      seriesParts={discovery.seriesParts}
     />
   );
 }

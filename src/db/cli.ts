@@ -1,3 +1,4 @@
+import { backfillDiscovery } from './backfill.ts';
 import { closeMongoClient, getDb, getMongoClient } from './client.ts';
 import { seedDatabase } from './seed.ts';
 import { getEnv } from '../lib/env.ts';
@@ -35,6 +36,16 @@ async function seed(): Promise<void> {
   }
 }
 
+async function backfill(): Promise<void> {
+  const db = await getDb();
+  const result = await backfillDiscovery(db);
+
+  console.log(
+    `Backfill aplicado: ${result.scanned} entradas revisadas, ` +
+      `${result.updated} con texto de búsqueda actualizado.`,
+  );
+}
+
 async function main(): Promise<void> {
   switch (command) {
     case 'check':
@@ -43,8 +54,13 @@ async function main(): Promise<void> {
     case 'seed':
       await seed();
       break;
+    case 'backfill':
+      await backfill();
+      break;
     default:
-      throw new Error(`Comando desconocido: ${command ?? '(vacío)'}. Usa "check" o "seed".`);
+      throw new Error(
+        `Comando desconocido: ${command ?? '(vacío)'}. Usa "check", "seed" o "backfill".`,
+      );
   }
 }
 

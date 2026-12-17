@@ -14,5 +14,7 @@ export function revalidatePublicContent(): void {
   revalidatePath('/blog/[slug]', 'page');
   revalidatePath('/work');
   revalidatePath('/work/[slug]', 'page');
+  revalidatePath('/tags/[slug]', 'page');
+  revalidatePath('/series/[slug]', 'page');
   revalidatePath('/sitemap.xml');
 }

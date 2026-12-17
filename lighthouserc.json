@@ -8,6 +8,10 @@
         "http://127.0.0.1:3200/",
         "http://127.0.0.1:3200/blog",
         "http://127.0.0.1:3200/blog/bienvenida-a-epsilon",
+        "http://127.0.0.1:3200/blog/construir-epsilon-el-problema",
+        "http://127.0.0.1:3200/tags/arquitectura",
+        "http://127.0.0.1:3200/series/construir-epsilon",
+        "http://127.0.0.1:3200/search?q=taxonomia",
         "http://127.0.0.1:3200/work",
         "http://127.0.0.1:3200/work/rediseno-del-panel-editorial"
       ],

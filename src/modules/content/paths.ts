@@ -19,3 +19,16 @@ export function publicPath(post: { postType: PostType; slug: string }): string {
 export function sectionPath(postType: PostType): '/blog' | '/work' {
   return postType === 'case_study' ? '/work' : '/blog';
 }
+
+/** Ruta pública de una etiqueta; la identidad es el slug, no la forma escrita. */
+export function tagPath(slug: string): string {
+  return `/tags/${slug}`;
+}
+
+/** Ruta pública de una serie. */
+export function seriesPath(slug: string): string {
+  return `/series/${slug}`;
+}
+
+/** La búsqueda vive fuera del sitemap y siempre lleva `noindex`. */
+export const SEARCH_PATH = '/search';

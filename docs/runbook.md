@@ -52,6 +52,15 @@ idempotente. Un cambio de índices se despliega con el código y se aplica en el
 base. Si esa inicialización falla, `/api/health` puede seguir en `200` porque el ping no crea
 índices; revisar los logs del primer acceso a una ruta que use `getDb()`.
 
+Para aplicar los índices y reconstruir el texto de búsqueda de contenido existente sin esperar al
+tráfico, ejecutar contra la base del entorno:
+
+```bash
+npm run db:backfill
+```
+
+Es idempotente, no modifica el contenido y una segunda ejecución informa cero actualizaciones.
+
 Cuando exista un cambio destructivo o no idempotente, la migración va en un job separado **antes**
 del despliegue (T085). Hasta entonces, cualquier cambio así se considera bloqueante y no se
 despliega junto con el build.

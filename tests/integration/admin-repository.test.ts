@@ -31,13 +31,13 @@ describeWithDatabase('repositorio editorial', () => {
   it('lista todas las entradas con sus conteos por estado', async () => {
     const result = await listAdminPosts(db);
 
-    expect(result.total).toBe(5);
-    expect(result.items).toHaveLength(5);
+    expect(result.total).toBe(8);
+    expect(result.items).toHaveLength(8);
     expect(result.counts).toEqual({
-      all: 5,
+      all: 8,
       draft: 1,
       scheduled: 1,
-      published: 2,
+      published: 5,
       archived: 1,
     });
     expect(result.filters).toEqual({ status: 'all', postType: 'all' });
@@ -51,7 +51,7 @@ describeWithDatabase('repositorio editorial', () => {
 
     expect(result.total).toBe(1);
     expect(result.items.map((item) => item.slug)).toEqual(['borrador-de-ejemplo']);
-    expect(result.counts.all).toBe(5);
+    expect(result.counts.all).toBe(8);
   });
 
   it('filtra por tipo de entrada', async () => {
@@ -78,7 +78,7 @@ describeWithDatabase('repositorio editorial', () => {
     const first = await listAdminPosts(db, { page: 1, pageSize: 2 });
     const second = await listAdminPosts(db, { page: 2, pageSize: 2 });
 
-    expect(first.totalPages).toBe(3);
+    expect(first.totalPages).toBe(4);
     expect(first.items).toHaveLength(2);
     expect(second.items).toHaveLength(2);
     expect(first.items[0]?.slug).toBe('entrada-archivada');

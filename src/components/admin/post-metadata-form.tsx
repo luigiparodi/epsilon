@@ -4,6 +4,8 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useActionState, useState } from 'react';
 import { CaseStudyFields } from '@/components/admin/case-study-fields';
+import { SeriesFields } from '@/components/admin/series-fields';
+import { TagFields } from '@/components/admin/tag-fields';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -17,6 +19,7 @@ import {
   TITLE_MAX_LENGTH,
 } from '@/modules/content/labels';
 import type { PostMetadata, PostMetadataState } from '@/modules/content/post-metadata';
+import type { SeriesOption, TagSuggestion } from '@/modules/content/repository';
 import { MAX_SLUG_LENGTH, normalizeSlug } from '@/modules/content/slug';
 import { isWebpImageSrc } from '@/modules/content/url-safety';
 
@@ -41,10 +44,14 @@ export function PostMetadataForm({
   mode,
   initial,
   action,
+  tagSuggestions,
+  seriesOptions,
 }: {
   mode: 'create' | 'edit';
   initial: PostMetadata;
   action: FormAction;
+  tagSuggestions: readonly TagSuggestion[];
+  seriesOptions: readonly SeriesOption[];
 }) {
   const [state, formAction, pending] = useActionState(action, undefined);
   const [title, setTitle] = useState(initial.title);
@@ -150,6 +157,10 @@ export function PostMetadataForm({
       {postType === 'case_study' ? (
         <CaseStudyFields initial={initial.caseStudy} error={errors?.caseStudy} />
       ) : null}
+
+      <TagFields initial={initial.tags} suggestions={tagSuggestions} error={errors?.tags} />
+
+      <SeriesFields initial={initial.series} seriesOptions={seriesOptions} error={errors?.series} />
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor="slug" className="text-sm font-medium">

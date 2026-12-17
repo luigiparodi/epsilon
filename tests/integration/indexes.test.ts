@@ -127,6 +127,24 @@ describeWithDatabase('índices', () => {
     await expect(db.collection('slugs').insertOne(slug)).rejects.toMatchObject({ code: 11000 });
   });
 
+  it('impide repetir el número de parte dentro de una serie', async () => {
+    const posts = db.collection('posts');
+    const series = { slug: 'construir-epsilon', title: 'Construir Epsilon', order: 1 };
+
+    await posts.insertOne({ ...post('parte-1'), series });
+    await posts.insertOne({ ...post('parte-2'), series: { ...series, order: 2 } });
+
+    await expect(
+      posts.insertOne({ ...post('parte-1-bis'), series }),
+    ).rejects.toMatchObject({ code: 11000 });
+
+    // El mismo número en otra serie sí es válido.
+    await posts.insertOne({
+      ...post('otra-parte-1'),
+      series: { slug: 'otra-serie', title: 'Otra serie', order: 1 },
+    });
+  });
+
   it('declara TTL sobre sesiones, intentos, límites y previews', async () => {
     const sessions = await db.collection('sessions').indexes();
     const attempts = await db.collection('loginAttempts').indexes();

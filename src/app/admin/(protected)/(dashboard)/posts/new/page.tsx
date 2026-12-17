@@ -2,7 +2,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PostMetadataForm } from '@/components/admin/post-metadata-form';
 import { Container } from '@/components/container';
+import { getDb } from '@/db/client';
 import type { PostMetadata } from '@/modules/content/post-metadata';
+import { listSeriesOptions, listTagSuggestions } from '@/modules/content/repository';
 import { createPostAction } from '../actions';
 
 export const metadata: Metadata = {
@@ -18,7 +20,13 @@ const INITIAL_METADATA: PostMetadata = {
   coverImage: '',
 };
 
-export default function NewPostPage() {
+export default async function NewPostPage() {
+  const db = await getDb();
+  const [tagSuggestions, seriesOptions] = await Promise.all([
+    listTagSuggestions(db),
+    listSeriesOptions(db),
+  ]);
+
   return (
     <main id="main">
       <Container className="max-w-3xl py-14">
@@ -43,6 +51,8 @@ export default function NewPostPage() {
             mode="create"
             initial={INITIAL_METADATA}
             action={createPostAction}
+            tagSuggestions={tagSuggestions}
+            seriesOptions={seriesOptions}
           />
         </div>
       </Container>

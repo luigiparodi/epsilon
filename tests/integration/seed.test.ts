@@ -49,17 +49,20 @@ describeWithDatabase('seedDatabase', () => {
     expect(admin?.mustChangePassword).toBe(false);
   });
 
-  it('crea cinco entradas con sus estados y slugs actuales', async () => {
+  it('crea ocho entradas con sus estados, etiquetas y serie', async () => {
     await seedDatabase(db, options);
 
     const posts = await db.collection('posts').find({}).sort({ currentSlug: 1 }).toArray();
     const statuses = Object.fromEntries(posts.map((post) => [post.currentSlug, post.status]));
 
-    expect(posts).toHaveLength(5);
+    expect(posts).toHaveLength(8);
     expect(statuses).toEqual({
       'arquitectura-de-la-plataforma': 'scheduled',
       'bienvenida-a-epsilon': 'published',
       'borrador-de-ejemplo': 'draft',
+      'construir-epsilon-el-descubrimiento': 'published',
+      'construir-epsilon-el-problema': 'published',
+      'construir-epsilon-lo-que-viene': 'published',
       'entrada-archivada': 'archived',
       'rediseno-del-panel-editorial': 'published',
     });
@@ -85,7 +88,41 @@ describeWithDatabase('seedDatabase', () => {
     });
 
     const slugs = await db.collection('slugs').find({ kind: 'current' }).toArray();
-    expect(slugs).toHaveLength(5);
+    expect(slugs).toHaveLength(8);
+  });
+
+  it('asigna etiquetas canónicas y una serie publicada de tres partes', async () => {
+    await seedDatabase(db, options);
+
+    const posts = await db.collection('posts').find({}).toArray();
+    for (const post of posts) {
+      expect(Array.isArray(post.tags)).toBe(true);
+      expect(post.tags.length).toBeGreaterThan(0);
+      for (const tag of post.tags as Array<{ slug: string; label: string }>) {
+        expect(tag.slug).toMatch(/^[a-z0-9-]+$/);
+        expect(tag.label.length).toBeGreaterThan(0);
+      }
+      expect(typeof post.searchText).toBe('string');
+      expect((post.searchText as string).length).toBeGreaterThan(0);
+    }
+
+    const parts = posts
+      .filter((post) => (post.series as { slug?: string } | undefined)?.slug === 'construir-epsilon')
+      .sort((a, b) => (a.series.order as number) - (b.series.order as number));
+
+    expect(parts.map((part) => part.currentSlug)).toEqual([
+      'construir-epsilon-el-problema',
+      'borrador-de-ejemplo',
+      'construir-epsilon-el-descubrimiento',
+      'construir-epsilon-lo-que-viene',
+    ]);
+    expect(parts.map((part) => part.series.order)).toEqual([1, 2, 3, 4]);
+    expect(new Set(parts.map((part) => part.series.title))).toEqual(new Set(['Construir Epsilon']));
+
+    const publicParts = parts.filter((part) => part.status === 'published');
+    expect(publicParts).toHaveLength(3);
+    expect(parts.some((part) => part.status === 'draft')).toBe(true);
+    expect(posts.some((post) => post.currentSlug === 'rediseno-del-panel-editorial')).toBe(true);
   });
 
   it('la entrada de bienvenida usa contenido enriquecido válido', async () => {
@@ -116,15 +153,15 @@ describeWithDatabase('seedDatabase', () => {
 
   it('es idempotente y no duplica documentos', async () => {
     const first = await seedDatabase(db, options);
-    expect(first.postsCreated).toHaveLength(5);
+    expect(first.postsCreated).toHaveLength(8);
 
     const second = await seedDatabase(db, options);
     expect(second.adminCreated).toBe(false);
     expect(second.postsCreated).toEqual([]);
 
     expect(await db.collection('accounts').countDocuments()).toBe(1);
-    expect(await db.collection('posts').countDocuments()).toBe(5);
-    expect(await db.collection('slugs').countDocuments()).toBe(5);
+    expect(await db.collection('posts').countDocuments()).toBe(8);
+    expect(await db.collection('slugs').countDocuments()).toBe(8);
   });
 
   it('no sobrescribe contenido editado', async () => {

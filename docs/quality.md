@@ -8,17 +8,19 @@ el CI falla cuando alguno se excede.
 
 | Métrica | Límite | Dónde se mide |
 | :--- | :--- | :--- |
-| Rendimiento de Lighthouse | ≥ 90 | `/`, `/blog`, `/work`, detalle de entrada y detalle de caso |
-| LCP | ≤ 2.0 s | Las cinco rutas |
-| CLS | ≤ 0.1 | Las cinco rutas |
-| TBT | ≤ 200 ms (210 ms en CI) | Las cinco rutas |
+| Rendimiento de Lighthouse | ≥ 90 | `/`, `/blog`, `/work`, detalle de entrada, detalle de caso, etiqueta, serie, detalle con serie y búsqueda |
+| LCP | ≤ 2.0 s | Las nueve rutas auditadas |
+| CLS | ≤ 0.1 | Las nueve rutas auditadas |
+| TBT | ≤ 200 ms (210 ms en CI) | Las nueve rutas auditadas |
 | JS de primera carga | ≤ 150 KB gzip | Detalle de una entrada |
-| Accesibilidad | 0 violaciones graves o críticas | Portada, blog, portafolio, detalle, caso, cuenta, seguridad, baja y modal |
+| Accesibilidad | 0 violaciones graves o críticas | Portada, blog, portafolio, etiqueta, serie, búsqueda, detalle, detalle con serie, caso, cuenta, seguridad, baja y modal |
 
-Los detalles elegidos son `/blog/bienvenida-a-epsilon` y
-`/work/rediseno-del-panel-editorial`. El primero es la página más pesada por
-bloques, portada WebP e imágenes; el segundo comprueba que la ficha de
-portafolio no añade JavaScript ni degrada el LCP.
+Los detalles elegidos son `/blog/bienvenida-a-epsilon`,
+`/blog/construir-epsilon-el-problema` y `/work/rediseno-del-panel-editorial`. El primero es la
+página más pesada por bloques, portada WebP e imágenes; el segundo comprueba que las etiquetas, la
+navegación de serie y los relacionados no añaden JavaScript de cliente; el tercero comprueba que la
+ficha de portafolio no añade JavaScript ni degrada el LCP. `/tags/arquitectura`,
+`/series/construir-epsilon` y `/search?q=taxonomia` cubren las rutas de descubrimiento.
 
 ## Peso del panel
 
@@ -97,11 +99,12 @@ el resultado sin reintento.
   archivo que ya está listo.
 - El resto de las imágenes conserva la optimización normal de Next.
 
-Mediana local con estas decisiones: LCP 843 ms en `/`, 1413 ms en `/blog`, 1512 ms
-en el detalle de entrada, 1388 ms en `/work` y 723 ms en el detalle del caso;
-TBT 50/44/0/0/0 ms (mejor de tres corridas, como en CI); CLS 0.0002. Las
-rutas de portafolio confirman que la ficha es HTML del servidor y no introduce
-islas de cliente.
+Mediana local con estas decisiones: LCP 758 ms en `/`, 1337 ms en `/blog`, 1377 ms en el detalle
+de entrada, 1362 ms en el detalle de una parte de serie, 1348 ms en `/tags/arquitectura`,
+753 ms en `/series/construir-epsilon`, 1395 ms en `/search`, 1310 ms en `/work` y 784 ms en el
+detalle del caso; TBT 10/0/25/4/0/0/0/0/12 ms (mejor de tres corridas, como en CI); CLS 0.0002. Las
+rutas de descubrimiento y portafolio confirman que las etiquetas, la navegación de serie, los
+relacionados y la búsqueda son HTML del servidor y no introducen islas de cliente.
 
 ## Presupuesto de JavaScript
 
@@ -122,10 +125,11 @@ sitio público. La última medición local fue 143.6 KB.
 ## Accesibilidad con axe
 
 `tests/e2e/accessibility.spec.ts` ejecuta `@axe-core/playwright` sobre portada,
-blog, portafolio, detalle de entrada, detalle de caso, cuenta, cuenta eliminada,
-seguridad, baja y el modal abierto. Las páginas que requieren sesión se auditan
-con un miembro sembrado. La prueba falla si aparece una violación de impacto
-`serious` o `critical`.
+blog, portafolio, etiqueta, serie, búsqueda, detalle de entrada, detalle de
+parte de serie, detalle de caso, cuenta, cuenta eliminada, seguridad, baja y el
+modal abierto. Las páginas que requieren sesión se auditan con un miembro
+sembrado. La prueba falla si aparece una violación de impacto `serious` o
+`critical`.
 
 ```bash
 npx playwright test tests/e2e/accessibility.spec.ts

@@ -1,6 +1,6 @@
 {
   "name": "epsilon",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "license": "MIT",
   "type": "module",
@@ -20,6 +20,7 @@
     "test:lighthouse:ci": "node scripts/lighthouse-budget.mjs",
     "db:check": "node --env-file-if-exists=.env src/db/cli.ts check",
     "db:seed": "node --env-file-if-exists=.env src/db/cli.ts seed",
+    "db:backfill": "node --env-file-if-exists=.env src/db/cli.ts backfill",
     "screenshots": "node --env-file-if-exists=.env scripts/capture-readme.mjs"
   },
   "dependencies": {

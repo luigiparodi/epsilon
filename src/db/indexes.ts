@@ -76,6 +76,35 @@ export const INDEX_SPECS: readonly IndexSpec[] = [
     },
   },
   {
+    // Archivo por etiqueta: filtra por slug y recorre por fecha de publicación.
+    collection: COLLECTIONS.posts,
+    keys: { 'tags.slug': 1, publishedAt: -1 },
+    options: { name: 'posts_tags_slug_publishedAt' },
+  },
+  {
+    // Una serie no puede repetir número de parte, ni siquiera entre borradores.
+    collection: COLLECTIONS.posts,
+    keys: { 'series.slug': 1, 'series.order': 1 },
+    options: {
+      name: 'posts_series_slug_order',
+      unique: true,
+      partialFilterExpression: { 'series.slug': { $exists: true } },
+    },
+  },
+  {
+    // Único índice de texto de la colección: título y resumen pesan más que el
+    // cuerpo plano. Sin stemmer: con `spanish` el plegado de diacríticos deja de
+    // ser uniforme («taxonomia» no encontraba «taxonomía»); con `none` ambas
+    // variantes coinciden siempre.
+    collection: COLLECTIONS.posts,
+    keys: { title: 'text', excerpt: 'text', searchText: 'text' },
+    options: {
+      name: 'posts_search_text',
+      weights: { title: 10, excerpt: 5, searchText: 1 },
+      default_language: 'none',
+    },
+  },
+  {
     collection: COLLECTIONS.slugs,
     keys: { slug: 1 },
     options: { name: 'slugs_slug_unique', unique: true },

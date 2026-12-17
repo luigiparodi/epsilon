@@ -4,10 +4,14 @@ import {
   LEGACY_CONTENT_SCHEMA_VERSION,
 } from '../modules/content/blocks.ts';
 import { RICH_CONTENT_SCHEMA_VERSION } from '../modules/content/rich-blocks.ts';
+import { buildSearchText } from '../modules/content/search-text.ts';
+import { normalizeSlug } from '../modules/content/slug.ts';
 import {
   getCollections,
   type CaseStudyMetadata,
+  type PostSeries,
   type PostStatus,
+  type PostTag,
   type PostType,
 } from './collections.ts';
 
@@ -38,9 +42,27 @@ interface SeedPost {
   coverImage: string;
   featured?: boolean;
   caseStudy?: CaseStudyMetadata;
+  /** Etiquetas visibles; el slug es la identidad estable. */
+  tags?: PostTag[];
+  /** Serie de ejemplo, compartida por sus partes con orden único. */
+  series?: PostSeries;
   publishedAtOffsetDays?: number;
   contentSchemaVersion?: number;
   content: unknown[];
+}
+
+function seedTag(label: string): PostTag {
+  return { slug: normalizeSlug(label), label };
+}
+
+const SERIES: PostSeries = {
+  slug: 'construir-epsilon',
+  title: 'Construir Epsilon',
+  order: 1,
+};
+
+function seriesPart(order: number): PostSeries {
+  return { ...SERIES, order };
 }
 
 const paragraph = (text: string) => ({ type: 'paragraph', text });
@@ -247,6 +269,73 @@ const CASE_STUDY_CONTENT = [
   },
 ] satisfies unknown[];
 
+const SERIES_PART_ONE_CONTENT = [
+  {
+    type: 'paragraph',
+    spans: [
+      { text: 'Epsilon empezó como una libreta de decisiones y una necesidad sencilla: tener un ' },
+      { text: 'archivo propio', marks: ['bold'] },
+      { text: ' que no dependiera de una plataforma ajena.' },
+    ],
+  },
+  {
+    type: 'paragraph',
+    spans: [
+      {
+        text: 'Esta serie cuenta cómo se construyó la arquitectura, la taxonomía y la búsqueda en tres entregas.',
+      },
+    ],
+  },
+] satisfies unknown[];
+
+const SERIES_PART_TWO_CONTENT = [
+  {
+    type: 'paragraph',
+    spans: [
+      { text: 'Con el archivo en marcha, el siguiente problema fue ' },
+      { text: 'encontrar', marks: ['bold'] },
+      { text: ' lo que ya estaba publicado.' },
+    ],
+  },
+  {
+    type: 'paragraph',
+    spans: [
+      {
+        text: 'El descubrimiento llegó con etiquetas normalizadas, series con orden único y una búsqueda en el servidor sobre MongoDB.',
+      },
+    ],
+  },
+  {
+    type: 'callout',
+    variant: 'note',
+    title: [{ text: 'Taxonomía viva' }],
+    spans: [
+      {
+        text: 'Las etiquetas se derivan de las entradas: una etiqueta solo existe si alguna entrada visible la usa.',
+      },
+    ],
+  },
+] satisfies unknown[];
+
+const SERIES_PART_THREE_CONTENT = [
+  {
+    type: 'paragraph',
+    spans: [
+      { text: 'La siguiente etapa del proyecto amplía el ' },
+      { text: 'descubrimiento', marks: ['bold'] },
+      { text: ' sin añadir un motor externo ni duplicar la fuente de verdad.' },
+    ],
+  },
+  {
+    type: 'paragraph',
+    spans: [
+      {
+        text: 'Por ahora basta con saber que cada decisión queda documentada y que las rutas públicas siguen siendo ligeras.',
+      },
+    ],
+  },
+] satisfies unknown[];
+
 const SEED_POSTS: readonly SeedPost[] = [
   {
     slug: 'bienvenida-a-epsilon',
@@ -256,6 +345,7 @@ const SEED_POSTS: readonly SeedPost[] = [
     status: 'published',
     coverImage: '/images/covers/bienvenida-a-epsilon.webp',
     featured: true,
+    tags: [seedTag('Producto'), seedTag('Arquitectura')],
     publishedAtOffsetDays: -30,
     contentSchemaVersion: RICH_CONTENT_SCHEMA_VERSION,
     content: WELCOME_CONTENT,
@@ -268,6 +358,7 @@ const SEED_POSTS: readonly SeedPost[] = [
     postType: 'case_study',
     status: 'published',
     coverImage: '/images/covers/arquitectura-de-la-plataforma.webp',
+    tags: [seedTag('Arquitectura'), seedTag('Contenido'), seedTag('MongoDB')],
     publishedAtOffsetDays: -75,
     contentSchemaVersion: RICH_CONTENT_SCHEMA_VERSION,
     caseStudy: {
@@ -295,6 +386,7 @@ const SEED_POSTS: readonly SeedPost[] = [
     postType: 'deep_dive',
     status: 'scheduled',
     coverImage: '/images/covers/arquitectura-de-la-plataforma.webp',
+    tags: [seedTag('Arquitectura'), seedTag('Next.js')],
     publishedAtOffsetDays: 2,
     content: [
       paragraph('Esta entrada se publica automáticamente cuando llega su fecha.'),
@@ -308,6 +400,9 @@ const SEED_POSTS: readonly SeedPost[] = [
     postType: 'article',
     status: 'draft',
     coverImage: '/images/covers/borrador-de-ejemplo.webp',
+    tags: [seedTag('Contenido'), seedTag('Borradores')],
+    // Ocupa el orden 2 de la serie: las partes públicas no muestran su hueco.
+    series: seriesPart(2),
     content: [paragraph('Este borrador no debe aparecer en las rutas públicas.')],
   },
   {
@@ -317,8 +412,52 @@ const SEED_POSTS: readonly SeedPost[] = [
     postType: 'case_study',
     status: 'archived',
     coverImage: '/images/covers/entrada-archivada.webp',
+    tags: [seedTag('Arquitectura'), seedTag('Portafolio')],
     publishedAtOffsetDays: -90,
     content: [paragraph('Una entrada archivada se conserva pero no se lista.')],
+  },
+  {
+    slug: 'construir-epsilon-el-problema',
+    title: 'Construir Epsilon: el problema',
+    excerpt: 'Por qué el proyecto necesitaba un archivo propio y decisiones documentadas.',
+    postType: 'article',
+    status: 'published',
+    coverImage: '/images/covers/bienvenida-a-epsilon.webp',
+    tags: [seedTag('Construir Epsilon'), seedTag('Arquitectura')],
+    series: seriesPart(1),
+    publishedAtOffsetDays: -52,
+    contentSchemaVersion: RICH_CONTENT_SCHEMA_VERSION,
+    content: SERIES_PART_ONE_CONTENT,
+  },
+  {
+    slug: 'construir-epsilon-el-descubrimiento',
+    title: 'Construir Epsilon: el descubrimiento',
+    excerpt: 'Etiquetas, series y búsqueda para encontrar lo publicado sin salir del servidor.',
+    postType: 'article',
+    status: 'published',
+    coverImage: '/images/covers/arquitectura-de-la-plataforma.webp',
+    tags: [
+      seedTag('Construir Epsilon'),
+      seedTag('Descubrimiento'),
+      seedTag('Arquitectura'),
+    ],
+    series: seriesPart(3),
+    publishedAtOffsetDays: -51,
+    contentSchemaVersion: RICH_CONTENT_SCHEMA_VERSION,
+    content: SERIES_PART_TWO_CONTENT,
+  },
+  {
+    slug: 'construir-epsilon-lo-que-viene',
+    title: 'Construir Epsilon: lo que viene',
+    excerpt: 'Las siguientes etapas del proyecto y lo que queda por documentar.',
+    postType: 'article',
+    status: 'published',
+    coverImage: '/images/covers/epsilon.webp',
+    tags: [seedTag('Construir Epsilon'), seedTag('Descubrimiento')],
+    series: seriesPart(4),
+    publishedAtOffsetDays: -50,
+    contentSchemaVersion: RICH_CONTENT_SCHEMA_VERSION,
+    content: SERIES_PART_THREE_CONTENT,
   },
 ];
 
@@ -385,6 +524,10 @@ export async function seedDatabase(db: Db, options: SeedOptions): Promise<SeedRe
         ? undefined
         : offsetFrom(now, seedPost.publishedAtOffsetDays);
     const contentSchemaVersion = seedPost.contentSchemaVersion ?? LEGACY_CONTENT_SCHEMA_VERSION;
+    const searchText = buildSearchText({
+      content: seedPost.content,
+      contentSchemaVersion,
+    });
 
     const document = {
       authorId: admin.id,
@@ -396,8 +539,11 @@ export async function seedDatabase(db: Db, options: SeedOptions): Promise<SeedRe
       coverImage: seedPost.coverImage,
       ...(seedPost.featured ? { featured: true } : {}),
       ...(seedPost.caseStudy ? { caseStudy: seedPost.caseStudy } : {}),
+      ...(seedPost.tags && seedPost.tags.length > 0 ? { tags: seedPost.tags } : {}),
+      ...(seedPost.series ? { series: seedPost.series } : {}),
       content: seedPost.content,
       contentSchemaVersion,
+      searchText,
       ...(publishedAt ? { publishedAt } : {}),
       createdAt: now,
       updatedAt: now,
@@ -428,7 +574,14 @@ export async function seedDatabase(db: Db, options: SeedOptions): Promise<SeedRe
             contentSchemaVersion: LEGACY_CONTENT_SCHEMA_VERSION,
             content: previousContent,
           },
-          { $set: { content: seedPost.content, contentSchemaVersion, updatedAt: now } },
+          {
+            $set: {
+              content: seedPost.content,
+              contentSchemaVersion,
+              searchText,
+              updatedAt: now,
+            },
+          },
         );
       }
     }

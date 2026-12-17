@@ -3,7 +3,9 @@ import {
   getCollections,
   type CaseStudyMetadata,
   type PostDoc,
+  type PostSeries,
   type PostStatus,
+  type PostTag,
   type PostType,
 } from '@/db/collections';
 
@@ -35,6 +37,8 @@ export interface AdminPostDetail extends AdminPostSummary {
   content: unknown[];
   contentSchemaVersion: number;
   caseStudy?: CaseStudyMetadata;
+  tags: PostTag[];
+  series?: PostSeries;
   createdAt: Date;
 }
 
@@ -101,6 +105,8 @@ function toDetail(post: PostDoc): AdminPostDetail {
     content: post.content,
     contentSchemaVersion: post.contentSchemaVersion,
     ...(post.caseStudy ? { caseStudy: post.caseStudy } : {}),
+    tags: post.tags ?? [],
+    ...(post.series ? { series: post.series } : {}),
     createdAt: post.createdAt,
   };
 }

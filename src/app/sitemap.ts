@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { getSiteUrl } from '@/lib/site';
-import { getVisibleSitemapEntries } from '@/modules/content/cache';
-import { publicPath } from '@/modules/content/paths';
+import { getVisibleSitemapEntries, getVisibleTaxonomy } from '@/modules/content/cache';
+import { publicPath, seriesPath, tagPath } from '@/modules/content/paths';
 
 export const revalidate = 3600;
 
@@ -43,6 +43,30 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   } catch (error) {
     console.error('No se pudo generar el sitemap con las entradas publicadas.', error);
+  }
+
+  try {
+    const taxonomy = await getVisibleTaxonomy();
+
+    for (const tag of taxonomy.tags) {
+      entries.push({
+        url: new URL(tagPath(tag.slug), base).toString(),
+        lastModified: tag.updatedAt,
+        changeFrequency: 'weekly',
+        priority: 0.6,
+      });
+    }
+
+    for (const series of taxonomy.series) {
+      entries.push({
+        url: new URL(seriesPath(series.slug), base).toString(),
+        lastModified: series.updatedAt,
+        changeFrequency: 'weekly',
+        priority: 0.65,
+      });
+    }
+  } catch (error) {
+    console.error('No se pudo generar el sitemap con etiquetas y series.', error);
   }
 
   return entries;

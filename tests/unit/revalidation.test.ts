@@ -23,7 +23,14 @@ describe('revalidación del contenido público', () => {
     const paths = vi.mocked(revalidatePath).mock.calls.map(([path]) => path);
 
     expect(paths).toEqual(
-      expect.arrayContaining(['/', '/blog', '/blog/[slug]', '/sitemap.xml']),
+      expect.arrayContaining([
+        '/',
+        '/blog',
+        '/blog/[slug]',
+        '/tags/[slug]',
+        '/series/[slug]',
+        '/sitemap.xml',
+      ]),
     );
   });
 });

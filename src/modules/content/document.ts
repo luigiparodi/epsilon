@@ -3,13 +3,13 @@ import {
   isKnownBlockType,
   parseContent,
   type ContentBlock,
-} from './blocks';
+} from './blocks.ts';
 import {
   RICH_CONTENT_SCHEMA_VERSION,
   parseRichContent,
   type RichBlock,
   type RichContent,
-} from './rich-blocks';
+} from './rich-blocks.ts';
 import type { ZodIssue } from 'zod';
 
 export interface RenderableDocument {

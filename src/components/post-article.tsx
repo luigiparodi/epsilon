@@ -6,11 +6,14 @@ import { ContentBlocks } from '@/components/content-blocks';
 import { Container } from '@/components/container';
 import { JsonLd } from '@/components/json-ld';
 import { PostCover } from '@/components/post-cover';
+import { RelatedPosts } from '@/components/related-posts';
+import { SeriesNav } from '@/components/series-nav';
+import { TagList } from '@/components/tag-list';
 import { formatDate } from '@/lib/format';
 import { SITE_AUTHOR } from '@/lib/site';
 import type { CommentThreadList } from '@/modules/comments/repository';
 import { POST_TYPE_LABELS } from '@/modules/content/labels';
-import type { PostDetail } from '@/modules/content/repository';
+import type { PostDetail, PostSummary } from '@/modules/content/repository';
 
 export type PostArticleVariant = 'blog' | 'work';
 
@@ -35,6 +38,8 @@ export function PostArticle({
   viewer,
   turnstileSiteKey,
   jsonLd,
+  related = [],
+  seriesParts = [],
   preview = false,
 }: {
   post: PostDetail;
@@ -45,6 +50,10 @@ export function PostArticle({
   viewer: CommentViewer | null;
   turnstileSiteKey?: string;
   jsonLd?: unknown;
+  /** Relacionados visibles calculados en el servidor. */
+  related?: readonly PostSummary[];
+  /** Partes visibles de la serie, en orden, para la navegación anterior/siguiente. */
+  seriesParts?: readonly PostSummary[];
   preview?: boolean;
 }) {
   const copy = VARIANT_COPY[variant];
@@ -90,6 +99,8 @@ export function PostArticle({
 
           <p className="mt-6 text-sm text-muted">Por {SITE_AUTHOR}</p>
 
+          <TagList tags={post.tags} className="mt-5" />
+
           {variant === 'work' ? (
             <CaseStudySummary caseStudy={post.caseStudy} title={post.title} />
           ) : null}
@@ -103,9 +114,19 @@ export function PostArticle({
             />
           ) : null}
 
+          {seriesParts.length > 0 && post.series ? (
+            <SeriesNav
+              series={post.series}
+              parts={seriesParts}
+              currentPostId={post.id.toString()}
+            />
+          ) : null}
+
           <div className="mt-10 flex max-w-2xl flex-col gap-6 border-t border-line pt-10">
             <ContentBlocks blocks={post.content} schemaVersion={post.contentSchemaVersion} />
           </div>
+
+          <RelatedPosts posts={related} timeZone={timeZone} />
 
           {comments ? (
             <CommentSection

@@ -36,7 +36,7 @@ describeWithDatabase('métricas del panel', () => {
     const metrics = await getDashboardMetrics(db, { now, timeZone: 'UTC' });
 
     expect(metrics.totals).toMatchObject({
-      published: 2,
+      published: 5,
       scheduled: 1,
       drafts: 1,
       archived: 1,
@@ -46,7 +46,7 @@ describeWithDatabase('métricas del panel', () => {
       hiddenComments: 0,
     });
     expect(metrics.publications).toHaveLength(12);
-    expect(metrics.publications.find((point) => point.month === '2026-10')?.value).toBe(1);
+    expect(metrics.publications.find((point) => point.month === '2026-10')?.value).toBe(4);
     expect(metrics.current.publications).toBe(0);
     expect(metrics.byStatus.map((item) => item.key)).toEqual([
       'published',
@@ -54,7 +54,8 @@ describeWithDatabase('métricas del panel', () => {
       'draft',
       'archived',
     ]);
-    expect(metrics.byType.find((item) => item.key === 'article')?.value).toBe(2);
+    expect(metrics.byType.find((item) => item.key === 'article')?.value).toBe(5);
+    expect(metrics.byType.find((item) => item.key === 'deep_dive')?.value).toBe(1);
     expect(metrics.byType.find((item) => item.key === 'case_study')?.value).toBe(2);
     expect(metrics.topPosts).toEqual([]);
   });
